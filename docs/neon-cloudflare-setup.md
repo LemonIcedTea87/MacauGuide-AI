@@ -126,10 +126,11 @@ npx.cmd wrangler whoami
 - `database/schema.sql`（8 張資料表）與 `database/seed-categories.sql`（8 個分類）已套用至 Neon `production` branch 並驗證。
 - 已建立唯讀資料庫角色 `macauguide_api_reader` 並驗證權限。
 - 已建立並驗證 Cloudflare Hyperdrive configuration（`b34a697670d24ff098e22d4aacff793a`，使用 `macauguide_api_reader` 與 Neon direct / unpooled endpoint），並在 `workers/api/wrangler.jsonc` 設定 `remote: true`。
-- 已完成 `workers/api` 單元測試、dry-run build，並部署至 Cloudflare Workers（`https://macauguide-api.oitmewpro87yt.workers.dev`），已通過公開 HTTPS `/health` 與 `/api/v1/places` 端到端實測。
+- 已完成 `workers/api` 單元測試、dry-run build，並部署至 Cloudflare Workers（`https://macauguide-api.oitmewpro87yt.workers.dev`），已通過公開 HTTPS `/health`、`/api/v1/places` 與 `/api/v1/places/:placeId` 端到端實測。
+- 微信小程序已新增共用 API Client（`miniprogram/config/api.js`、`miniprogram/services/api.js`、`miniprogram/services/places.js`），首頁、搜尋頁與詳情頁已改為串接 Worker API，並具備 loading、空結果、網路錯誤／重試及清楚標示的示範資料 fallback 狀態。
 
 ## 尚未完成
 
+- 在微信開發者工具實測小程序頁面，並於微信公眾平台後台將正式 HTTPS API 網域加入 `request` 合法網域。
 - 公開上線前補強 rate limiting、自訂網域與 CORS 策略。
 - 真實澳門地點資料尚未匯入（目前 `places` 為 0 筆）。
-- 微信小程序尚未接入 Worker API，目前繼續使用本地示範資料。

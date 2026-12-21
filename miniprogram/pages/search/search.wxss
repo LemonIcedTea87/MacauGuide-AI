@@ -323,3 +323,98 @@ page {
   line-height: 1.6;
   text-align: center;
 }
+
+/* Status Banner & Async States */
+
+.status-banner {
+  margin-bottom: 20rpx;
+  padding: 20rpx 24rpx;
+  border-radius: 18rpx;
+  background: #FFF4E5;
+  border: 1rpx solid #F3E2C8;
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.status-banner-text {
+  color: #805522;
+  font-size: 21rpx;
+  line-height: 1.55;
+}
+
+.status-banner-action {
+  align-self: flex-start;
+  padding: 10rpx 20rpx;
+  border-radius: 24rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #E5CFAF;
+  color: #805522;
+  font-size: 20rpx;
+  font-weight: 600;
+}
+
+.state-card {
+  padding: 56rpx 28rpx;
+  margin-bottom: 20rpx;
+  border-radius: 22rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #E9EDE9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.error-card {
+  background: #FFF8F5;
+  border-color: #F2D8CE;
+}
+
+.state-title {
+  font-size: 27rpx;
+  font-weight: 700;
+  color: #263B32;
+}
+
+.state-description {
+  margin-top: 12rpx;
+  font-size: 21rpx;
+  line-height: 1.6;
+  color: #7D8B82;
+}
+
+.state-actions {
+  margin-top: 24rpx;
+  display: flex;
+  gap: 16rpx;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.action-primary {
+  padding: 15rpx 26rpx;
+  border-radius: 30rpx;
+  background: #174B46;
+  color: #FFFFFF;
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+.action-secondary {
+  padding: 15rpx 26rpx;
+  border-radius: 30rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #C9D7CC;
+  color: #47766A;
+  font-size: 22rpx;
+}
+
+.status-verified {
+  color: #174B46;
+  font-weight: 600;
+}
+
+.status-outdated {
+  color: #B85D31;
+}

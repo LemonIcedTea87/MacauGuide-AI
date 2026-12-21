@@ -84,24 +84,52 @@
   <view class="results-heading">
     <view>
       <text class="results-title">搜尋結果</text>
-      <text class="results-count">找到 {{resultCount}} 個示範地點</text>
+      <text class="results-count" wx:if="{{loading}}">正在搜尋中...</text>
+      <text class="results-count" wx:elif="{{errorMessage}}">暫時無法取得結果</text>
+      <text class="results-count" wx:else>找到 {{resultCount}} 個{{isDemoData ? '示範地點' : '地點'}}</text>
     </view>
     <view class="reset-button" bindtap="onResetFilters">
       <text>重設篩選</text>
     </view>
   </view>
 
-  <view class="place-list">
+  <view wx:if="{{!loading && !errorMessage && isDemoData}}" class="status-banner">
+    <text class="status-banner-text">{{dataNotice}}</text>
+    <view wx:if="{{offlineDemoMode}}" class="status-banner-action" bindtap="onRetryTap">
+      <text>重新連線雲端</text>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="state-card">
+    <text class="state-title">搜尋中...</text>
+    <text class="state-description">正在向雲端 API 查詢符合條件的澳門地點。</text>
+  </view>
+
+  <view wx:elif="{{errorMessage}}" class="state-card error-card">
+    <text class="state-title">連線失敗</text>
+    <text class="state-description">{{errorMessage}}</text>
+    <view class="state-actions">
+      <view class="action-primary" bindtap="onRetryTap">
+        <text>重新搜尋</text>
+      </view>
+      <view class="action-secondary" bindtap="onUseDemoFallbackTap">
+        <text>檢視示範資料</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:elif="{{results.length > 0}}" class="place-list">
     <view
       wx:for="{{results}}"
       wx:key="id"
       class="place-card"
       data-id="{{item.id}}"
+      data-demo="{{item.isDemo ? '1' : '0'}}"
       bindtap="onPlaceTap"
     >
       <view class="place-cover cover-{{item.coverTone}}">
         <text class="place-symbol">{{item.symbol}}</text>
-        <text class="sample-label">示範</text>
+        <text class="sample-label status-{{item.statusTone}}">{{item.badgeLabel}}</text>
       </view>
 
       <view class="place-info">
@@ -115,7 +143,7 @@
     </view>
   </view>
 
-  <view wx:if="{{results.length === 0}}" class="empty-state">
+  <view wx:else class="empty-state">
     <text class="empty-icon">⌕</text>
     <text class="empty-title">沒有找到符合條件的地點</text>
     <text class="empty-description">試試其他關鍵字，或放寬分類及地區篩選。</text>
@@ -125,7 +153,7 @@
   </view>
 
   <view class="data-notice">
-    <text>目前顯示的是開發階段示範資料，正式資料將附有來源及核實日期。</text>
+    <text>{{dataNotice}}</text>
   </view>
 
 </view>

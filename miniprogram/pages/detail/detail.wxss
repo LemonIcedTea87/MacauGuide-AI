@@ -179,6 +179,177 @@ page {
   color: #B87931;
 }
 
+.info-value.verified {
+  color: #174B46;
+  font-weight: 600;
+}
+
+.info-value.outdated {
+  color: #B85D31;
+}
+
+.badge-verified {
+  color: #174B46;
+  font-weight: 600;
+}
+
+.badge-outdated {
+  color: #B85D31;
+}
+
+.place-alt-name {
+  margin-top: 8rpx;
+  color: #7D8B82;
+  font-size: 22rpx;
+  line-height: 1.4;
+}
+
+.verified-card {
+  background: #E7F3EC;
+  border-color: #C7E0D1;
+}
+
+.verified-icon {
+  background: #174B46;
+}
+
+.verified-title {
+  color: #174B46;
+}
+
+.verified-text {
+  color: #3C6356;
+}
+
+.info-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10rpx;
+}
+
+.info-list-item,
+.source-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.info-list-main,
+.source-main {
+  color: #3B4E44;
+  font-size: 23rpx;
+  text-align: right;
+  line-height: 1.5;
+}
+
+.info-list-note,
+.source-meta {
+  color: #87938A;
+  font-size: 20rpx;
+  text-align: right;
+  line-height: 1.4;
+}
+
+.facility-item {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.facility-name {
+  color: #3B4E44;
+  font-size: 23rpx;
+}
+
+.facility-badge {
+  padding: 4rpx 14rpx;
+  border-radius: 20rpx;
+  font-size: 19rpx;
+}
+
+.facility-available {
+  background: #E5F1EA;
+  color: #174B46;
+}
+
+.facility-unavailable {
+  background: #F4E6E2;
+  color: #A34733;
+}
+
+.facility-unknown {
+  background: #EEF1EE;
+  color: #6B786F;
+}
+
+.state-page {
+  min-height: 100vh;
+  padding: 48rpx 32rpx;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.state-card {
+  width: 100%;
+  padding: 56rpx 32rpx;
+  border-radius: 22rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #E8EDE8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.error-card {
+  background: #FFF8F5;
+  border-color: #F2D8CE;
+}
+
+.state-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #263B32;
+}
+
+.state-description {
+  margin-top: 16rpx;
+  font-size: 23rpx;
+  line-height: 1.6;
+  color: #7D8B82;
+}
+
+.state-actions {
+  margin-top: 28rpx;
+  display: flex;
+  gap: 16rpx;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.action-primary {
+  padding: 16rpx 30rpx;
+  border-radius: 30rpx;
+  background: #174B46;
+  color: #FFFFFF;
+  font-size: 23rpx;
+  font-weight: 600;
+}
+
+.action-secondary {
+  padding: 16rpx 30rpx;
+  border-radius: 30rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #C9D7CC;
+  color: #47766A;
+  font-size: 23rpx;
+}
+
 .footer-note {
   margin-top: 48rpx;
   text-align: center;

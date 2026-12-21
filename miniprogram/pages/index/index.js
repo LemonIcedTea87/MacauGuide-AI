@@ -1,11 +1,12 @@
 const {
-  DEMO_PLACES
-} = require("../../data/places");
-
-const {
   TOURIST_CATEGORIES,
   RESIDENT_CATEGORIES
 } = require("../../data/categories");
+
+const {
+  fetchPlaces,
+  filterDemoPlaces
+} = require("../../services/places");
 
 Page({
   data: {
@@ -15,6 +16,11 @@ Page({
     categories: TOURIST_CATEGORIES,
     visiblePlaces: [],
     resultCount: 0,
+    loading: true,
+    errorMessage: "",
+    isDemoData: false,
+    offlineDemoMode: false,
+    dataNotice: "正在連接雲端地點資料...",
     navItems: [
       { id: "home", label: "首頁", icon: "⌂" },
       { id: "map", label: "地圖", icon: "◎" },
@@ -24,7 +30,16 @@ Page({
   },
 
   onLoad() {
-    this.applyFilters();
+    this._requestSeq = 0;
+    this._searchTimer = null;
+    this.loadPlaces();
+  },
+
+  onUnload() {
+    if (this._searchTimer) {
+      clearTimeout(this._searchTimer);
+      this._searchTimer = null;
+    }
   },
 
   // Switch between tourist and resident modes.
@@ -47,17 +62,24 @@ Page({
         ? TOURIST_CATEGORIES
         : RESIDENT_CATEGORIES
     }, () => {
-      this.applyFilters();
+      this.loadPlaces();
     });
   },
 
-  // Handle search input.
+  // Handle search input with debounce.
   onQueryInput(e) {
     this.setData({
       query: e.detail.value
-    }, () => {
-      this.applyFilters();
     });
+
+    if (this._searchTimer) {
+      clearTimeout(this._searchTimer);
+    }
+
+    this._searchTimer = setTimeout(() => {
+      this._searchTimer = null;
+      this.loadPlaces();
+    }, 250);
   },
 
   onSearchConfirm() {
@@ -91,10 +113,15 @@ Page({
   },
 
   onClearSearch() {
+    if (this._searchTimer) {
+      clearTimeout(this._searchTimer);
+      this._searchTimer = null;
+    }
+
     this.setData({
       query: ""
     }, () => {
-      this.applyFilters();
+      this.loadPlaces();
     });
   },
 
@@ -105,55 +132,103 @@ Page({
     this.setData({
       selectedCategory: categoryId
     }, () => {
-      this.applyFilters();
+      this.loadPlaces();
     });
   },
 
-  // Local filtering for the prototype.
-  // The data source will later be replaced by the places API.
-  applyFilters() {
+  onRetryTap() {
+    this.setData({
+      offlineDemoMode: false
+    }, () => {
+      this.loadPlaces();
+    });
+  },
+
+  onUseDemoFallbackTap() {
+    this.setData({
+      offlineDemoMode: true,
+      errorMessage: ""
+    }, () => {
+      this.loadPlaces();
+    });
+  },
+
+  async loadPlaces() {
     const {
       mode,
       query,
-      selectedCategory
+      selectedCategory,
+      offlineDemoMode
     } = this.data;
 
-    const keyword = query.trim().toLowerCase();
+    const seq = (this._requestSeq || 0) + 1;
+    this._requestSeq = seq;
 
-    const results = DEMO_PLACES.filter(place => {
-      if (place.audience !== mode) {
-        return false;
-      }
+    if (offlineDemoMode) {
+      const demoItems = filterDemoPlaces({
+        audience: mode,
+        query,
+        categoryId: selectedCategory
+      });
 
-      if (
-        selectedCategory !== "all" &&
-        place.categoryId !== selectedCategory
-      ) {
-        return false;
-      }
-
-      const searchText = [
-        place.name,
-        place.categoryLabel,
-        place.district,
-        place.summary,
-        place.description
-      ].join(" ").toLowerCase();
-
-      return !keyword || searchText.includes(keyword);
-    });
+      this.setData({
+        visiblePlaces: demoItems,
+        resultCount: demoItems.length,
+        loading: false,
+        errorMessage: "",
+        isDemoData: true,
+        dataNotice: "目前為離線示範預覽模式，顯示開發示範資料（尚未完成官方核實）。"
+      });
+      return;
+    }
 
     this.setData({
-      visiblePlaces: results,
-      resultCount: results.length
+      loading: true,
+      errorMessage: ""
+    });
+
+    const result = await fetchPlaces({
+      audience: mode,
+      query,
+      categoryId: selectedCategory
+    });
+
+    if (seq !== this._requestSeq) {
+      return;
+    }
+
+    if (!result.ok) {
+      this.setData({
+        loading: false,
+        visiblePlaces: [],
+        resultCount: 0,
+        isDemoData: false,
+        errorMessage: (result.error && result.error.message) || "無法取得地點資料，請稍後再試。",
+        dataNotice: "雲端 API 連線失敗，請檢查網路或稍後重試。"
+      });
+      return;
+    }
+
+    const notice = result.isDemo
+      ? result.notice
+      : "資料來自雲端 API，請留意各欄位的核實狀態與來源日期。";
+
+    this.setData({
+      loading: false,
+      errorMessage: "",
+      visiblePlaces: result.items,
+      resultCount: result.total,
+      isDemoData: result.isDemo,
+      dataNotice: notice
     });
   },
 
   // Open the detail page for the selected place.
   onPlaceTap(e) {
     const id = e.currentTarget.dataset.id;
+    const isDemo = e.currentTarget.dataset.demo === "1";
 
-    if (!DEMO_PLACES.some(place => place.id === id)) {
+    if (!id) {
       wx.showToast({
         title: "找不到這個地點",
         icon: "none"
@@ -161,8 +236,10 @@ Page({
       return;
     }
 
+    const demoQuery = isDemo ? "&demo=1" : "";
+
     wx.navigateTo({
-      url: `/pages/detail/detail?id=${encodeURIComponent(id)}`
+      url: `/pages/detail/detail?id=${encodeURIComponent(id)}${demoQuery}`
     });
   },
 

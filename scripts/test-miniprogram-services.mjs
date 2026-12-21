@@ -1,0 +1,275 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const { buildQueryString, buildUrl, requestJson } = require("../miniprogram/services/api.js");
+const {
+  buildDistrictOptions,
+  fetchPlaceDetail,
+  fetchPlaces,
+  resetCatalogState
+} = require("../miniprogram/services/places.js");
+
+function mockRequester(handler) {
+  return options => {
+    const result = handler(options);
+    if (result.fail) {
+      options.fail(result.fail);
+      return;
+    }
+    options.success(result.success);
+  };
+}
+
+test("buildQueryString encodes values and skips empty entries", () => {
+  const qs = buildQueryString({
+    audience: "tourist",
+    q: "大三巴",
+    categoryId: "",
+    districtId: null,
+    limit: 20
+  });
+
+  assert.equal(qs, "audience=tourist&q=%E5%A4%A7%E4%B8%89%E5%B7%B4&limit=20");
+  assert.equal(
+    buildUrl("https://api.example.com/", "/api/v1/places", { audience: "resident" }),
+    "https://api.example.com/api/v1/places?audience=resident"
+  );
+});
+
+test("requestJson maps timeout, domain allowlist, and API error responses", async () => {
+  const timeoutRes = await requestJson({
+    path: "/health",
+    requester: mockRequester(() => ({
+      fail: { errMsg: "request:fail timeout" }
+    }))
+  });
+  assert.equal(timeoutRes.ok, false);
+  assert.equal(timeoutRes.error.code, "TIMEOUT");
+
+  const domainRes = await requestJson({
+    path: "/health",
+    requester: mockRequester(() => ({
+      fail: { errMsg: "request:fail url not in domain list" }
+    }))
+  });
+  assert.equal(domainRes.ok, false);
+  assert.equal(domainRes.error.code, "DOMAIN_NOT_ALLOWED");
+
+  const notFoundRes = await requestJson({
+    path: "/api/v1/places/missing",
+    requester: mockRequester(() => ({
+      success: {
+        statusCode: 404,
+        data: {
+          ok: false,
+          error: { code: "NOT_FOUND", message: "找不到這個地點。" }
+        }
+      }
+    }))
+  });
+  assert.equal(notFoundRes.ok, false);
+  assert.equal(notFoundRes.statusCode, 404);
+  assert.equal(notFoundRes.error.code, "NOT_FOUND");
+});
+
+test("fetchPlaces returns normalized live API data when database has records", async () => {
+  resetCatalogState();
+
+  const res = await fetchPlaces({
+    audience: "tourist",
+    requester: mockRequester(() => ({
+      success: {
+        statusCode: 200,
+        data: {
+          ok: true,
+          data: {
+            items: [
+              {
+                id: "ruins_of_st_paul",
+                name: "大三巴牌坊",
+                categoryId: "heritage",
+                categoryLabel: "歷史文化",
+                districtId: "macau_peninsula",
+                district: "澳門半島",
+                summary: "澳門歷史城區核心地標。",
+                description: "經官方核實的地點介紹。",
+                audience: "tourist",
+                dataStatus: "verified",
+                lastVerifiedAt: "2026-12-20T08:00:00Z",
+                sourcedFieldCount: 4,
+                verifiedFieldCount: 4
+              }
+            ],
+            total: 1,
+            hasMore: false
+          }
+        }
+      }
+    }))
+  });
+
+  assert.equal(res.ok, true);
+  assert.equal(res.source, "api");
+  assert.equal(res.isDemo, false);
+  assert.equal(res.total, 1);
+  assert.equal(res.items[0].symbol, "🏛️");
+  assert.equal(res.items[0].coverTone, "warm");
+  assert.equal(res.items[0].badgeLabel, "已核實");
+  assert.equal(res.items[0].lastVerifiedDate, "2026-12-20");
+
+  // Once live catalog is known non-empty, a search returning 0 items stays real empty state.
+  const emptySearch = await fetchPlaces({
+    audience: "tourist",
+    query: "完全不存在的關鍵字",
+    requester: mockRequester(() => ({
+      success: {
+        statusCode: 200,
+        data: {
+          ok: true,
+          data: { items: [], total: 0, hasMore: false }
+        }
+      }
+    }))
+  });
+
+  assert.equal(emptySearch.ok, true);
+  assert.equal(emptySearch.source, "api");
+  assert.equal(emptySearch.isDemo, false);
+  assert.equal(emptySearch.items.length, 0);
+});
+
+test("fetchPlaces falls back cleanly to labeled demo data when live DB is empty", async () => {
+  resetCatalogState();
+  const capturedUrls = [];
+
+  const emptyDbRequester = mockRequester(options => {
+    capturedUrls.push(options.url);
+    return {
+      success: {
+        statusCode: 200,
+        data: {
+          ok: true,
+          data: { items: [], total: 0, hasMore: false }
+        }
+      }
+    };
+  });
+
+  const initial = await fetchPlaces({
+    audience: "tourist",
+    requester: emptyDbRequester
+  });
+  assert.equal(initial.ok, true);
+  assert.equal(initial.source, "demo_empty_db");
+  assert.equal(initial.isDemo, true);
+  assert.ok(initial.items.length > 0);
+  assert.equal(initial.items[0].badgeLabel, "示範");
+
+  // Selecting a Chinese demo district must not send invalid districtId to Worker API.
+  const filtered = await fetchPlaces({
+    audience: "tourist",
+    categoryId: "heritage",
+    districtId: "澳門半島",
+    requester: emptyDbRequester
+  });
+  assert.equal(filtered.ok, true);
+  assert.equal(filtered.source, "demo_empty_db");
+  assert.equal(filtered.items.length, 1);
+  assert.equal(filtered.items[0].id, "p001");
+  assert.equal(capturedUrls[1].includes("districtId="), false);
+});
+
+test("fetchPlaceDetail normalizes live detail with opening hours, facilities, and sources", async () => {
+  const detail = await fetchPlaceDetail("macau_central_library", {
+    requester: mockRequester(() => ({
+      success: {
+        statusCode: 200,
+        data: {
+          ok: true,
+          data: {
+            id: "macau_central_library",
+            name: "澳門中央圖書館",
+            nameEn: "Macao Central Library",
+            categoryId: "library",
+            categoryLabel: "圖書館",
+            districtId: "macau_peninsula",
+            district: "澳門半島",
+            summary: "公共圖書館。",
+            description: "詳細介紹。",
+            address: "荷蘭園大馬路89號A-B",
+            audience: "resident",
+            dataStatus: "verified",
+            lastVerifiedAt: "2026-12-20T00:00:00Z",
+            sourcedFieldCount: 3,
+            verifiedFieldCount: 3,
+            openingHours: [
+              {
+                dayOfWeek: 1,
+                specificDate: null,
+                isClosed: false,
+                openTime: "08:00",
+                closeTime: "20:00",
+                note: ""
+              },
+              {
+                dayOfWeek: null,
+                specificDate: "2026-12-25",
+                isClosed: true,
+                openTime: null,
+                closeTime: null,
+                note: "公眾假期"
+              }
+            ],
+            facilities: [
+              { id: "wifi", name: "免費 Wi-Fi", availability: "available", notes: "" },
+              { id: "wheelchair", name: "無障礙通道", availability: "unknown", notes: "" }
+            ],
+            fieldSources: [
+              {
+                fieldKey: "opening_hours",
+                verificationStatus: "verified",
+                checkedAt: "2026-12-20T00:00:00Z",
+                evidenceUrl: "https://example.gov.mo/library",
+                notes: "",
+                sourceId: "icm_web",
+                sourceName: "文化局官方網站",
+                publisher: "澳門特別行政區政府文化局",
+                sourceType: "official_website"
+              }
+            ]
+          }
+        }
+      }
+    }))
+  });
+
+  assert.equal(detail.ok, true);
+  assert.equal(detail.isDemo, false);
+  assert.equal(detail.place.openingHours[0].dayLabel, "星期一");
+  assert.equal(detail.place.openingHours[0].timeLabel, "08:00 - 20:00");
+  assert.equal(detail.place.openingHours[1].timeLabel, "休息");
+  assert.equal(detail.place.facilities[0].availabilityLabel, "提供");
+  assert.equal(detail.place.facilities[1].availabilityLabel, "未知／待核實");
+  assert.equal(detail.place.fieldSources[0].fieldLabel, "開放時間");
+  assert.equal(detail.place.fieldSources[0].checkedDate, "2026-12-20");
+});
+
+test("fetchPlaceDetail handles demo hint and buildDistrictOptions deduplicates districts", async () => {
+  const demoDetail = await fetchPlaceDetail("p001", { isDemoHint: true });
+  assert.equal(demoDetail.ok, true);
+  assert.equal(demoDetail.isDemo, true);
+  assert.equal(demoDetail.place.heroBadgeLabel, "示範資料");
+
+  const districts = buildDistrictOptions([
+    { districtId: "macau_peninsula", district: "澳門半島" },
+    { districtId: "macau_peninsula", district: "澳門半島" },
+    { districtId: "taipa", district: "氹仔" }
+  ]);
+  assert.deepEqual(districts, [
+    { id: "all", label: "全部地區" },
+    { id: "macau_peninsula", label: "澳門半島" },
+    { id: "taipa", label: "氹仔" }
+  ]);
+});
