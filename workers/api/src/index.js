@@ -1,5 +1,8 @@
-import { neon } from "@neondatabase/serverless";
+import pg from "pg";
 import { parsePlaceFilters } from "./filters.js";
+import { buildPlaceQueries } from "./queries.js";
+
+const { Client } = pg;
 
 const JSON_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
@@ -20,113 +23,63 @@ function jsonResponse(payload, status = 200, extraHeaders = {}) {
   });
 }
 
-async function checkDatabase(databaseUrl) {
-  if (!databaseUrl) {
+function getConnectionString(env) {
+  // Production uses the Cloudflare Hyperdrive binding.
+  // DATABASE_URL is a local-only fallback from .dev.vars.
+  return env.HYPERDRIVE?.connectionString || env.DATABASE_URL || "";
+}
+
+async function withPostgres(connectionString, callback) {
+  if (!connectionString) {
+    throw new Error("Database connection is not configured.");
+  }
+
+  const client = new Client({ connectionString });
+  await client.connect();
+
+  try {
+    return await callback(client);
+  } finally {
+    await client.end();
+  }
+}
+
+async function checkDatabase(connectionString) {
+  if (!connectionString) {
     return false;
   }
 
-  const sql = neon(databaseUrl);
-  await sql`SELECT 1 AS connected`;
+  await withPostgres(connectionString, async client => {
+    await client.query("SELECT 1 AS connected");
+  });
+
   return true;
 }
 
-async function listPlaces(databaseUrl, filters) {
-  const sql = neon(databaseUrl);
-  const {
-    audience,
-    query,
-    categoryId,
-    districtId,
-    limit,
-    offset
-  } = filters;
+async function listPlaces(connectionString, filters) {
+  const queries = buildPlaceQueries(filters);
 
-  const [countRows, items] = await Promise.all([
-    sql`
-      SELECT COUNT(*)::INTEGER AS total
-      FROM places p
-      INNER JOIN categories c
-        ON c.category_id = p.category_id
-      WHERE p.publication_status = 'published'
-        AND (p.audience = ${audience} OR p.audience = 'both')
-        AND c.is_active = TRUE
-        AND (c.audience = ${audience} OR c.audience = 'both')
-        AND (${categoryId} = '' OR p.category_id = ${categoryId})
-        AND (${districtId} = '' OR p.district_id = ${districtId})
-        AND (
-          ${query} = ''
-          OR POSITION(LOWER(${query}) IN LOWER(COALESCE(p.name_zh, ''))) > 0
-          OR POSITION(LOWER(${query}) IN LOWER(COALESCE(p.name_pt, ''))) > 0
-          OR POSITION(LOWER(${query}) IN LOWER(COALESCE(p.name_en, ''))) > 0
-          OR POSITION(LOWER(${query}) IN LOWER(COALESCE(p.summary_zh, ''))) > 0
-          OR POSITION(LOWER(${query}) IN LOWER(COALESCE(p.description_zh, ''))) > 0
-          OR POSITION(LOWER(${query}) IN LOWER(COALESCE(p.address_zh, ''))) > 0
-        )
-    `,
-    sql`
-      SELECT
-        p.place_id AS id,
-        p.name_zh AS name,
-        p.category_id AS "categoryId",
-        c.name_zh AS "categoryLabel",
-        COALESCE(d.district_id, '') AS "districtId",
-        COALESCE(d.name_zh, '') AS district,
-        COALESCE(p.summary_zh, '') AS summary,
-        COALESCE(p.description_zh, '') AS description,
-        p.audience,
-        p.latitude,
-        p.longitude,
-        p.coordinate_system AS "coordinateSystem",
-        p.data_status AS "dataStatus",
-        p.last_verified_at AS "lastVerifiedAt",
-        COALESCE(evidence.sourced_field_count, 0) AS "sourcedFieldCount",
-        COALESCE(evidence.verified_field_count, 0) AS "verifiedFieldCount"
-      FROM places p
-      INNER JOIN categories c
-        ON c.category_id = p.category_id
-      LEFT JOIN districts d
-        ON d.district_id = p.district_id
-      LEFT JOIN (
-        SELECT
-          place_id,
-          COUNT(DISTINCT field_key)::INTEGER AS sourced_field_count,
-          COUNT(DISTINCT field_key) FILTER (
-            WHERE verification_status = 'verified'
-          )::INTEGER AS verified_field_count
-        FROM place_field_sources
-        GROUP BY place_id
-      ) evidence
-        ON evidence.place_id = p.place_id
-      WHERE p.publication_status = 'published'
-        AND (p.audience = ${audience} OR p.audience = 'both')
-        AND c.is_active = TRUE
-        AND (c.audience = ${audience} OR c.audience = 'both')
-        AND (${categoryId} = '' OR p.category_id = ${categoryId})
-        AND (${districtId} = '' OR p.district_id = ${districtId})
-        AND (
-          ${query} = ''
-          OR POSITION(LOWER(${query}) IN LOWER(COALESCE(p.name_zh, ''))) > 0
-          OR POSITION(LOWER(${query}) IN LOWER(COALESCE(p.name_pt, ''))) > 0
-          OR POSITION(LOWER(${query}) IN LOWER(COALESCE(p.name_en, ''))) > 0
-          OR POSITION(LOWER(${query}) IN LOWER(COALESCE(p.summary_zh, ''))) > 0
-          OR POSITION(LOWER(${query}) IN LOWER(COALESCE(p.description_zh, ''))) > 0
-          OR POSITION(LOWER(${query}) IN LOWER(COALESCE(p.address_zh, ''))) > 0
-        )
-      ORDER BY p.name_zh ASC, p.place_id ASC
-      LIMIT ${limit}
-      OFFSET ${offset}
-    `
-  ]);
+  return withPostgres(connectionString, async client => {
+    const countResult = await client.query(
+      queries.count.text,
+      queries.count.values
+    );
+    const itemsResult = await client.query(
+      queries.items.text,
+      queries.items.values
+    );
 
-  const total = countRows[0]?.total || 0;
+    const total = countResult.rows[0]?.total || 0;
+    const items = itemsResult.rows;
 
-  return {
-    items,
-    total,
-    limit,
-    offset,
-    hasMore: offset + items.length < total
-  };
+    return {
+      items,
+      total,
+      limit: filters.limit,
+      offset: filters.offset,
+      hasMore: filters.offset + items.length < total
+    };
+  });
 }
 
 export default {
@@ -153,14 +106,17 @@ export default {
       }, 405, { Allow: "GET, OPTIONS" });
     }
 
+    const connectionString = getConnectionString(env);
+
     if (url.pathname === "/health") {
       try {
-        const connected = await checkDatabase(env.DATABASE_URL);
+        const connected = await checkDatabase(connectionString);
         return jsonResponse({
           ok: connected,
           data: {
             service: "MacauGuide API",
-            database: connected ? "connected" : "not_configured"
+            database: connected ? "connected" : "not_configured",
+            connection: env.HYPERDRIVE ? "hyperdrive" : "local"
           }
         }, connected ? 200 : 503);
       } catch (error) {
@@ -197,7 +153,7 @@ export default {
       }, parsed.status);
     }
 
-    if (!env.DATABASE_URL) {
+    if (!connectionString) {
       return jsonResponse({
         ok: false,
         error: {
@@ -208,7 +164,7 @@ export default {
     }
 
     try {
-      const data = await listPlaces(env.DATABASE_URL, parsed.filters);
+      const data = await listPlaces(connectionString, parsed.filters);
       return jsonResponse({
         ok: true,
         data,
@@ -217,7 +173,6 @@ export default {
         }
       });
     } catch (error) {
-      // Keep database details out of the public response.
       console.error("[places] Query failed:", error.message);
       return jsonResponse({
         ok: false,
