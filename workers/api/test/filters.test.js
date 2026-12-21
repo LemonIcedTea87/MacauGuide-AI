@@ -20,14 +20,14 @@ test("parses valid filters and applies defaults", () => {
     query: "圖書館",
     categoryId: "library",
     districtId: "",
-    limit: 20,
+    limit: 50,
     offset: 0
   });
 });
 
 test("caps invalid pagination rather than allowing unbounded queries", () => {
   const invalidLimit = parsePlaceFilters(new URLSearchParams(
-    "audience=tourist&limit=51"
+    "audience=tourist&limit=101"
   ));
   const invalidOffset = parsePlaceFilters(new URLSearchParams(
     "audience=tourist&offset=100001"

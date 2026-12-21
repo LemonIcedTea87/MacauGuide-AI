@@ -18,7 +18,7 @@ VALUES
   ('library', '圖書館', 'Libraries', 'resident', 10, TRUE),
   ('park', '公園', 'Parks', 'resident', 20, TRUE),
   ('public_service', '公共服務', 'Public Services', 'resident', 30, TRUE),
-  ('transport', '交通', 'Transport', 'resident', 40, TRUE)
+  ('transport', '交通', 'Transport', 'both', 40, TRUE)
 ON CONFLICT (category_id) DO UPDATE SET
   name_zh = EXCLUDED.name_zh,
   name_en = EXCLUDED.name_en,

@@ -18,7 +18,9 @@ test("data/verified-places.json passes all verification and integrity rules", ()
 
   assert.equal(result.ok, true, result.errors.join("\n"));
   assert.equal(result.summary.districts, 4);
-  assert.equal(result.summary.places, 18);
+  assert.ok(result.summary.places >= 51, `Expected at least 51 verified places, got ${result.summary.places}`);
+  assert.equal(dataset.places.filter(p => p.latitude !== null && p.longitude !== null).length, dataset.places.length);
+  assert.equal(dataset.places.filter(p => Boolean(p.imageUrl)).length, dataset.places.length);
 
   const coveredCategories = new Set(dataset.places.map(p => p.categoryId));
   const coveredDistricts = new Set(dataset.places.map(p => p.districtId));

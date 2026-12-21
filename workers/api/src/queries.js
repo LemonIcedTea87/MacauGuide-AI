@@ -250,7 +250,7 @@ export function buildGroundedCatalogQueries(audience = "all") {
       "LEFT JOIN districts d ON d.district_id = p.district_id",
       "WHERE " + conditions.join("\n  AND "),
       "ORDER BY p.name_zh ASC, p.place_id ASC",
-      "LIMIT 50"
+      "LIMIT 100"
     ].join("\n"),
     values
   };
