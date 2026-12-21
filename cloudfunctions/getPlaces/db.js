@@ -30,6 +30,11 @@ function getPool() {
     throw new Error("PGPORT must be a valid TCP port.");
   }
 
+  const requestedPoolSize = Number(process.env.PGPOOL_MAX || 3);
+  const poolMax = Number.isInteger(requestedPoolSize)
+    ? Math.min(Math.max(requestedPoolSize, 1), 5)
+    : 3;
+
   const ssl = process.env.PGSSL === "false"
     ? false
     : {
@@ -44,10 +49,7 @@ function getPool() {
     user: process.env.PGUSER,
     password: process.env.PGPASSWORD,
     ssl,
-    max: Math.min(
-      Math.max(Number(process.env.PGPOOL_MAX || 3), 1),
-      5
-    ),
+    max: poolMax,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 5000
   });
