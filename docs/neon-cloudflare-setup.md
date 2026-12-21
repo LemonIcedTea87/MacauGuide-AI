@@ -17,10 +17,10 @@
 
 Cloudflare Workers Free 預設可用；官方定價頁列出每天 100,000 次 Worker 請求，Hyperdrive 免費方案每天 100,000 次資料庫查詢。本專案第一版使用 Neon serverless HTTP driver，不依賴 Hyperdrive。
 
-帳戶使用必須遵守平台條款：
-- Neon 條款要求未滿 18 歲使用者取得家長或法定監護人許可。
-- Cloudflare 於 2026 年更新服務年齡門檻為 16 歲，仍受當地法律約束。
-- 不可填寫虛假出生日期或繞過驗證；建立帳戶前應由家長／監護人一起確認適用條款與責任。
+帳戶使用必須遵守各平台當時生效的條款及所在地法律：
+- Neon 官方平台條款位於 [Neon Platform Terms](https://neon.com/platform-terms)，並連結至 Databricks Master Cloud Services Agreement。請以帳戶註冊時顯示的現行條款及適用法律為準；不要引用其他同名網站的條款推斷 Neon Postgres 的年齡門檻。
+- Cloudflare 於 2026-12-14 公布修訂條款，表示年齡門檻將由 18 歲調整為 16 歲，但標準條款預定於 2027-01-15 生效，且仍受當地法律限制。2026-12-21 時不可把尚未生效的修訂當成現行規則。參考 [Cloudflare 公告](https://blog.cloudflare.com/terms-and-privacy-policy-update/)。
+- 不可填寫虛假出生日期或繞過驗證。若未成年，建立帳戶前請家長／監護人一起閱讀當時生效的條款，並按平台要求處理帳戶管理與授權。
 
 ## 建立 Neon 專案
 
