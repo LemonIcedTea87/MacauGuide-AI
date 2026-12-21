@@ -26,8 +26,8 @@ An AI-powered information platform for Macau residents and visitors.
 - PostgreSQL schema: `database/schema.sql`
 - Initial category, district, and facility seeds: `database/seed-categories.sql`, `database/seed-districts.sql`, `database/seed-facility-types.sql`
 - Verified initial Macau places dataset: `data/verified-places.json`
-- Automated validation & idempotent importer: `scripts/validate-places-data.mjs`, `scripts/import-places.mjs`
-- Data model and source-verification rules: `docs/data-model.md`
+- Automated validation, migration, import & report review scripts: `scripts/validate-places-data.mjs`, `scripts/run-migration.mjs`, `scripts/import-places.mjs`, `scripts/manage-reports.mjs`
+- Data model, launch checklist, and handoff docs: `docs/data-model.md`, `docs/LAUNCH_CHECKLIST.md`, `docs/ANTIGRAVITY_HANDOFF.md`
 
 ## Backend Foundation
 
