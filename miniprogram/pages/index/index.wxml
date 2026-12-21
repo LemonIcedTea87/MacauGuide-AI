@@ -1,4 +1,3 @@
-
 <view class="page-shell">
 
 <!-- Header -->
@@ -62,6 +61,10 @@
     class="clear-button"
     bindtap="onClearSearch"
   >×</text>
+
+  <view class="search-submit" bindtap="onOpenSearch">
+    <text>搜尋</text>
+  </view>
 </view>
 
 <!-- AI Entry -->
@@ -106,6 +109,9 @@
     <text class="results-count">
       {{resultCount}} 個示範地點
     </text>
+  </view>
+  <view class="view-all" bindtap="onViewAllTap">
+    <text>查看全部 ›</text>
   </view>
 </view>
 

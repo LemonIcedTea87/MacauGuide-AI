@@ -414,3 +414,23 @@ page {
   color: #174B46;
   font-weight: 700;
 }
+
+
+/* Search page entry */
+
+.search-submit {
+  flex-shrink: 0;
+  padding: 15rpx 22rpx;
+  margin-left: 12rpx;
+  border-radius: 15rpx;
+  background: #174B46;
+  color: #FFFFFF;
+  font-size: 23rpx;
+  font-weight: 600;
+}
+
+.view-all {
+  padding: 12rpx 4rpx 12rpx 18rpx;
+  color: #47766A;
+  font-size: 22rpx;
+}
