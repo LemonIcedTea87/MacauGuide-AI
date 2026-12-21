@@ -27,8 +27,13 @@ An AI-powered information platform for Macau residents and visitors.
 - Initial category seed: `database/seed-categories.sql`
 - Data model and source-verification rules: `docs/data-model.md`
 
-The schema files are prepared for review. They have not yet been applied to a CloudBase database.
+## Backend Foundation
+
+- Initial CloudBase PostgreSQL read function: `cloudfunctions/getPlaces/`
+- CloudBase setup and connection notes: `docs/cloudbase-backend.md`
+
+The SQL and function code are prepared for review. They have not yet been deployed to a CloudBase environment or connected to a live database.
 
 ## Project Status
 
-Development — frontend prototype and initial data model.
+Development — frontend prototype, initial data model, and first backend read-function prototype.
