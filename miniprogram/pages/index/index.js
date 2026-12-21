@@ -2,21 +2,10 @@ const {
   DEMO_PLACES
 } = require("../../data/places");
 
-const TOURIST_CATEGORIES = [
-  { id: "all", label: "全部" },
-  { id: "heritage", label: "歷史文化" },
-  { id: "museum", label: "博物館" },
-  { id: "landmark", label: "城市地標" },
-  { id: "shopping", label: "購物" }
-];
-
-const RESIDENT_CATEGORIES = [
-  { id: "all", label: "全部" },
-  { id: "library", label: "圖書館" },
-  { id: "park", label: "公園" },
-  { id: "public_service", label: "公共服務" },
-  { id: "transport", label: "交通" }
-];
+const {
+  TOURIST_CATEGORIES,
+  RESIDENT_CATEGORIES
+} = require("../../data/categories");
 
 Page({
   data: {
@@ -72,7 +61,33 @@ Page({
   },
 
   onSearchConfirm() {
-    this.applyFilters();
+    this.openSearchPage();
+  },
+
+  onOpenSearch() {
+    this.openSearchPage();
+  },
+
+  onViewAllTap() {
+    this.openSearchPage();
+  },
+
+  openSearchPage() {
+    const {
+      mode,
+      query,
+      selectedCategory
+    } = this.data;
+
+    const params = [
+      `mode=${encodeURIComponent(mode)}`,
+      `query=${encodeURIComponent(query.trim())}`,
+      `category=${encodeURIComponent(selectedCategory)}`
+    ].join("&");
+
+    wx.navigateTo({
+      url: `/pages/search/search?${params}`
+    });
   },
 
   onClearSearch() {
@@ -121,7 +136,8 @@ Page({
         place.name,
         place.categoryLabel,
         place.district,
-        place.summary
+        place.summary,
+        place.description
       ].join(" ").toLowerCase();
 
       return !keyword || searchText.includes(keyword);
