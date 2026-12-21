@@ -1,0 +1,131 @@
+<view class="page-shell">
+
+  <view class="page-heading">
+    <text class="eyebrow">DISCOVER MACAU</text>
+    <text class="page-title">搜尋地點</text>
+    <text class="page-subtitle">透過關鍵字、分類及地區，尋找你需要的資訊。</text>
+  </view>
+
+  <view class="mode-switch">
+    <view
+      class="mode-option {{mode === 'tourist' ? 'active' : ''}}"
+      data-mode="tourist"
+      bindtap="onModeChange"
+    >
+      <text>旅客模式</text>
+    </view>
+    <view
+      class="mode-option {{mode === 'resident' ? 'active' : ''}}"
+      data-mode="resident"
+      bindtap="onModeChange"
+    >
+      <text>居民模式</text>
+    </view>
+  </view>
+
+  <view class="search-box">
+    <text class="search-icon">⌕</text>
+    <input
+      class="search-input"
+      placeholder="搜尋地點、設施或服務..."
+      placeholder-class="search-placeholder"
+      value="{{query}}"
+      bindinput="onQueryInput"
+      bindconfirm="onQueryConfirm"
+      confirm-type="search"
+    />
+    <text
+      wx:if="{{query}}"
+      class="clear-button"
+      bindtap="onClearSearch"
+    >×</text>
+  </view>
+
+  <view class="filter-section">
+    <view class="filter-heading">
+      <text class="filter-title">分類</text>
+      <text class="filter-caption">CATEGORY</text>
+    </view>
+    <scroll-view scroll-x class="filter-scroll">
+      <view class="filter-list">
+        <view
+          wx:for="{{categories}}"
+          wx:key="id"
+          class="filter-chip {{selectedCategory === item.id ? 'filter-active' : ''}}"
+          data-category="{{item.id}}"
+          bindtap="onCategoryTap"
+        >
+          <text>{{item.label}}</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="filter-section district-section">
+    <view class="filter-heading">
+      <text class="filter-title">地區</text>
+      <text class="filter-caption">AREA</text>
+    </view>
+    <scroll-view scroll-x class="filter-scroll">
+      <view class="filter-list">
+        <view
+          wx:for="{{districts}}"
+          wx:key="id"
+          class="filter-chip {{selectedDistrict === item.id ? 'filter-active' : ''}}"
+          data-district="{{item.id}}"
+          bindtap="onDistrictTap"
+        >
+          <text>{{item.label}}</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="results-heading">
+    <view>
+      <text class="results-title">搜尋結果</text>
+      <text class="results-count">找到 {{resultCount}} 個示範地點</text>
+    </view>
+    <view class="reset-button" bindtap="onResetFilters">
+      <text>重設篩選</text>
+    </view>
+  </view>
+
+  <view class="place-list">
+    <view
+      wx:for="{{results}}"
+      wx:key="id"
+      class="place-card"
+      data-id="{{item.id}}"
+      bindtap="onPlaceTap"
+    >
+      <view class="place-cover cover-{{item.coverTone}}">
+        <text class="place-symbol">{{item.symbol}}</text>
+        <text class="sample-label">示範</text>
+      </view>
+
+      <view class="place-info">
+        <text class="place-name">{{item.name}}</text>
+        <text class="place-category">{{item.categoryLabel}}</text>
+        <text class="place-district">{{item.district}}</text>
+        <text class="place-description">{{item.summary}}</text>
+      </view>
+
+      <text class="place-arrow">›</text>
+    </view>
+  </view>
+
+  <view wx:if="{{results.length === 0}}" class="empty-state">
+    <text class="empty-icon">⌕</text>
+    <text class="empty-title">沒有找到符合條件的地點</text>
+    <text class="empty-description">試試其他關鍵字，或放寬分類及地區篩選。</text>
+    <view class="empty-reset" bindtap="onResetFilters">
+      <text>清除搜尋條件</text>
+    </view>
+  </view>
+
+  <view class="data-notice">
+    <text>目前顯示的是開發階段示範資料，正式資料將附有來源及核實日期。</text>
+  </view>
+
+</view>
