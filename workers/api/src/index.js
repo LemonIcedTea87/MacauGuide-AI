@@ -49,6 +49,7 @@ async function listPlaces(databaseUrl, filters) {
         ON c.category_id = p.category_id
       WHERE p.publication_status = 'published'
         AND (p.audience = ${audience} OR p.audience = 'both')
+        AND c.is_active = TRUE
         AND (c.audience = ${audience} OR c.audience = 'both')
         AND (${categoryId} = '' OR p.category_id = ${categoryId})
         AND (${districtId} = '' OR p.district_id = ${districtId})
@@ -98,6 +99,7 @@ async function listPlaces(databaseUrl, filters) {
         ON evidence.place_id = p.place_id
       WHERE p.publication_status = 'published'
         AND (p.audience = ${audience} OR p.audience = 'both')
+        AND c.is_active = TRUE
         AND (c.audience = ${audience} OR c.audience = 'both')
         AND (${categoryId} = '' OR p.category_id = ${categoryId})
         AND (${districtId} = '' OR p.district_id = ${districtId})
