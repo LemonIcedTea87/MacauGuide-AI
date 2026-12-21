@@ -2,12 +2,24 @@ const {
   fetchPlaceDetail
 } = require("../../services/places");
 
+const {
+  isFavorite,
+  toggleFavorite
+} = require("../../services/favorites");
+
+const {
+  toWeChatMapCoords
+} = require("../../services/geo");
+
 Page({
   data: {
     placeId: "",
     isDemoHint: false,
     place: null,
     hasPlace: false,
+    isFavorited: false,
+    mapCoords: null,
+    hasMapCoords: false,
     loading: true,
     errorMessage: "",
     isNotFound: false
@@ -35,6 +47,14 @@ Page({
     });
   },
 
+  onShow() {
+    if (this.data.place && this.data.place.id) {
+      this.setData({
+        isFavorited: isFavorite(this.data.place.id)
+      });
+    }
+  },
+
   async loadPlace() {
     const {
       placeId,
@@ -57,6 +77,8 @@ Page({
         loading: false,
         hasPlace: false,
         place: null,
+        mapCoords: null,
+        hasMapCoords: false,
         isNotFound: notFound,
         errorMessage: (result.error && result.error.message) ||
           (notFound ? "找不到這筆地點資料。" : "暫時無法取得地點詳情，請稍後重試。")
@@ -64,10 +86,15 @@ Page({
       return;
     }
 
+    const mapCoords = toWeChatMapCoords(result.place);
+
     this.setData({
       loading: false,
       hasPlace: true,
       place: result.place,
+      isFavorited: isFavorite(result.place.id),
+      mapCoords,
+      hasMapCoords: Boolean(mapCoords),
       errorMessage: "",
       isNotFound: false
     });
@@ -77,6 +104,37 @@ Page({
         title: result.place.name
       });
     }
+  },
+
+  onToggleFavorite() {
+    if (!this.data.place) {
+      return;
+    }
+
+    const res = toggleFavorite(this.data.place);
+    this.setData({
+      isFavorited: res.saved
+    });
+
+    wx.showToast({
+      title: res.saved ? "已加入收藏" : "已取消收藏",
+      icon: "none"
+    });
+  },
+
+  onOpenMapLocation() {
+    const { place, mapCoords } = this.data;
+    if (!place || !mapCoords) {
+      return;
+    }
+
+    wx.openLocation({
+      latitude: mapCoords.latitude,
+      longitude: mapCoords.longitude,
+      name: place.name,
+      address: place.address || place.district || "澳門",
+      scale: 16
+    });
   },
 
   onRetryTap() {

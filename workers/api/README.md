@@ -5,7 +5,7 @@ Cloudflare Worker API backed by Neon PostgreSQL.
 ## Endpoints
 
 - `GET /health`: checks the database connection.
-- `GET /api/v1/places`: lists published places by audience, keyword, category, district, and pagination.
+- `GET /api/v1/places`: lists published places by audience (`tourist`, `resident`, or `all`), keyword, category, district, and pagination.
 - `GET /api/v1/places/:placeId`: returns full details for a single published place, including `openingHours`, `facilities`, and `fieldSources` (`400` for invalid ID format, `404` when not found or unpublished).
 - `POST /api/v1/ai/search`: grounded natural-language search powered by Cloudflare Workers AI (`env.AI`, `@cf/meta/llama-3.3-70b-instruct-fp8-fast`) over published Neon records; returns `answer`, `sufficientData`, `mode` (`ai` / `grounded_fallback` / `insufficient_data`), `matchedPlaces`, `citations`, and `disclaimer`. Refuses to hallucinate when no matching verified place exists.
 
@@ -80,4 +80,4 @@ The Neon CLI provisions Neon services only; it does not create Cloudflare Hyperd
 - All dynamic SQL values use PostgreSQL placeholders.
 - Audience, IDs, query length, limit, and offset are validated.
 - Database errors are logged server-side; detailed errors are not returned to callers.
-- Before public launch, add rate limiting and replace wildcard CORS with an allowlist where applicable.
+- Per-isolate sliding-window rate limiting (`120 req/min` on `/api/v1/places*`, `20 req/min` on `/api/v1/ai/search`) returns `429 TOO_MANY_REQUESTS` with `Retry-After`. Before high-traffic public launch, add a custom domain with Cloudflare WAF global rate limiting rules and restrict CORS if serving web browsers.

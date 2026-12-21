@@ -65,6 +65,18 @@ test("uses bounded pagination parameters", () => {
   assert.match(query.items.text, /LIMIT \$2\s+OFFSET \$3/);
 });
 
+test("omits audience filter when audience is 'all'", () => {
+  const query = buildPlaceQueries({
+    ...baseFilters,
+    audience: "all"
+  });
+
+  assert.equal(query.count.text.includes("p.audience ="), false);
+  assert.deepEqual(query.count.values, []);
+  assert.deepEqual(query.items.values, [20, 0]);
+  assert.match(query.items.text, /LIMIT \$1\s+OFFSET \$2/);
+});
+
 test("builds published-only detail queries with parameterized placeId", () => {
   const queries = buildPlaceDetailQueries("ruins_st_paul");
 

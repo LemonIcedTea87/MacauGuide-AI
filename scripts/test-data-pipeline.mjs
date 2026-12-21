@@ -18,7 +18,7 @@ test("data/verified-places.json passes all verification and integrity rules", ()
 
   assert.equal(result.ok, true, result.errors.join("\n"));
   assert.equal(result.summary.districts, 4);
-  assert.equal(result.summary.places, 6);
+  assert.equal(result.summary.places, 9);
 });
 
 test("rejects unverified places marked as published", () => {

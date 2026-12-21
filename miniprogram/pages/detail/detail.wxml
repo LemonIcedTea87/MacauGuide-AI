@@ -39,6 +39,15 @@
       <view class="district-badge">{{place.district}}</view>
     </view>
 
+    <view class="quick-actions">
+      <view class="quick-action-btn {{isFavorited ? 'quick-action-active' : ''}}" bindtap="onToggleFavorite">
+        <text>{{isFavorited ? '♥ 已收藏' : '♡ 收藏地點'}}</text>
+      </view>
+      <view wx:if="{{hasMapCoords}}" class="quick-action-btn quick-action-map" bindtap="onOpenMapLocation">
+        <text>◎ 地圖導航</text>
+      </view>
+    </view>
+
     <view class="section">
       <text class="section-title">地點介紹</text>
       <text class="description">{{place.description || place.summary || '尚未提供地點介紹。'}}</text>
@@ -86,6 +95,12 @@
       <view class="info-row">
         <text class="info-label">地址</text>
         <text class="info-value">{{place.address || '尚未提供'}}</text>
+      </view>
+
+      <view class="info-row">
+        <text class="info-label">座標定位</text>
+        <text wx:if="{{hasMapCoords}}" class="info-value verified">已核實（{{place.coordinateSystem}}）</text>
+        <text wx:else class="info-value">尚未核實</text>
       </view>
 
       <view class="info-row">

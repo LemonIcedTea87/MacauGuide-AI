@@ -83,6 +83,36 @@ page {
   font-size: 21rpx;
 }
 
+.quick-actions {
+  margin-top: 26rpx;
+  display: flex;
+  gap: 16rpx;
+}
+
+.quick-action-btn {
+  flex: 1;
+  text-align: center;
+  padding: 18rpx 20rpx;
+  border-radius: 28rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #DCE5DF;
+  color: #2B4238;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.quick-action-active {
+  background: #FFF1EC;
+  border-color: #EBC3B6;
+  color: #B44B2F;
+}
+
+.quick-action-map {
+  background: #174B46;
+  border-color: #174B46;
+  color: #FFFFFF;
+}
+
 .section {
   margin-top: 48rpx;
   display: flex;

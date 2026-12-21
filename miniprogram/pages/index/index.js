@@ -256,6 +256,13 @@ Page({
       return;
     }
 
+    if (tab === "map") {
+      wx.navigateTo({
+        url: `/pages/map/map?mode=${encodeURIComponent(this.data.mode)}`
+      });
+      return;
+    }
+
     if (tab === "assistant") {
       wx.navigateTo({
         url: `/pages/assistant/assistant?mode=${encodeURIComponent(this.data.mode)}`
@@ -263,14 +270,10 @@ Page({
       return;
     }
 
-    const messages = {
-      map: "地圖頁面正在開發",
-      favorites: "收藏功能正在開發"
-    };
-
-    wx.showToast({
-      title: messages[tab] || "功能即將推出",
-      icon: "none"
-    });
+    if (tab === "favorites") {
+      wx.navigateTo({
+        url: "/pages/favorites/favorites"
+      });
+    }
   }
 });
