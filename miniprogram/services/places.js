@@ -481,6 +481,7 @@ async function askAiAssistant(params) {
   const {
     query = "",
     audience = "all",
+    history = [],
     requester,
     baseUrl
   } = params || {};
@@ -497,12 +498,21 @@ async function askAiAssistant(params) {
     };
   }
 
+  const sanitizedHistory = Array.isArray(history)
+    ? history.slice(-6).map(item => ({
+      role: item.role,
+      content: String(item.content || "").slice(0, 300),
+      placeIds: Array.isArray(item.placeIds) ? item.placeIds.slice(0, 5) : []
+    }))
+    : [];
+
   const response = await requestJson({
     path: "/api/v1/ai/search",
     method: "POST",
     data: {
       query: trimmedQuery,
-      audience
+      audience,
+      history: sanitizedHistory
     },
     timeout: 20000,
     requester,
@@ -544,6 +554,7 @@ async function askAiAssistant(params) {
       answer: payload.answer || "",
       sufficientData,
       mode: payload.mode || "ai",
+      macauTime: payload.macauTime || "",
       modeLabel: modeMeta.modeLabel,
       modeTone: modeMeta.modeTone,
       matchedPlaces,

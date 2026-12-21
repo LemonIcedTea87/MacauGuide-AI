@@ -296,6 +296,7 @@ export default {
         const data = await generateGroundedAnswer({
           query: parsed.request.query,
           catalogPlaces,
+          history: parsed.request.history,
           aiBinding: env.AI
         });
 

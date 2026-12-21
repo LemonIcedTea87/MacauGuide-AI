@@ -1,3 +1,5 @@
+import { evaluatePlaceLiveStatus, getMacauNow } from "./hours.js";
+
 const AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 
 const WEEKDAY_LABELS = [
@@ -43,6 +45,47 @@ const DISCOVERY_KEYWORDS = [
   "places"
 ];
 
+const LIVE_TIME_KEYWORDS = [
+  "現在",
+  "现在",
+  "而家",
+  "依家",
+  "目前",
+  "仲開",
+  "還開",
+  "还开",
+  "開緊",
+  "开紧",
+  "營業中",
+  "营业中",
+  "開著",
+  "开着",
+  "open now",
+  "still open"
+];
+
+const FOLLOWUP_PRONOUNS = [
+  "那它",
+  "它",
+  "佢",
+  "呢度",
+  "這裡",
+  "這裏",
+  "这里",
+  "這間",
+  "这间",
+  "呢間",
+  "這座",
+  "呢座",
+  "上述",
+  "剛才",
+  "刚才",
+  "頭先",
+  "那个",
+  "那個",
+  "嗰個"
+];
+
 const DISCLAIMER_TEXT = "回答僅依據本平台已核實之澳門官方地點資料生成；未標註來源的資訊均視為待核實，出發前請以最新官方公告為準。";
 
 function normalizeText(text) {
@@ -83,15 +126,65 @@ const GENERIC_QUESTION_BIGRAMS = new Set([
   "夜晚", "下午", "上午", "早上", "附近", "服務", "服务", "中心", "資料", "资料"
 ]);
 
-export function rankRelevantPlaces(places, query) {
+function isLiveTimeQuery(compactQuery, normalizedQuery) {
+  return LIVE_TIME_KEYWORDS.some(keyword =>
+    compactQuery.includes(keyword.toLowerCase()) || normalizedQuery.includes(keyword.toLowerCase())
+  );
+}
+
+function isFollowUpQuery(compactQuery, normalizedQuery, asciiTokens) {
+  if (FOLLOWUP_PRONOUNS.some(p => compactQuery.includes(p.toLowerCase()))) {
+    return true;
+  }
+
+  if (/\b(it|there|that|they)\b/.test(normalizedQuery)) {
+    return true;
+  }
+
+  if (asciiTokens.length > 0) {
+    return false;
+  }
+
+  let remainder = compactQuery;
+  for (const kw of [...DISCOVERY_KEYWORDS, ...GENERIC_QUESTION_BIGRAMS, ...LIVE_TIME_KEYWORDS]) {
+    remainder = remainder.split(kw.toLowerCase()).join("");
+  }
+  remainder = remainder.replace(/[的嗎吗呢呀啦啊喔吧係唔咩邊點同有冇開關幾時哪裡里]/g, "");
+
+  return remainder.length <= 2;
+}
+
+function getLastHistoryPlaceIds(history) {
+  if (!Array.isArray(history) || history.length === 0) {
+    return [];
+  }
+
+  for (let i = history.length - 1; i >= 0; i -= 1) {
+    const ids = history[i] && Array.isArray(history[i].placeIds) ? history[i].placeIds : [];
+    if (ids.length > 0) {
+      return ids;
+    }
+  }
+
+  return [];
+}
+
+export function rankRelevantPlaces(places, query, options = {}) {
+  const { history = [], nowDate } = options;
   const normalizedQuery = normalizeText(query);
   const compactQuery = normalizedQuery.replace(/\s+/g, "");
   const asciiTokens = extractAsciiTokens(normalizedQuery);
   const cjkBigrams = extractCjkBigrams(compactQuery).filter(
     bg => !GENERIC_QUESTION_BIGRAMS.has(bg)
   );
+  const wantsLiveOpen = isLiveTimeQuery(compactQuery, normalizedQuery);
 
-  const scored = (places || []).map(place => {
+  const enrichedPlaces = (places || []).map(place => ({
+    ...place,
+    liveStatus: evaluatePlaceLiveStatus(place.openingHours, nowDate)
+  }));
+
+  const scored = enrichedPlaces.map(place => {
     let score = 0;
 
     const nameNorm = normalizeText(place.name);
@@ -138,27 +231,64 @@ export function rankRelevantPlaces(places, query) {
       }
     }
 
+    if (wantsLiveOpen && score >= 8 && place.liveStatus.isOpen === true) {
+      score += 10;
+    }
+
     return { place, score };
   });
 
   const matched = scored
     .filter(item => item.score >= 8)
     .sort((a, b) => b.score - a.score)
-    .slice(0, 5)
+    .slice(0, 6)
     .map(item => item.place);
 
   if (matched.length > 0) {
     return {
       matchedPlaces: matched,
-      matchType: "specific"
+      matchType: "specific",
+      wantsLiveOpen
     };
+  }
+
+  // Follow-up reference carryover from recent conversation history.
+  const prevPlaceIds = getLastHistoryPlaceIds(history);
+  if (prevPlaceIds.length > 0 && isFollowUpQuery(compactQuery, normalizedQuery, asciiTokens)) {
+    const prevSet = new Set(prevPlaceIds);
+    const carried = enrichedPlaces.filter(place => prevSet.has(place.id));
+    if (carried.length > 0) {
+      return {
+        matchedPlaces: carried.slice(0, 5),
+        matchType: "followup",
+        wantsLiveOpen
+      };
+    }
+  }
+
+  // Broad "what's open right now?" query without naming an uncatalogued place.
+  if (wantsLiveOpen && asciiTokens.length === 0 && enrichedPlaces.length > 0) {
+    let remainder = compactQuery;
+    for (const kw of [...DISCOVERY_KEYWORDS, ...GENERIC_QUESTION_BIGRAMS, ...LIVE_TIME_KEYWORDS]) {
+      remainder = remainder.split(kw.toLowerCase()).join("");
+    }
+    remainder = remainder.replace(/[的嗎吗呢呀啦啊喔吧好玩去仲還还開开著着緊紧邊边啲些有]/g, "");
+
+    if (remainder.length <= 2) {
+      const openNowPlaces = enrichedPlaces.filter(place => place.liveStatus.isOpen === true);
+      return {
+        matchedPlaces: (openNowPlaces.length > 0 ? openNowPlaces : enrichedPlaces).slice(0, 8),
+        matchType: "live_open_discovery",
+        wantsLiveOpen: true
+      };
+    }
   }
 
   const isBroadDiscovery = DISCOVERY_KEYWORDS.some(keyword =>
     compactQuery.includes(keyword.toLowerCase()) || normalizedQuery.includes(keyword.toLowerCase())
   );
 
-  if (isBroadDiscovery && asciiTokens.length === 0 && places.length > 0) {
+  if (isBroadDiscovery && asciiTokens.length === 0 && enrichedPlaces.length > 0) {
     let remainder = compactQuery;
     for (const kw of [...DISCOVERY_KEYWORDS, ...GENERIC_QUESTION_BIGRAMS]) {
       remainder = remainder.split(kw.toLowerCase()).join("");
@@ -167,15 +297,17 @@ export function rankRelevantPlaces(places, query) {
 
     if (remainder.length <= 2) {
       return {
-        matchedPlaces: places.slice(0, 6),
-        matchType: "discovery"
+        matchedPlaces: enrichedPlaces.slice(0, 6),
+        matchType: "discovery",
+        wantsLiveOpen
       };
     }
   }
 
   return {
     matchedPlaces: [],
-    matchType: "none"
+    matchType: "none",
+    wantsLiveOpen
   };
 }
 
@@ -225,6 +357,7 @@ function formatGroundingContext(places) {
         `- 類別：${p.categoryLabel}｜地區：${p.district || "澳門"}｜對象：${p.audience}`,
         `- 核實狀態：${p.dataStatus}${p.lastVerifiedAt ? `（核實日期：${String(p.lastVerifiedAt).slice(0, 10)}）` : ""}`,
         `- 地址：${p.address || "尚未提供"}`,
+        `- 目前即時開放狀態：${p.liveStatus ? p.liveStatus.summary : "尚未核實"}`,
         `- 簡介與介紹：${p.description || p.summary || "尚未提供"}`,
         `- 開放時間：${summarizeOpeningHours(p.openingHours)}`,
         `- 設施資訊：${summarizeFacilities(p.facilities)}`,
@@ -346,14 +479,19 @@ function extractAiText(aiResult) {
   return "";
 }
 
-export async function generateGroundedAnswer({ query, catalogPlaces, aiBinding }) {
-  const { matchedPlaces } = rankRelevantPlaces(catalogPlaces, query);
+export async function generateGroundedAnswer({ query, catalogPlaces, history = [], nowDate, aiBinding }) {
+  const macauNow = getMacauNow(nowDate);
+  const { matchedPlaces, wantsLiveOpen } = rankRelevantPlaces(catalogPlaces, query, {
+    history,
+    nowDate
+  });
 
   if (matchedPlaces.length === 0) {
     return {
       answer: buildInsufficientDataAnswer(query, catalogPlaces),
       sufficientData: false,
       mode: "insufficient_data",
+      macauTime: macauNow.displayText,
       matchedPlaces: [],
       citations: [],
       disclaimer: DISCLAIMER_TEXT
@@ -368,6 +506,7 @@ export async function generateGroundedAnswer({ query, catalogPlaces, aiBinding }
       answer: buildDeterministicGroundedAnswer(matchedPlaces),
       sufficientData: true,
       mode: "grounded_fallback",
+      macauTime: macauNow.displayText,
       matchedPlaces: matchedSummaries,
       citations,
       disclaimer: DISCLAIMER_TEXT
@@ -376,24 +515,34 @@ export async function generateGroundedAnswer({ query, catalogPlaces, aiBinding }
 
   const systemPrompt = [
     "你是 MacauGuide AI 的澳門資訊助手。",
+    `目前澳門時間：${macauNow.displayText} (UTC+8)。`,
     "嚴格規則：",
     "1. 你只能根據下方提供的「已核實官方地點資料」回答，絕不可使用訓練記憶補充未在資料中出現的地點、地址、開放時間、票價、電話、交通路線或設施。",
-    "2. 若使用者問到資料中未涵蓋的細節（例如設施標示為「尚未核實」或「未知」，或座標尚未核實），請明確告知「目前資料尚未核實／暫無官方紀錄」，切勿猜測。",
-    "3. 請用自然、簡潔、有條理的繁體中文回答，優先直接回應使用者的問題重點。",
-    "4. 不要編造連結或未列出的機構名稱。"
+    "2. 若使用者問到「現在／而家是否開放」或即時狀態，請嚴格依據每筆地點的「目前即時開放狀態」與目前澳門時間回答，切勿自行估算錯誤。",
+    "3. 若使用者問到資料中未涵蓋的細節（例如設施標示為「尚未核實」或「未知」，或座標尚未核實），請明確告知「目前資料尚未核實／暫無官方紀錄」，切勿猜測。",
+    "4. 請用自然、簡潔、有條理的繁體中文回答，優先直接回應使用者的問題重點，不要編造連結或未列出的機構名稱。"
   ].join("\n");
+
+  const historyMessages = (history || [])
+    .slice(-4)
+    .map(item => ({
+      role: item.role,
+      content: item.content
+    }));
 
   const userPrompt = [
     `使用者問題：${query}`,
+    wantsLiveOpen ? `（提示：使用者正詢問目前澳門時間 ${macauNow.timeString} 的即時開放狀態）` : "",
     "",
     "已核實官方地點資料：",
     formatGroundingContext(matchedPlaces)
-  ].join("\n");
+  ].filter(Boolean).join("\n");
 
   try {
     const aiResult = await aiBinding.run(AI_MODEL, {
       messages: [
         { role: "system", content: systemPrompt },
+        ...historyMessages,
         { role: "user", content: userPrompt }
       ],
       temperature: 0.1,
@@ -407,6 +556,7 @@ export async function generateGroundedAnswer({ query, catalogPlaces, aiBinding }
         answer: text,
         sufficientData: true,
         mode: "ai",
+        macauTime: macauNow.displayText,
         matchedPlaces: matchedSummaries,
         citations,
         disclaimer: DISCLAIMER_TEXT
@@ -420,6 +570,7 @@ export async function generateGroundedAnswer({ query, catalogPlaces, aiBinding }
     answer: buildDeterministicGroundedAnswer(matchedPlaces),
     sufficientData: true,
     mode: "grounded_fallback",
+    macauTime: macauNow.displayText,
     matchedPlaces: matchedSummaries,
     citations,
     disclaimer: DISCLAIMER_TEXT

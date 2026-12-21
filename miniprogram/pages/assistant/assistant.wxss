@@ -255,6 +255,12 @@ page {
   white-space: pre-line;
 }
 
+.macau-time-tag {
+  margin-top: 10rpx;
+  font-size: 19rpx;
+  color: #7D8D9E;
+}
+
 .bubble-places {
   margin-top: 20rpx;
   display: flex;

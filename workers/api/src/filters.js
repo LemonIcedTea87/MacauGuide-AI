@@ -110,11 +110,46 @@ export function parseAiSearchBody(body) {
     };
   }
 
+  const history = [];
+  if (body.history !== undefined && body.history !== null) {
+    if (!Array.isArray(body.history)) {
+      return {
+        ok: false,
+        status: 400,
+        message: "history must be an array."
+      };
+    }
+
+    const recent = body.history.slice(-6);
+    for (const item of recent) {
+      if (!item || typeof item !== "object") {
+        continue;
+      }
+
+      const role = item.role === "user" || item.role === "assistant" ? item.role : "";
+      const content = typeof item.content === "string" ? item.content.trim().slice(0, 300) : "";
+
+      if (!role || !content) {
+        continue;
+      }
+
+      const placeIds = Array.isArray(item.placeIds)
+        ? item.placeIds
+          .filter(id => typeof id === "string" && ID_PATTERN.test(id.trim()))
+          .map(id => id.trim())
+          .slice(0, 5)
+        : [];
+
+      history.push({ role, content, placeIds });
+    }
+  }
+
   return {
     ok: true,
     request: {
       query,
-      audience: rawAudience
+      audience: rawAudience,
+      history
     }
   };
 }
