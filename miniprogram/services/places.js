@@ -10,6 +10,10 @@ const {
   requestJson
 } = require("./api");
 
+const {
+  evaluateOpeningStatus
+} = require("./hours");
+
 const CATEGORY_VISUALS = {
   heritage: { symbol: "🏛️", coverTone: "warm" },
   museum: { symbol: "🏺", coverTone: "blue" },
@@ -134,7 +138,7 @@ function normalizePlaceSummary(raw, options) {
   };
 }
 
-function formatOpeningHourRow(row) {
+function formatOpeningHourRow(row, todayDayOfWeek) {
   const dayLabel = row.specificDate
     ? `${row.specificDate}（指定日期）`
     : (WEEKDAY_LABELS[row.dayOfWeek] || "開放時間");
@@ -143,11 +147,14 @@ function formatOpeningHourRow(row) {
     ? "休息"
     : `${row.openTime || "--:--"} - ${row.closeTime || "--:--"}`;
 
+  const isToday = !row.specificDate && Number(row.dayOfWeek) === todayDayOfWeek;
+
   return {
     dayLabel,
     timeLabel,
     note: row.note || "",
-    isClosed: Boolean(row.isClosed)
+    isClosed: Boolean(row.isClosed),
+    isToday
   };
 }
 
@@ -210,9 +217,9 @@ function formatFieldSourceRow(row) {
 
 function normalizePlaceDetail(raw, options) {
   const base = normalizePlaceSummary(raw, options);
-  const openingHours = Array.isArray(raw.openingHours)
-    ? raw.openingHours.map(formatOpeningHourRow)
-    : [];
+  const rawHours = Array.isArray(raw.openingHours) ? raw.openingHours : [];
+  const openingStatus = evaluateOpeningStatus(rawHours);
+  const openingHours = rawHours.map(row => formatOpeningHourRow(row, openingStatus.todayDayOfWeek));
   const facilities = Array.isArray(raw.facilities)
     ? raw.facilities.map(formatFacilityRow)
     : [];
@@ -228,6 +235,7 @@ function normalizePlaceDetail(raw, options) {
     latitude: raw.latitude !== undefined ? raw.latitude : null,
     longitude: raw.longitude !== undefined ? raw.longitude : null,
     coordinateSystem: raw.coordinateSystem || null,
+    openingStatus,
     openingHours,
     facilities,
     fieldSources

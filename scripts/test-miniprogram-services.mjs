@@ -18,6 +18,7 @@ const {
   removeFavorite,
   toggleFavorite
 } = require("../miniprogram/services/favorites.js");
+const { evaluateOpeningStatus } = require("../miniprogram/services/hours.js");
 
 function mockRequester(handler) {
   return options => {
@@ -395,4 +396,42 @@ test("favorites service toggles, lists, and removes places cleanly", () => {
   const removed = removeFavorite("ruins_of_st_paul", storage);
   assert.equal(removed.length, 0);
   assert.equal(isFavorite("ruins_of_st_paul", storage), false);
+});
+
+test("evaluateOpeningStatus computes live Macau UTC+8 open, closing_soon, closed, and 24h states", () => {
+  const sampleHours = [
+    { dayOfWeek: 1, specificDate: null, isClosed: true, openTime: null, closeTime: null, note: "逢星期一休館" },
+    { dayOfWeek: 2, specificDate: null, isClosed: false, openTime: "10:00", closeTime: "18:00", note: "17:30 停止入場" }
+  ];
+
+  // Monday 12:00 Macau (2026-12-21T04:00:00Z) -> closed_today
+  const monNoon = evaluateOpeningStatus(sampleHours, new Date("2026-12-21T04:00:00Z"));
+  assert.equal(monNoon.state, "closed_today");
+  assert.equal(monNoon.badgeText, "今日休館");
+
+  // Tuesday 11:00 Macau (2026-12-22T03:00:00Z) -> open
+  const tueMorning = evaluateOpeningStatus(sampleHours, new Date("2026-12-22T03:00:00Z"));
+  assert.equal(tueMorning.state, "open");
+  assert.match(tueMorning.badgeText, /開放中/);
+
+  // Tuesday 17:30 Macau (2026-12-22T09:30:00Z) -> closing_soon (30 min left)
+  const tueLate = evaluateOpeningStatus(sampleHours, new Date("2026-12-22T09:30:00Z"));
+  assert.equal(tueLate.state, "closing_soon");
+  assert.match(tueLate.badgeText, /即將休館/);
+
+  // Tuesday 19:00 Macau (2026-12-22T11:00:00Z) -> closed_now
+  const tueEvening = evaluateOpeningStatus(sampleHours, new Date("2026-12-22T11:00:00Z"));
+  assert.equal(tueEvening.state, "closed_now");
+
+  // 24h open place
+  const allDay = evaluateOpeningStatus(
+    [{ dayOfWeek: 2, specificDate: null, isClosed: false, openTime: "00:00", closeTime: "24:00", note: "" }],
+    new Date("2026-12-22T15:00:00Z")
+  );
+  assert.equal(allDay.state, "open");
+  assert.equal(allDay.badgeText, "全日開放中");
+
+  // Empty hours must stay unknown
+  const unknown = evaluateOpeningStatus([], new Date("2026-12-22T03:00:00Z"));
+  assert.equal(unknown.state, "unknown");
 });

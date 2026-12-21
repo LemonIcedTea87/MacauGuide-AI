@@ -1,4 +1,8 @@
 {
   "navigationBarTitleText": "AI 智慧搜尋",
-  "usingComponents": {}
+  "navigationBarBackgroundColor": "#FAF8F4",
+  "navigationBarTextStyle": "black",
+  "usingComponents": {
+    "tab-bar": "../../components/tab-bar/tab-bar"
+  }
 }

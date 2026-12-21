@@ -9,9 +9,10 @@
   ],
   "window": {
     "navigationBarTitleText": "MacauGuide AI",
-    "navigationBarBackgroundColor": "#F4F6F3",
+    "navigationBarBackgroundColor": "#FAF8F4",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#F4F6F3"
+    "backgroundColor": "#FAF8F4",
+    "backgroundTextStyle": "dark"
   },
   "permission": {
     "scope.userLocation": {

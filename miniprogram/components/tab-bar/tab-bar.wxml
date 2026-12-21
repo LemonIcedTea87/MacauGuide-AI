@@ -1,0 +1,17 @@
+<view class="tab-bar">
+  <view
+    wx:for="{{items}}"
+    wx:key="id"
+    class="tab-item {{active === item.id ? 'tab-active' : ''}}"
+    data-tab="{{item.id}}"
+    bindtap="onTabTap"
+  >
+    <view class="tab-pill">
+      <text class="tab-icon">{{item.icon}}</text>
+      <view wx:if="{{item.id === 'favorites' && badgeCount > 0}}" class="tab-badge">
+        <text>{{badgeCount > 99 ? '99+' : badgeCount}}</text>
+      </view>
+    </view>
+    <text class="tab-label">{{item.label}}</text>
+  </view>
+</view>

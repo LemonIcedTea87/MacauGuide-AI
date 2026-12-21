@@ -6,6 +6,12 @@ const {
   toWeChatMapCoords
 } = require("../../services/geo");
 
+const {
+  isFavorite,
+  listFavorites,
+  toggleFavorite
+} = require("../../services/favorites");
+
 const MACAU_DEFAULT_CENTER = {
   latitude: 22.172,
   longitude: 113.553,
@@ -21,20 +27,39 @@ Page({
     markers: [],
     mappedPlaces: [],
     unmappedPlaces: [],
+    showUnmappedList: false,
     selectedPlace: null,
+    selectedIsFavorited: false,
+    favoriteCount: 0,
     loading: true,
     errorMessage: ""
   },
 
   onLoad(options) {
     this._requestSeq = 0;
-    const requested = options && options.mode;
-    const audience = requested === "tourist" || requested === "resident"
-      ? requested
-      : "all";
 
-    this.setData({ audience }, () => {
+    const app = getApp();
+    const fallbackMode = app && typeof app.getMode === "function" ? app.getMode() : "all";
+    const requested = options && options.mode;
+    const audience = requested === "tourist" || requested === "resident" || requested === "all"
+      ? requested
+      : fallbackMode;
+
+    this.setData({
+      audience,
+      favoriteCount: listFavorites().length
+    }, () => {
       this.loadMapPlaces();
+    });
+  },
+
+  onShow() {
+    const favorites = listFavorites();
+    this.setData({
+      favoriteCount: favorites.length,
+      selectedIsFavorited: this.data.selectedPlace
+        ? isFavorite(this.data.selectedPlace.id)
+        : false
     });
   },
 
@@ -48,8 +73,24 @@ Page({
       return;
     }
 
-    this.setData({ audience }, () => {
+    if (audience === "tourist" || audience === "resident") {
+      const app = getApp();
+      if (app && typeof app.setMode === "function") {
+        app.setMode(audience);
+      }
+    }
+
+    this.setData({
+      audience,
+      showUnmappedList: false
+    }, () => {
       this.loadMapPlaces();
+    });
+  },
+
+  onToggleUnmapped() {
+    this.setData({
+      showUnmappedList: !this.data.showUnmappedList
     });
   },
 
@@ -83,7 +124,8 @@ Page({
         markers: [],
         mappedPlaces: [],
         unmappedPlaces: [],
-        selectedPlace: null
+        selectedPlace: null,
+        selectedIsFavorited: false
       });
       return;
     }
@@ -115,6 +157,7 @@ Page({
       unmappedPlaces,
       markers,
       selectedPlace: firstSelected,
+      selectedIsFavorited: firstSelected ? isFavorite(firstSelected.id) : false,
       centerLat: firstSelected ? firstSelected.mapLatitude : MACAU_DEFAULT_CENTER.latitude,
       centerLng: firstSelected ? firstSelected.mapLongitude : MACAU_DEFAULT_CENTER.longitude,
       scale: mappedPlaces.length > 1 ? 12 : 14
@@ -133,14 +176,14 @@ Page({
         height: isSelected ? 34 : 26,
         callout: {
           content: `${place.symbol} ${place.name}`,
-          color: isSelected ? "#FFFFFF" : "#1D342F",
+          color: isSelected ? "#FFFFFF" : "#1B2838",
           fontSize: 12,
-          borderRadius: 12,
-          bgColor: isSelected ? "#174B46" : "#FFFFFF",
+          borderRadius: 14,
+          bgColor: isSelected ? "#1E4D7B" : "#FFFFFF",
           padding: 7,
           display: "ALWAYS",
           borderWidth: 1,
-          borderColor: isSelected ? "#174B46" : "#DCE5DF"
+          borderColor: isSelected ? "#1E4D7B" : "#D6E0EB"
         }
       };
     });
@@ -155,6 +198,7 @@ Page({
     const markers = this.buildMarkers(this.data.mappedPlaces, place.markerId);
     this.setData({
       selectedPlace: place,
+      selectedIsFavorited: isFavorite(place.id),
       markers,
       centerLat: place.mapLatitude,
       centerLng: place.mapLongitude,
@@ -175,6 +219,24 @@ Page({
   onChipTap(e) {
     const markerId = Number(e.currentTarget.dataset.markerId);
     this.selectMarkerById(markerId);
+  },
+
+  onToggleSelectedFavorite() {
+    const place = this.data.selectedPlace;
+    if (!place) {
+      return;
+    }
+
+    const res = toggleFavorite(place);
+    this.setData({
+      selectedIsFavorited: res.saved,
+      favoriteCount: res.items.length
+    });
+
+    wx.showToast({
+      title: res.saved ? "已加入收藏" : "已取消收藏",
+      icon: "none"
+    });
   },
 
   onOpenDetailTap(e) {

@@ -20,6 +20,7 @@ Page({
     isFavorited: false,
     mapCoords: null,
     hasMapCoords: false,
+    hoursExpanded: false,
     loading: true,
     errorMessage: "",
     isNotFound: false
@@ -95,6 +96,7 @@ Page({
       isFavorited: isFavorite(result.place.id),
       mapCoords,
       hasMapCoords: Boolean(mapCoords),
+      hoursExpanded: false,
       errorMessage: "",
       isNotFound: false
     });
@@ -104,6 +106,46 @@ Page({
         title: result.place.name
       });
     }
+  },
+
+  onToggleHours() {
+    this.setData({
+      hoursExpanded: !this.data.hoursExpanded
+    });
+  },
+
+  onCopyAddress() {
+    const address = this.data.place && this.data.place.address;
+    if (!address) {
+      return;
+    }
+
+    wx.setClipboardData({
+      data: address,
+      success() {
+        wx.showToast({
+          title: "已複製地址",
+          icon: "none"
+        });
+      }
+    });
+  },
+
+  onCopySourceUrl(e) {
+    const url = e.currentTarget.dataset.url;
+    if (!url) {
+      return;
+    }
+
+    wx.setClipboardData({
+      data: url,
+      success() {
+        wx.showToast({
+          title: "已複製官方來源網址",
+          icon: "none"
+        });
+      }
+    });
   },
 
   onToggleFavorite() {
@@ -134,6 +176,18 @@ Page({
       name: place.name,
       address: place.address || place.district || "澳門",
       scale: 16
+    });
+  },
+
+  onAskAiAboutPlace() {
+    const place = this.data.place;
+    if (!place) {
+      return;
+    }
+
+    const query = `請問${place.name}的地址同開放時間係點？`;
+    wx.redirectTo({
+      url: `/pages/assistant/assistant?mode=${encodeURIComponent(place.audience === "resident" ? "resident" : "tourist")}&q=${encodeURIComponent(query)}`
     });
   },
 

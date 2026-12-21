@@ -1,5 +1,18 @@
+/* MacauGuide AI — Macau Azulejo & Editorial Design System */
+
 page {
-  background-color: #f5f7fa;
-  color: #1f2937;
-  font-family: sans-serif;
+  background-color: #FAF8F4;
+  color: #1B2838;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Shared Azulejo tile texture helper */
+.azulejo-surface {
+  background-color: #1E4D7B;
+  background-image:
+    radial-gradient(circle at 20% 25%, rgba(255, 255, 255, 0.14) 0, rgba(255, 255, 255, 0.14) 3rpx, transparent 4rpx),
+    radial-gradient(circle at 80% 75%, rgba(255, 255, 255, 0.1) 0, rgba(255, 255, 255, 0.1) 3rpx, transparent 4rpx),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.04) 0, rgba(255, 255, 255, 0.04) 2rpx, transparent 2rpx, transparent 26rpx),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.04) 0, rgba(255, 255, 255, 0.04) 2rpx, transparent 2rpx, transparent 26rpx);
 }

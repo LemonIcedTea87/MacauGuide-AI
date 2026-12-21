@@ -1,38 +1,38 @@
 page {
   min-height: 100%;
-  background: #F4F6F3;
-  color: #26352F;
+  background: #FAF8F4;
+  color: #1B2838;
 }
 
 .page-shell {
-  padding: 34rpx 32rpx 70rpx;
+  padding: 28rpx 30rpx 190rpx;
   box-sizing: border-box;
 }
 
 .page-heading {
   display: flex;
   flex-direction: column;
-  margin-bottom: 32rpx;
+  margin-bottom: 28rpx;
 }
 
 .eyebrow {
-  color: #789084;
+  color: #C67D4B;
   font-size: 19rpx;
   letter-spacing: 3rpx;
   font-weight: 700;
 }
 
 .page-title {
-  margin-top: 12rpx;
-  color: #1D342F;
-  font-size: 46rpx;
+  margin-top: 10rpx;
+  color: #1B2838;
+  font-size: 44rpx;
   font-weight: 700;
 }
 
 .page-subtitle {
   margin-top: 10rpx;
-  color: #87948B;
-  font-size: 23rpx;
+  color: #7D8D9E;
+  font-size: 22rpx;
   line-height: 1.5;
 }
 
@@ -47,9 +47,10 @@ page {
   padding: 18rpx;
   margin-bottom: 18rpx;
   background: #FFFFFF;
-  border: 1rpx solid #E9EDE9;
-  border-radius: 22rpx;
+  border: 1rpx solid #E8ECEF;
+  border-radius: 24rpx;
   gap: 14rpx;
+  box-shadow: 0 6rpx 18rpx rgba(27, 40, 56, 0.04);
 }
 
 .place-main {
@@ -61,8 +62,8 @@ page {
 
 .place-cover {
   width: 136rpx;
-  height: 148rpx;
-  border-radius: 16rpx;
+  height: 144rpx;
+  border-radius: 18rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -71,15 +72,18 @@ page {
 }
 
 .cover-warm {
-  background: #F4E7DC;
+  background: #FBF1E8;
+  border: 1rpx solid #F0DEC9;
 }
 
 .cover-blue {
-  background: #E1EBF0;
+  background: #EAF2FA;
+  border: 1rpx solid #D5E4F2;
 }
 
 .cover-green {
-  background: #E1ECE2;
+  background: #EAF4F0;
+  border: 1rpx solid #D2E7DE;
 }
 
 .place-symbol {
@@ -88,13 +92,16 @@ page {
 
 .sample-label {
   margin-top: 8rpx;
+  padding: 2rpx 10rpx;
+  border-radius: 14rpx;
+  background: rgba(255, 255, 255, 0.85);
   font-size: 18rpx;
-  color: #607067;
+  color: #637486;
 }
 
 .status-verified {
-  color: #174B46;
-  font-weight: 600;
+  color: #1F6E58;
+  font-weight: 700;
 }
 
 .place-info {
@@ -106,22 +113,23 @@ page {
 }
 
 .place-name {
-  font-size: 27rpx;
+  font-size: 28rpx;
   font-weight: 700;
-  color: #283C33;
+  color: #1B2838;
 }
 
 .place-category {
   margin-top: 8rpx;
   font-size: 21rpx;
-  color: #47766A;
+  font-weight: 600;
+  color: #1E4D7B;
 }
 
 .place-description {
   margin-top: 8rpx;
   font-size: 20rpx;
-  line-height: 1.45;
-  color: #8E9A91;
+  line-height: 1.48;
+  color: #67788A;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -130,11 +138,11 @@ page {
 
 .remove-btn {
   flex-shrink: 0;
-  padding: 12rpx 18rpx;
+  padding: 12rpx 20rpx;
   border-radius: 24rpx;
-  background: #F6F7F6;
-  border: 1rpx solid #E2E6E3;
-  color: #7D8981;
+  background: #F6F8FA;
+  border: 1rpx solid #E2E7EE;
+  color: #7D8D9E;
   font-size: 21rpx;
 }
 
@@ -148,37 +156,37 @@ page {
 
 .empty-icon {
   font-size: 72rpx;
-  color: #A4B2A9;
+  color: #C67D4B;
 }
 
 .empty-title {
-  margin-top: 20rpx;
-  font-size: 29rpx;
+  margin-top: 18rpx;
+  font-size: 30rpx;
   font-weight: 700;
-  color: #3E5348;
+  color: #1B2838;
 }
 
 .empty-description {
-  margin-top: 14rpx;
+  margin-top: 12rpx;
   font-size: 22rpx;
   line-height: 1.6;
-  color: #8E9A91;
+  color: #7D8D9E;
 }
 
 .explore-btn {
   margin-top: 28rpx;
-  padding: 18rpx 34rpx;
+  padding: 18rpx 36rpx;
   border-radius: 32rpx;
-  background: #174B46;
+  background: #1E4D7B;
   color: #FFFFFF;
   font-size: 24rpx;
   font-weight: 600;
 }
 
 .storage-note {
-  margin-top: 36rpx;
+  margin-top: 32rpx;
   text-align: center;
   font-size: 20rpx;
-  color: #9AA49B;
+  color: #95A3B1;
   line-height: 1.5;
 }
