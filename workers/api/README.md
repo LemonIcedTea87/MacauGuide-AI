@@ -6,11 +6,13 @@ Cloudflare Worker API backed by Neon PostgreSQL.
 
 - `GET /health`: checks the database connection.
 - `GET /api/v1/places`: lists published places by audience, keyword, category, district, and pagination.
+- `GET /api/v1/places/:placeId`: returns full details for a single published place, including `openingHours`, `facilities`, and `fieldSources` (`400` for invalid ID format, `404` when not found or unpublished).
 
-Example:
+Examples:
 
 ```text
 /api/v1/places?audience=tourist&q=%E5%A4%A7%E4%B8%89%E5%B7%B4&limit=20&offset=0
+/api/v1/places/ruins_of_st_paul
 ```
 
 Only `publication_status = 'published'` records and active categories are returned.
@@ -67,7 +69,7 @@ To redeploy after changes:
 1. Confirm your Cloudflare account with `npx.cmd wrangler whoami`.
 2. Run `npm.cmd run cf-typegen`, `npm.cmd test`, and `npm.cmd run build`.
 3. Deploy with `npm.cmd run deploy`.
-4. Verify the deployed `/health` and `/api/v1/places` endpoints.
+4. Verify the deployed `/health`, `/api/v1/places`, and `/api/v1/places/:placeId` endpoints.
 
 The Neon CLI provisions Neon services only; it does not create Cloudflare Hyperdrive or deploy this Worker.
 

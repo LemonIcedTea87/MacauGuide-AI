@@ -1,6 +1,6 @@
 import pg from "pg";
-import { parsePlaceFilters } from "./filters.js";
-import { buildPlaceQueries } from "./queries.js";
+import { parsePlaceFilters, parsePlaceId } from "./filters.js";
+import { buildPlaceDetailQueries, buildPlaceQueries } from "./queries.js";
 
 const { Client } = pg;
 
@@ -82,6 +82,59 @@ async function listPlaces(connectionString, filters) {
   });
 }
 
+async function getPlaceDetail(connectionString, placeId) {
+  const queries = buildPlaceDetailQueries(placeId);
+
+  return withPostgres(connectionString, async client => {
+    const placeResult = await client.query(
+      queries.place.text,
+      queries.place.values
+    );
+
+    const place = placeResult.rows[0];
+
+    if (!place) {
+      return null;
+    }
+
+    const openingHoursResult = await client.query(
+      queries.openingHours.text,
+      queries.openingHours.values
+    );
+    const facilitiesResult = await client.query(
+      queries.facilities.text,
+      queries.facilities.values
+    );
+    const fieldSourcesResult = await client.query(
+      queries.fieldSources.text,
+      queries.fieldSources.values
+    );
+
+    return {
+      ...place,
+      openingHours: openingHoursResult.rows,
+      facilities: facilitiesResult.rows,
+      fieldSources: fieldSourcesResult.rows
+    };
+  });
+}
+
+function extractPlaceIdPath(pathname) {
+  const prefix = "/api/v1/places/";
+
+  if (!pathname.startsWith(prefix)) {
+    return null;
+  }
+
+  const remainder = pathname.slice(prefix.length);
+
+  if (!remainder || remainder.includes("/")) {
+    return null;
+  }
+
+  return remainder;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -128,6 +181,60 @@ export default {
             message: "目前無法連接資料庫。"
           }
         }, 503);
+      }
+    }
+
+    const detailPathId = extractPlaceIdPath(url.pathname);
+
+    if (detailPathId !== null) {
+      const parsedId = parsePlaceId(detailPathId);
+
+      if (!parsedId.ok) {
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "INVALID_ARGUMENT",
+            message: parsedId.message
+          }
+        }, parsedId.status);
+      }
+
+      if (!connectionString) {
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "DATABASE_NOT_CONFIGURED",
+            message: "API 尚未設定資料庫連線。"
+          }
+        }, 503);
+      }
+
+      try {
+        const place = await getPlaceDetail(connectionString, parsedId.placeId);
+
+        if (!place) {
+          return jsonResponse({
+            ok: false,
+            error: {
+              code: "NOT_FOUND",
+              message: "找不到這個地點。"
+            }
+          }, 404);
+        }
+
+        return jsonResponse({
+          ok: true,
+          data: place
+        });
+      } catch (error) {
+        console.error("[place-detail] Query failed:", error.message);
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "INTERNAL_ERROR",
+            message: "暫時無法取得地點詳情，請稍後再試。"
+          }
+        }, 500);
       }
     }
 

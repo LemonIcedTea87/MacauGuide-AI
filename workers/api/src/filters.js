@@ -42,6 +42,33 @@ function readOptionalId(value, name) {
   return { ok: true, value: id };
 }
 
+export function parsePlaceId(rawId) {
+  let decoded = "";
+
+  try {
+    decoded = typeof rawId === "string" ? decodeURIComponent(rawId).trim() : "";
+  } catch {
+    return {
+      ok: false,
+      status: 400,
+      message: "placeId has an invalid encoding."
+    };
+  }
+
+  if (!decoded || !ID_PATTERN.test(decoded)) {
+    return {
+      ok: false,
+      status: 400,
+      message: "placeId has an invalid format."
+    };
+  }
+
+  return {
+    ok: true,
+    placeId: decoded
+  };
+}
+
 export function parsePlaceFilters(searchParams) {
   const audience = searchParams.get("audience");
 

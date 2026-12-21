@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parsePlaceFilters } from "../src/filters.js";
+import { parsePlaceFilters, parsePlaceId } from "../src/filters.js";
 
 test("requires a supported audience", () => {
   const result = parsePlaceFilters(new URLSearchParams("audience=admin"));
@@ -56,4 +56,22 @@ test("accepts both supported audiences", () => {
     ));
     assert.equal(result.ok, true);
   }
+});
+
+test("validates placeId format and URI encoding", () => {
+  const valid = parsePlaceId("ruins_of_st_paul-01");
+  assert.equal(valid.ok, true);
+  assert.equal(valid.placeId, "ruins_of_st_paul-01");
+
+  const invalidChars = parsePlaceId("INVALID!!");
+  assert.equal(invalidChars.ok, false);
+  assert.equal(invalidChars.status, 400);
+
+  const invalidEncoding = parsePlaceId("%E0%A4%A");
+  assert.equal(invalidEncoding.ok, false);
+  assert.equal(invalidEncoding.status, 400);
+
+  const tooLong = parsePlaceId("a".repeat(65));
+  assert.equal(tooLong.ok, false);
+  assert.equal(tooLong.status, 400);
 });

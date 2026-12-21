@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildPlaceQueries } from "../src/queries.js";
+import { buildPlaceDetailQueries, buildPlaceQueries } from "../src/queries.js";
 
 const baseFilters = {
   audience: "tourist",
@@ -63,4 +63,23 @@ test("uses bounded pagination parameters", () => {
 
   assert.deepEqual(query.items.values, ["resident", 10, 30]);
   assert.match(query.items.text, /LIMIT \$2\s+OFFSET \$3/);
+});
+
+test("builds published-only detail queries with parameterized placeId", () => {
+  const queries = buildPlaceDetailQueries("ruins_st_paul");
+
+  assert.match(queries.place.text, /p\.place_id = \$1/);
+  assert.match(queries.place.text, /p\.publication_status = 'published'/);
+  assert.match(queries.place.text, /c\.is_active = TRUE/);
+  assert.deepEqual(queries.place.values, ["ruins_st_paul"]);
+
+  assert.match(queries.openingHours.text, /FROM place_opening_hours/);
+  assert.deepEqual(queries.openingHours.values, ["ruins_st_paul"]);
+
+  assert.match(queries.facilities.text, /FROM place_facilities/);
+  assert.match(queries.facilities.text, /ft\.is_active = TRUE/);
+  assert.deepEqual(queries.facilities.values, ["ruins_st_paul"]);
+
+  assert.match(queries.fieldSources.text, /FROM place_field_sources/);
+  assert.deepEqual(queries.fieldSources.values, ["ruins_st_paul"]);
 });
