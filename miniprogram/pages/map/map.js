@@ -41,6 +41,7 @@ Page({
     this._requestSeq = 0;
     this._lastMarkerSelectAt = 0;
     this._animTimer = null;
+    this._isAnimating = false;
     this._mapCtx = null;
     this._camera = {
       latitude: MACAU_DEFAULT_CENTER.latitude,
@@ -215,27 +216,34 @@ Page({
       clearTimeout(this._animTimer);
       this._animTimer = null;
     }
+    this._isAnimating = false;
   },
 
   onRegionChange(e) {
-    if (e && e.type === "begin" && e.causedBy === "gesture") {
+    if (!e || e.causedBy !== "gesture") {
+      return;
+    }
+
+    if (e.type === "begin") {
       this.stopCameraAnimation();
       return;
     }
 
-    if (e && e.type === "end" && this._mapCtx && typeof this._mapCtx.getCenterLocation === "function") {
-      this._mapCtx.getCenterLocation({
-        success: res => {
-          if (typeof res.latitude === "number" && typeof res.longitude === "number") {
-            this._camera.latitude = res.latitude;
-            this._camera.longitude = res.longitude;
+    if (e.type === "end" && this._mapCtx) {
+      if (typeof this._mapCtx.getCenterLocation === "function") {
+        this._mapCtx.getCenterLocation({
+          success: res => {
+            if (!this._isAnimating && typeof res.latitude === "number" && typeof res.longitude === "number") {
+              this._camera.latitude = res.latitude;
+              this._camera.longitude = res.longitude;
+            }
           }
-        }
-      });
+        });
+      }
       if (typeof this._mapCtx.getScale === "function") {
         this._mapCtx.getScale({
           success: res => {
-            if (typeof res.scale === "number") {
+            if (!this._isAnimating && typeof res.scale === "number") {
               this._camera.scale = res.scale;
             }
           }
@@ -246,13 +254,14 @@ Page({
 
   runJsCameraGlide(targetLat, targetLng, targetScale) {
     this.stopCameraAnimation();
+    this._isAnimating = true;
 
     const startLat = this._camera.latitude;
     const startLng = this._camera.longitude;
     const startScale = this._camera.scale;
-    const endScale = Math.max(startScale, targetScale);
-    const totalSteps = 12;
-    const stepMs = 28;
+    const shouldZoomIn = targetScale > startScale + 0.05;
+    const totalSteps = 14;
+    const stepMs = 24;
     let step = 0;
 
     const tick = () => {
@@ -262,24 +271,26 @@ Page({
 
       const nextLat = startLat + (targetLat - startLat) * eased;
       const nextLng = startLng + (targetLng - startLng) * eased;
-      const nextScale = startScale + (endScale - startScale) * eased;
-
-      this._camera = {
-        latitude: nextLat,
-        longitude: nextLng,
-        scale: nextScale
+      const payload = {
+        centerLat: nextLat,
+        centerLng: nextLng
       };
 
-      this.setData({
-        centerLat: nextLat,
-        centerLng: nextLng,
-        scale: Math.round(nextScale * 100) / 100
-      });
+      if (shouldZoomIn) {
+        const nextScale = startScale + (targetScale - startScale) * eased;
+        this._camera.scale = nextScale;
+        payload.scale = Math.round(nextScale * 100) / 100;
+      }
+
+      this._camera.latitude = nextLat;
+      this._camera.longitude = nextLng;
+      this.setData(payload);
 
       if (step < totalSteps) {
         this._animTimer = setTimeout(tick, stepMs);
       } else {
         this._animTimer = null;
+        this._isAnimating = false;
       }
     };
 
@@ -297,22 +308,6 @@ Page({
         success: () => {
           this._camera.latitude = targetLat;
           this._camera.longitude = targetLng;
-        },
-        fail: () => {
-          this.runJsCameraGlide(targetLat, targetLng, targetScale);
-        }
-      });
-      return;
-    }
-
-    if (this._mapCtx && typeof this._mapCtx.getCenterLocation === "function") {
-      this._mapCtx.getCenterLocation({
-        success: res => {
-          if (typeof res.latitude === "number" && typeof res.longitude === "number") {
-            this._camera.latitude = res.latitude;
-            this._camera.longitude = res.longitude;
-          }
-          this.runJsCameraGlide(targetLat, targetLng, targetScale);
         },
         fail: () => {
           this.runJsCameraGlide(targetLat, targetLng, targetScale);
