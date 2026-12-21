@@ -1,0 +1,187 @@
+page {
+  background: #F4F6F3;
+  color: #26352F;
+}
+
+.page {
+  min-height: 100vh;
+  padding-bottom: 48rpx;
+}
+
+.place-hero {
+  height: 340rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.cover-warm {
+  background: #F1E4D8;
+}
+
+.cover-blue {
+  background: #E1EBF0;
+}
+
+.cover-green {
+  background: #E1ECE2;
+}
+
+.hero-symbol {
+  font-size: 132rpx;
+}
+
+.demo-badge {
+  position: absolute;
+  right: 28rpx;
+  bottom: 26rpx;
+  padding: 12rpx 20rpx;
+  border-radius: 28rpx;
+  background: rgba(255, 255, 255, 0.88);
+  color: #52665B;
+  font-size: 21rpx;
+}
+
+.content {
+  padding: 36rpx 32rpx;
+}
+
+.title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20rpx;
+}
+
+.title-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.place-name {
+  font-size: 42rpx;
+  line-height: 1.35;
+  font-weight: 700;
+  color: #1D342F;
+}
+
+.place-category {
+  margin-top: 14rpx;
+  color: #47766A;
+  font-size: 24rpx;
+}
+
+.district-badge {
+  flex-shrink: 0;
+  padding: 12rpx 18rpx;
+  background: #E5ECE6;
+  color: #526A5D;
+  border-radius: 28rpx;
+  font-size: 21rpx;
+}
+
+.section {
+  margin-top: 48rpx;
+  display: flex;
+  flex-direction: column;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #263B32;
+}
+
+.description {
+  margin-top: 18rpx;
+  font-size: 26rpx;
+  line-height: 1.8;
+  color: #68776E;
+}
+
+.notice-card {
+  margin-top: 38rpx;
+  padding: 26rpx;
+  border-radius: 20rpx;
+  background: #FFF4E5;
+  border: 1rpx solid #F3E2C8;
+}
+
+.notice-heading {
+  display: flex;
+  align-items: center;
+}
+
+.notice-icon {
+  width: 34rpx;
+  height: 34rpx;
+  line-height: 34rpx;
+  text-align: center;
+  border-radius: 50%;
+  background: #B87931;
+  color: #FFFFFF;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.notice-title {
+  margin-left: 12rpx;
+  color: #805522;
+  font-size: 26rpx;
+  font-weight: 700;
+}
+
+.notice-text {
+  display: block;
+  margin-top: 16rpx;
+  color: #806C50;
+  font-size: 23rpx;
+  line-height: 1.7;
+}
+
+.information-section {
+  padding: 28rpx;
+  border-radius: 20rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #E8EDE8;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid #EDF0ED;
+  gap: 20rpx;
+}
+
+.info-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.info-label {
+  color: #87938A;
+  font-size: 24rpx;
+  flex-shrink: 0;
+}
+
+.info-value {
+  color: #52645A;
+  font-size: 24rpx;
+  text-align: right;
+}
+
+.info-value.pending {
+  color: #B87931;
+}
+
+.footer-note {
+  margin-top: 48rpx;
+  text-align: center;
+  color: #A0AAA2;
+  font-size: 21rpx;
+}
