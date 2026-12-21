@@ -1,0 +1,446 @@
+{
+  "schemaVersion": "1.0",
+  "districts": [
+    {
+      "districtId": "macau_peninsula",
+      "nameZh": "澳門半島",
+      "namePt": "Península de Macau",
+      "nameEn": "Macao Peninsula",
+      "sortOrder": 10
+    },
+    {
+      "districtId": "taipa",
+      "nameZh": "氹仔",
+      "namePt": "Taipa",
+      "nameEn": "Taipa",
+      "sortOrder": 20
+    },
+    {
+      "districtId": "cotai",
+      "nameZh": "路氹城",
+      "namePt": "Cotai",
+      "nameEn": "Cotai",
+      "sortOrder": 30
+    },
+    {
+      "districtId": "coloane",
+      "nameZh": "路環",
+      "namePt": "Coloane",
+      "nameEn": "Coloane",
+      "sortOrder": 40
+    }
+  ],
+  "facilityTypes": [
+    {
+      "facilityTypeId": "wheelchair_access",
+      "nameZh": "無障礙通道",
+      "nameEn": "Wheelchair Access",
+      "description": "場地提供無障礙出入口或通道設施。"
+    },
+    {
+      "facilityTypeId": "restroom",
+      "nameZh": "洗手間",
+      "nameEn": "Restroom",
+      "description": "場地內設有公眾洗手間。"
+    },
+    {
+      "facilityTypeId": "wifi",
+      "nameZh": "免費 Wi-Fi",
+      "nameEn": "Free Wi-Fi",
+      "description": "場地提供免費無線上網服務。"
+    },
+    {
+      "facilityTypeId": "air_conditioning",
+      "nameZh": "空調",
+      "nameEn": "Air Conditioning",
+      "description": "室內空間提供空調設施。"
+    },
+    {
+      "facilityTypeId": "guided_tour",
+      "nameZh": "導賞服務",
+      "nameEn": "Guided Tour",
+      "description": "場地提供官方導賞或語音導覽服務。"
+    },
+    {
+      "facilityTypeId": "drinking_water",
+      "nameZh": "飲水設施",
+      "nameEn": "Drinking Water",
+      "description": "場地提供公眾飲水機或飲水設施。"
+    },
+    {
+      "facilityTypeId": "parking",
+      "nameZh": "泊車設施",
+      "nameEn": "Parking",
+      "description": "場地或鄰近附設公眾泊車位。"
+    },
+    {
+      "facilityTypeId": "reading_area",
+      "nameZh": "閱覽區",
+      "nameEn": "Reading Area",
+      "description": "場地設有公眾閱覽或自修空間。"
+    }
+  ],
+  "sources": [
+    {
+      "sourceId": "icm_world_heritage",
+      "name": "澳門世界遺產官方網站",
+      "publisher": "澳門特別行政區政府文化局",
+      "sourceType": "official_website",
+      "sourceUrl": "https://www.wh.mo/cn/",
+      "licenseInfo": "澳門特別行政區政府公開資訊，引用請註明官方來源並遵守原網站使用條款。",
+      "notes": "用於核查澳門歷史城區文物地點名稱、地址及開放時間。"
+    },
+    {
+      "sourceId": "icm_macao_museum",
+      "name": "澳門博物館官方網站",
+      "publisher": "澳門特別行政區政府文化局",
+      "sourceType": "official_website",
+      "sourceUrl": "https://www.macaumuseum.gov.mo/",
+      "licenseInfo": "澳門特別行政區政府公開資訊，引用請註明官方來源並遵守原網站使用條款。",
+      "notes": "用於核查澳門博物館地址、開放時間、免費開放日及休館安排。"
+    },
+    {
+      "sourceId": "mgto_official",
+      "name": "澳門旅遊局官方網站",
+      "publisher": "澳門特別行政區政府旅遊局",
+      "sourceType": "official_website",
+      "sourceUrl": "https://www.macaotourism.gov.mo/",
+      "licenseInfo": "澳門特別行政區政府公開資訊，引用請註明官方來源並遵守原網站使用條款。",
+      "notes": "用於交叉核對主要旅遊景點與公園的地址及開放時間。"
+    },
+    {
+      "sourceId": "icm_public_library",
+      "name": "澳門公共圖書館官方網站",
+      "publisher": "澳門特別行政區政府文化局",
+      "sourceType": "official_website",
+      "sourceUrl": "https://www.library.gov.mo/",
+      "licenseInfo": "澳門特別行政區政府公開資訊，引用請註明官方來源並遵守原網站使用條款。",
+      "notes": "用於核查澳門公共圖書館各分館地址、開放時間及延長開放安排。"
+    },
+    {
+      "sourceId": "iam_csraem",
+      "name": "政府綜合服務中心官方網站",
+      "publisher": "澳門特別行政區政府市政署",
+      "sourceType": "official_website",
+      "sourceUrl": "https://www.csraem.gov.mo/",
+      "licenseInfo": "澳門特別行政區政府公開資訊，引用請註明官方來源並遵守原網站使用條款。",
+      "notes": "用於核查政府綜合服務中心搬遷後名稱、新址與辦公時間。"
+    }
+  ],
+  "places": [
+    {
+      "placeId": "ruins_of_st_paul",
+      "nameZh": "大三巴牌坊",
+      "namePt": "Ruínas de São Paulo",
+      "nameEn": "Ruins of St. Paul's",
+      "categoryId": "heritage",
+      "districtId": "macau_peninsula",
+      "audience": "tourist",
+      "summaryZh": "「澳門歷史城區」核心世界遺產文物，前地及石階全日免費開放，後方設有遺址與天主教藝術博物館及墓室。",
+      "descriptionZh": "大三巴牌坊官方登記名稱為「聖保祿學院天主之母教堂遺址、前地及石階」，屬世界文化遺產「澳門歷史城區」重要組成部分。前地及石階全日免費開放；後方大三巴遺址及天主教藝術博物館和墓室於日間對外開放（17:30 停止入場，逢星期二下午 14:00 後休館，公眾假期照常開放）。",
+      "addressZh": "澳門耶穌會紀念廣場（炮台山下）",
+      "latitude": null,
+      "longitude": null,
+      "coordinateSystem": null,
+      "dataStatus": "verified",
+      "publicationStatus": "published",
+      "lastVerifiedAt": "2026-12-21T13:58:00Z",
+      "openingHours": [
+        { "dayOfWeek": 0, "specificDate": null, "isClosed": false, "openTime": "09:00", "closeTime": "18:00", "note": "前地及石階全日開放；遺址及墓室 09:00-18:00（17:30 停止入場）" },
+        { "dayOfWeek": 1, "specificDate": null, "isClosed": false, "openTime": "09:00", "closeTime": "18:00", "note": "前地及石階全日開放；遺址及墓室 09:00-18:00（17:30 停止入場）" },
+        { "dayOfWeek": 2, "specificDate": null, "isClosed": false, "openTime": "09:00", "closeTime": "14:00", "note": "前地及石階全日開放；遺址及墓室逢星期二下午 14:00 後休館（公眾假期照常開放）" },
+        { "dayOfWeek": 3, "specificDate": null, "isClosed": false, "openTime": "09:00", "closeTime": "18:00", "note": "前地及石階全日開放；遺址及墓室 09:00-18:00（17:30 停止入場）" },
+        { "dayOfWeek": 4, "specificDate": null, "isClosed": false, "openTime": "09:00", "closeTime": "18:00", "note": "前地及石階全日開放；遺址及墓室 09:00-18:00（17:30 停止入場）" },
+        { "dayOfWeek": 5, "specificDate": null, "isClosed": false, "openTime": "09:00", "closeTime": "18:00", "note": "前地及石階全日開放；遺址及墓室 09:00-18:00（17:30 停止入場）" },
+        { "dayOfWeek": 6, "specificDate": null, "isClosed": false, "openTime": "09:00", "closeTime": "18:00", "note": "前地及石階全日開放；遺址及墓室 09:00-18:00（17:30 停止入場）" }
+      ],
+      "facilities": [],
+      "fieldSources": [
+        {
+          "fieldKey": "name_zh",
+          "sourceId": "icm_world_heritage",
+          "evidenceUrl": "https://www.wh.mo/cn/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T13:58:00Z",
+          "notes": "核對文化局澳門世界遺產網站對聖保祿學院天主之母教堂遺址（大三巴牌坊）之登記名稱。"
+        },
+        {
+          "fieldKey": "address_zh",
+          "sourceId": "mgto_official",
+          "evidenceUrl": "https://www.macaotourism.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T13:58:00Z",
+          "notes": "核對澳門旅遊局網站所載地點：澳門耶穌會紀念廣場（炮台山下）。"
+        },
+        {
+          "fieldKey": "opening_hours",
+          "sourceId": "icm_world_heritage",
+          "evidenceUrl": "https://www.wh.mo/cn/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T13:58:00Z",
+          "notes": "前地全日開放；大三巴遺址及天主教藝術博物館和墓室 09:00-18:00（17:30 停止入場），逢星期二下午 14:00 後休館。"
+        }
+      ]
+    },
+    {
+      "placeId": "macao_museum",
+      "nameZh": "澳門博物館",
+      "namePt": "Museu de Macau",
+      "nameEn": "Macao Museum",
+      "categoryId": "museum",
+      "districtId": "macau_peninsula",
+      "audience": "tourist",
+      "summaryZh": "位於大炮台內的綜合性歷史文化博物館，星期二至星期日 10:00–18:00 開放，逢星期一休館（公眾假期照常開館）。",
+      "descriptionZh": "澳門博物館坐落於大炮台內、鄰近大三巴牌坊，由澳門特別行政區政府文化局管理。常規開放時間為上午 10:00 至下午 18:00（17:30 停止售票及進場），逢星期一休館（若逢公眾假期照常開館）；逢星期二及每月 15 號對公眾免費開放。",
+      "addressZh": "澳門博物館前地112號（大炮台內）",
+      "latitude": null,
+      "longitude": null,
+      "coordinateSystem": null,
+      "dataStatus": "verified",
+      "publicationStatus": "published",
+      "lastVerifiedAt": "2026-12-21T13:58:00Z",
+      "openingHours": [
+        { "dayOfWeek": 0, "specificDate": null, "isClosed": false, "openTime": "10:00", "closeTime": "18:00", "note": "17:30 停止售票及進場" },
+        { "dayOfWeek": 1, "specificDate": null, "isClosed": true, "openTime": null, "closeTime": null, "note": "逢星期一休館（公眾假期照常開館）" },
+        { "dayOfWeek": 2, "specificDate": null, "isClosed": false, "openTime": "10:00", "closeTime": "18:00", "note": "17:30 停止售票及進場；逢星期二及每月15號免費開放" },
+        { "dayOfWeek": 3, "specificDate": null, "isClosed": false, "openTime": "10:00", "closeTime": "18:00", "note": "17:30 停止售票及進場" },
+        { "dayOfWeek": 4, "specificDate": null, "isClosed": false, "openTime": "10:00", "closeTime": "18:00", "note": "17:30 停止售票及進場" },
+        { "dayOfWeek": 5, "specificDate": null, "isClosed": false, "openTime": "10:00", "closeTime": "18:00", "note": "17:30 停止售票及進場" },
+        { "dayOfWeek": 6, "specificDate": null, "isClosed": false, "openTime": "10:00", "closeTime": "18:00", "note": "17:30 停止售票及進場" }
+      ],
+      "facilities": [],
+      "fieldSources": [
+        {
+          "fieldKey": "name_zh",
+          "sourceId": "icm_macao_museum",
+          "evidenceUrl": "https://www.macaumuseum.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T13:58:00Z",
+          "notes": "核對澳門博物館官方網站館舍名稱。"
+        },
+        {
+          "fieldKey": "address_zh",
+          "sourceId": "mgto_official",
+          "evidenceUrl": "https://www.macaotourism.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T13:58:00Z",
+          "notes": "核對澳門旅遊局所載地址：澳門博物館前地112號（大炮台內）。"
+        },
+        {
+          "fieldKey": "opening_hours",
+          "sourceId": "icm_macao_museum",
+          "evidenceUrl": "https://www.macaumuseum.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T13:58:00Z",
+          "notes": "10:00-18:00（17:30 停止售票及進場），逢星期一休館（公眾假期照常開館），逢星期二及每月15號免費開放。"
+        }
+      ]
+    },
+    {
+      "placeId": "senado_square",
+      "nameZh": "議事亭前地",
+      "namePt": "Largo do Senado",
+      "nameEn": "Senado Square",
+      "categoryId": "landmark",
+      "districtId": "macau_peninsula",
+      "audience": "tourist",
+      "summaryZh": "澳門半島中區核心歷史廣場，屬世界遺產「澳門歷史城區」一部分，全日開放。",
+      "descriptionZh": "議事亭前地（葡文：Largo do Senado，俗稱「噴水池」）位於澳門半島中區、鄰近亞美打利庇盧大馬路（新馬路），是世界文化遺產「澳門歷史城區」的重要廣場與城市地標，公共廣場空間全日對外開放。",
+      "addressZh": "澳門議事亭前地（鄰近亞美打利庇盧大馬路／新馬路）",
+      "latitude": null,
+      "longitude": null,
+      "coordinateSystem": null,
+      "dataStatus": "verified",
+      "publicationStatus": "published",
+      "lastVerifiedAt": "2026-12-21T13:58:00Z",
+      "openingHours": [
+        { "dayOfWeek": 0, "specificDate": null, "isClosed": false, "openTime": "00:00", "closeTime": "24:00", "note": "公共廣場全日開放" },
+        { "dayOfWeek": 1, "specificDate": null, "isClosed": false, "openTime": "00:00", "closeTime": "24:00", "note": "公共廣場全日開放" },
+        { "dayOfWeek": 2, "specificDate": null, "isClosed": false, "openTime": "00:00", "closeTime": "24:00", "note": "公共廣場全日開放" },
+        { "dayOfWeek": 3, "specificDate": null, "isClosed": false, "openTime": "00:00", "closeTime": "24:00", "note": "公共廣場全日開放" },
+        { "dayOfWeek": 4, "specificDate": null, "isClosed": false, "openTime": "00:00", "closeTime": "24:00", "note": "公共廣場全日開放" },
+        { "dayOfWeek": 5, "specificDate": null, "isClosed": false, "openTime": "00:00", "closeTime": "24:00", "note": "公共廣場全日開放" },
+        { "dayOfWeek": 6, "specificDate": null, "isClosed": false, "openTime": "00:00", "closeTime": "24:00", "note": "公共廣場全日開放" }
+      ],
+      "facilities": [],
+      "fieldSources": [
+        {
+          "fieldKey": "name_zh",
+          "sourceId": "icm_world_heritage",
+          "evidenceUrl": "https://www.wh.mo/cn/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T13:58:00Z",
+          "notes": "核對文化局澳門世界遺產網站對議事亭前地（Largo do Senado）之名稱。"
+        },
+        {
+          "fieldKey": "opening_hours",
+          "sourceId": "icm_world_heritage",
+          "evidenceUrl": "https://www.wh.mo/cn/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T13:58:00Z",
+          "notes": "核對文化局澳門世界遺產網站：議事亭前地全日開放。"
+        }
+      ]
+    },
+    {
+      "placeId": "macao_central_library",
+      "nameZh": "澳門中央圖書館",
+      "namePt": "Biblioteca Central de Macau",
+      "nameEn": "Macao Central Library",
+      "categoryId": "library",
+      "districtId": "macau_peninsula",
+      "audience": "resident",
+      "summaryZh": "文化局轄下主要公共圖書館，位於荷蘭園大馬路，星期一 14:00–24:00、星期二至日 08:00–24:00 開放。",
+      "descriptionZh": "澳門中央圖書館由澳門特別行政區政府文化局管理，位於荷蘭園大馬路 89 號 A-B。星期一開放時間為 14:00 至 24:00，星期二至星期日為 08:00 至 24:00，公眾假期照常開館（農曆年除夕下午二時後、正月初一至初三休館）。晚上 20:00 後及公眾假期全日屬延長開放時段，提供自助化設備及閱覽服務，不設館員服務，且兒童閱覽區、影音資料室及澳門資料室暫停開放。",
+      "addressZh": "澳門荷蘭園大馬路89號A-B",
+      "latitude": null,
+      "longitude": null,
+      "coordinateSystem": null,
+      "dataStatus": "verified",
+      "publicationStatus": "published",
+      "lastVerifiedAt": "2026-12-21T13:58:00Z",
+      "openingHours": [
+        { "dayOfWeek": 0, "specificDate": null, "isClosed": false, "openTime": "08:00", "closeTime": "24:00", "note": "20:00 後為延長開放自助閱覽時段（不設館員服務）" },
+        { "dayOfWeek": 1, "specificDate": null, "isClosed": false, "openTime": "14:00", "closeTime": "24:00", "note": "20:00 後為延長開放自助閱覽時段（不設館員服務）" },
+        { "dayOfWeek": 2, "specificDate": null, "isClosed": false, "openTime": "08:00", "closeTime": "24:00", "note": "20:00 後為延長開放自助閱覽時段（不設館員服務）" },
+        { "dayOfWeek": 3, "specificDate": null, "isClosed": false, "openTime": "08:00", "closeTime": "24:00", "note": "20:00 後為延長開放自助閱覽時段（不設館員服務）" },
+        { "dayOfWeek": 4, "specificDate": null, "isClosed": false, "openTime": "08:00", "closeTime": "24:00", "note": "20:00 後為延長開放自助閱覽時段（不設館員服務）" },
+        { "dayOfWeek": 5, "specificDate": null, "isClosed": false, "openTime": "08:00", "closeTime": "24:00", "note": "20:00 後為延長開放自助閱覽時段（不設館員服務）" },
+        { "dayOfWeek": 6, "specificDate": null, "isClosed": false, "openTime": "08:00", "closeTime": "24:00", "note": "20:00 後為延長開放自助閱覽時段（不設館員服務）" }
+      ],
+      "facilities": [
+        {
+          "facilityTypeId": "reading_area",
+          "availability": "available",
+          "notes": "官方頁面說明提供公眾閱覽服務；20:00 後及公眾假期提供自助閱覽（兒童閱覽區等指定區域暫停開放）。"
+        }
+      ],
+      "fieldSources": [
+        {
+          "fieldKey": "address_zh",
+          "sourceId": "icm_public_library",
+          "evidenceUrl": "https://www.library.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T13:58:00Z",
+          "notes": "核對澳門公共圖書館官方網站：澳門荷蘭園大馬路89號A-B。"
+        },
+        {
+          "fieldKey": "opening_hours",
+          "sourceId": "icm_public_library",
+          "evidenceUrl": "https://www.library.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T13:58:00Z",
+          "notes": "星期一 14:00-24:00，星期二至日 08:00-24:00，公眾假期照常開館（農曆除夕下午二時後及初一至初三休館）。"
+        },
+        {
+          "fieldKey": "facility:reading_area",
+          "sourceId": "icm_public_library",
+          "evidenceUrl": "https://www.library.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T13:58:00Z",
+          "notes": "澳門公共圖書館官方頁面說明提供閱覽服務及自助化設備。"
+        }
+      ]
+    },
+    {
+      "placeId": "lou_lim_ieoc_garden",
+      "nameZh": "盧廉若公園",
+      "namePt": "Jardim de Lou Lim Ioc",
+      "nameEn": "Lou Lim Ieoc Garden",
+      "categoryId": "park",
+      "districtId": "macau_peninsula",
+      "audience": "resident",
+      "summaryZh": "位於羅利老馬路的蘇州園林風格公共公園，每日 06:00–24:00 免費開放。",
+      "descriptionZh": "盧廉若公園位於澳門半島羅利老馬路 10 號，為澳門具代表性的江南園林風格公共公園，每日上午 06:00 至午夜 24:00 對公眾免費開放，適合居民日常休憩散步。",
+      "addressZh": "澳門羅利老馬路10號",
+      "latitude": null,
+      "longitude": null,
+      "coordinateSystem": null,
+      "dataStatus": "verified",
+      "publicationStatus": "published",
+      "lastVerifiedAt": "2026-12-21T13:58:00Z",
+      "openingHours": [
+        { "dayOfWeek": 0, "specificDate": null, "isClosed": false, "openTime": "06:00", "closeTime": "24:00", "note": "免費入場" },
+        { "dayOfWeek": 1, "specificDate": null, "isClosed": false, "openTime": "06:00", "closeTime": "24:00", "note": "免費入場" },
+        { "dayOfWeek": 2, "specificDate": null, "isClosed": false, "openTime": "06:00", "closeTime": "24:00", "note": "免費入場" },
+        { "dayOfWeek": 3, "specificDate": null, "isClosed": false, "openTime": "06:00", "closeTime": "24:00", "note": "免費入場" },
+        { "dayOfWeek": 4, "specificDate": null, "isClosed": false, "openTime": "06:00", "closeTime": "24:00", "note": "免費入場" },
+        { "dayOfWeek": 5, "specificDate": null, "isClosed": false, "openTime": "06:00", "closeTime": "24:00", "note": "免費入場" },
+        { "dayOfWeek": 6, "specificDate": null, "isClosed": false, "openTime": "06:00", "closeTime": "24:00", "note": "免費入場" }
+      ],
+      "facilities": [],
+      "fieldSources": [
+        {
+          "fieldKey": "address_zh",
+          "sourceId": "mgto_official",
+          "evidenceUrl": "https://www.macaotourism.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T13:58:00Z",
+          "notes": "核對澳門旅遊局官方網站：澳門羅利老馬路10號。"
+        },
+        {
+          "fieldKey": "opening_hours",
+          "sourceId": "mgto_official",
+          "evidenceUrl": "https://www.macaotourism.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T13:58:00Z",
+          "notes": "核對官方網站：上午6時至午夜12時開放。"
+        }
+      ]
+    },
+    {
+      "placeId": "public_services_centre",
+      "nameZh": "政府綜合服務中心",
+      "namePt": "Centro de Serviços da RAEM",
+      "nameEn": "Macao Government Services Centre",
+      "categoryId": "public_service",
+      "districtId": "macau_peninsula",
+      "audience": "resident",
+      "summaryZh": "一站式特區政府公共服務中心（原黑沙環政府綜合服務大樓於 2025 年 10 月搬遷並更名），週一至週五 09:00–18:00 辦公。",
+      "descriptionZh": "政府綜合服務中心為澳門居民提供跨部門一站式公共行政服務（原位於黑沙環新街 52 號的「政府綜合服務大樓」已於 2025 年 10 月 6 日起正式搬遷至慕拉士大馬路 222 號地下並更名）。辦公時間為星期一至星期五上午 09:00 至下午 18:00（中午照常辦公），星期六、星期日及公眾假期休息。",
+      "addressZh": "澳門慕拉士大馬路222號地下（慕拉士社屋望信樓）",
+      "latitude": null,
+      "longitude": null,
+      "coordinateSystem": null,
+      "dataStatus": "verified",
+      "publicationStatus": "published",
+      "lastVerifiedAt": "2026-12-21T13:58:00Z",
+      "openingHours": [
+        { "dayOfWeek": 0, "specificDate": null, "isClosed": true, "openTime": null, "closeTime": null, "note": "星期日休息" },
+        { "dayOfWeek": 1, "specificDate": null, "isClosed": false, "openTime": "09:00", "closeTime": "18:00", "note": "中午照常辦公（公眾假期休息）" },
+        { "dayOfWeek": 2, "specificDate": null, "isClosed": false, "openTime": "09:00", "closeTime": "18:00", "note": "中午照常辦公（公眾假期休息）" },
+        { "dayOfWeek": 3, "specificDate": null, "isClosed": false, "openTime": "09:00", "closeTime": "18:00", "note": "中午照常辦公（公眾假期休息）" },
+        { "dayOfWeek": 4, "specificDate": null, "isClosed": false, "openTime": "09:00", "closeTime": "18:00", "note": "中午照常辦公（公眾假期休息）" },
+        { "dayOfWeek": 5, "specificDate": null, "isClosed": false, "openTime": "09:00", "closeTime": "18:00", "note": "中午照常辦公（公眾假期休息）" },
+        { "dayOfWeek": 6, "specificDate": null, "isClosed": true, "openTime": null, "closeTime": null, "note": "星期六休息" }
+      ],
+      "facilities": [],
+      "fieldSources": [
+        {
+          "fieldKey": "name_zh",
+          "sourceId": "iam_csraem",
+          "evidenceUrl": "https://www.csraem.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T13:58:00Z",
+          "notes": "核對官方公告：2025年10月6日起由原政府綜合服務大樓搬遷並更名為「政府綜合服務中心」。"
+        },
+        {
+          "fieldKey": "address_zh",
+          "sourceId": "iam_csraem",
+          "evidenceUrl": "https://www.csraem.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T13:58:00Z",
+          "notes": "核對官方新址：澳門慕拉士大馬路222號地下（慕拉士社屋望信樓）。"
+        },
+        {
+          "fieldKey": "opening_hours",
+          "sourceId": "iam_csraem",
+          "evidenceUrl": "https://www.csraem.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T13:58:00Z",
+          "notes": "核對政府綜合服務中心網站：週一至週五 09:00-18:00（中午照常辦公），週六、日及公眾假期休息。"
+        }
+      ]
+    }
+  ]
+}

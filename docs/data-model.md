@@ -114,13 +114,22 @@ SQL 定義位於 `database/schema.sql`；目前首頁使用的分類可由 `data
 
 `symbol` 和 `coverTone` 是現階段純前端展示欄位，不屬於核心地點資料；正式版本可由圖片欄位或前端展示設定取代。
 
-## 9. 尚未在此版本實作
+## 9. 可追溯匯入流程與後續項目
 
-- 真實澳門地點匯入與來源核實（目前 `places` 為 0 筆）。
+本專案已建立可重複驗證與冪等匯入流程：
+
+- 地區與設施字典：`database/seed-districts.sql`、`database/seed-facility-types.sql`。
+- 經官方來源核實之地點資料：`data/verified-places.json`（每筆發佈資料均附官方 `data_sources`、欄位級 `place_field_sources` 與核實日期）。
+- 資料規則檢查：`node scripts/validate-places-data.mjs`（禁止將 `unverified` 設為 `published`、禁止缺座標系統的座標、強制開放時間具備 `opening_hours` 來源證據）。
+- 冪等交易匯入：`node scripts/import-places.mjs`（預設 dry-run，加 `--apply` 才寫入 Neon）。
+
+尚未在此版本實作：
+
+- 擴充更多澳門半島、氹仔、路氹城及路環之已核實地點與官方座標（WGS84）。
 - 使用者回報、收藏及管理後台資料表。
-- API 權限、資料快取及正式全文搜尋。
+- API 限流、資料快取策略調整及正式全文搜尋。
 - 資料更新排程與過時判定週期。
 
 ## 後端部署備註
 
-本專案使用 Neon PostgreSQL 作為資料庫，並由 Cloudflare Workers API 透過 Hyperdrive 存取。`database/schema.sql`（8 張資料表）與 `database/seed-categories.sql`（8 個分類）已套用至 Neon `production` branch 並完成驗證；後續結構變更請透過獨立 migration 流程處理，切勿無條件重跑初始化腳本或重置 `production` branch。
+本專案使用 Neon PostgreSQL 作為資料庫，並由 Cloudflare Workers API 透過 Hyperdrive 存取。`database/schema.sql`（8 張資料表）、分類／地區／設施字典及首批 6 筆經澳門官方來源核實的地點資料已套用至 Neon `production` branch 並完成線上 API 驗證；後續結構變更請透過獨立 migration 流程處理，切勿無條件重跑初始化腳本或重置 `production` branch。
