@@ -26,8 +26,8 @@ SQL 定義位於 `database/schema.sql`；目前首頁使用的分類可由 `data
 ### 地點（places）
 
 - `place_id`：穩定且唯一的應用程式識別碼。
-- `name_zh / name_pt / name_en`：繁體中文、葡文及英文名稱；未知語言版本保持 `NULL)，不要自行翻譯後冒充官方名稱。
-- `category_id`、`district_id)：連接分類與地區。
+- `name_zh / name_pt / name_en`：繁體中文、葡文及英文名稱；未知語言版本保持 `NULL`，不要自行翻譯後冒充官方名稱。
+- `category_id`、`district_id`：連接分類與地區。
 - `audience`：`tourist`、`resident` 或 `both`。
 - `latitude / longitude`：兩者必須同時存在或同時為 `NULL`。
 - `coordinate_system`：必須明確記錄 `WGS84` 或 `GCJ-02`；不可在不知道原座標系統時猜測，也不可對已是 GCJ-02 的座標重複轉換。
@@ -81,7 +81,7 @@ SQL 定義位於 `database/schema.sql`；目前首頁使用的分類可由 `data
 
 - 每週規律時間：`day_of_week` 使用 0–6 表示星期日到星期六。
 - 指定日期例外：填寫 `specific_date`，例如特別休館或節日安排。
-- 休息日：`is_closed = TRUE)，並且不填開放及關閉時間。
+- 休息日：`is_closed = TRUE`，並且不填開放及關閉時間。
 
 開放時間必須連結 `place_field_sources` 中的 `opening_hours` 證據。沒有時間資料時應保持未知，不要用空陣列或預設時間假裝已知。
 
@@ -116,10 +116,11 @@ SQL 定義位於 `database/schema.sql`；目前首頁使用的分類可由 `data
 
 ## 9. 尚未在此版本實作
 
-- CloudBase PostgreSQL 實際建庫及遷移執行。
-- 真實澳門地點匯入與來源核實。
+- 真實澳門地點匯入與來源核實（目前 `places` 為 0 筆）。
 - 使用者回報、收藏及管理後台資料表。
 - API 權限、資料快取及正式全文搜尋。
 - 資料更新排程與過時判定週期。
 
-此文件和 SQL 是待部署的初始資料結構，不代表已連接或部署到 CloudBase。
+## 後端部署備註
+
+本專案使用 Neon PostgreSQL 作為資料庫，並由 Cloudflare Workers API 透過 Hyperdrive 存取。`database/schema.sql`（8 張資料表）與 `database/seed-categories.sql`（8 個分類）已套用至 Neon `production` branch 並完成驗證；後續結構變更請透過獨立 migration 流程處理，切勿無條件重跑初始化腳本或重置 `production` branch。

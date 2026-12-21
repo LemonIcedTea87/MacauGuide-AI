@@ -1,33 +1,13 @@
 const {
-  DEMO_PLACES
-} = require("../../data/places");
-
-const {
   TOURIST_CATEGORIES,
   RESIDENT_CATEGORIES
 } = require("../../data/categories");
 
-function getDistrictOptions(mode) {
-  const districts = [];
-
-  DEMO_PLACES.forEach(place => {
-    if (
-      place.audience === mode &&
-      place.district &&
-      districts.indexOf(place.district) === -1
-    ) {
-      districts.push(place.district);
-    }
-  });
-
-  return [
-    { id: "all", label: "全部地區" },
-    ...districts.map(district => ({
-      id: district,
-      label: district
-    }))
-  ];
-}
+const {
+  buildDistrictOptions,
+  fetchPlaces,
+  filterDemoPlaces
+} = require("../../services/places");
 
 Page({
   data: {
@@ -37,12 +17,20 @@ Page({
     selectedCategory: "all",
     selectedDistrict: "all",
     categories: TOURIST_CATEGORIES,
-    districts: [],
+    districts: [{ id: "all", label: "全部地區" }],
     results: [],
-    resultCount: 0
+    resultCount: 0,
+    loading: true,
+    errorMessage: "",
+    isDemoData: false,
+    offlineDemoMode: false,
+    dataNotice: "正在連接雲端地點資料..."
   },
 
   onLoad(options) {
+    this._requestSeq = 0;
+    this._searchTimer = null;
+
     const mode = options.mode === "resident" ? "resident" : "tourist";
     const categories = mode === "tourist"
       ? TOURIST_CATEGORIES
@@ -60,10 +48,17 @@ Page({
       selectedCategory: validCategory ? requestedCategory : "all",
       selectedDistrict: "all",
       categories,
-      districts: getDistrictOptions(mode)
+      districts: [{ id: "all", label: "全部地區" }]
     }, () => {
-      this.applyFilters();
+      this.loadPlaces({ refreshDistricts: true });
     });
+  },
+
+  onUnload() {
+    if (this._searchTimer) {
+      clearTimeout(this._searchTimer);
+      this._searchTimer = null;
+    }
   },
 
   onModeChange(e) {
@@ -86,30 +81,48 @@ Page({
       selectedCategory: "all",
       selectedDistrict: "all",
       categories,
-      districts: getDistrictOptions(mode)
+      districts: [{ id: "all", label: "全部地區" }]
     }, () => {
-      this.applyFilters();
+      this.loadPlaces({ refreshDistricts: true });
     });
   },
 
   onQueryInput(e) {
     this.setData({
       query: e.detail.value
-    }, () => {
-      this.applyFilters();
     });
+
+    if (this._searchTimer) {
+      clearTimeout(this._searchTimer);
+    }
+
+    this._searchTimer = setTimeout(() => {
+      this._searchTimer = null;
+      this.loadPlaces();
+    }, 250);
   },
 
   onQueryConfirm() {
     wx.hideKeyboard();
-    this.applyFilters();
+
+    if (this._searchTimer) {
+      clearTimeout(this._searchTimer);
+      this._searchTimer = null;
+    }
+
+    this.loadPlaces();
   },
 
   onClearSearch() {
+    if (this._searchTimer) {
+      clearTimeout(this._searchTimer);
+      this._searchTimer = null;
+    }
+
     this.setData({
       query: ""
     }, () => {
-      this.applyFilters();
+      this.loadPlaces();
     });
   },
 
@@ -119,7 +132,7 @@ Page({
     this.setData({
       selectedCategory: category
     }, () => {
-      this.applyFilters();
+      this.loadPlaces();
     });
   },
 
@@ -129,70 +142,130 @@ Page({
     this.setData({
       selectedDistrict: district
     }, () => {
-      this.applyFilters();
+      this.loadPlaces();
     });
   },
 
   onResetFilters() {
+    if (this._searchTimer) {
+      clearTimeout(this._searchTimer);
+      this._searchTimer = null;
+    }
+
     this.setData({
       query: "",
       selectedCategory: "all",
       selectedDistrict: "all"
     }, () => {
-      this.applyFilters();
+      this.loadPlaces({ refreshDistricts: true });
     });
   },
 
-  applyFilters() {
+  onRetryTap() {
+    this.setData({
+      offlineDemoMode: false
+    }, () => {
+      this.loadPlaces({ refreshDistricts: true });
+    });
+  },
+
+  onUseDemoFallbackTap() {
+    this.setData({
+      offlineDemoMode: true,
+      errorMessage: ""
+    }, () => {
+      this.loadPlaces({ refreshDistricts: true });
+    });
+  },
+
+  async loadPlaces(options) {
+    const refreshDistricts = Boolean(options && options.refreshDistricts);
     const {
       mode,
       query,
       selectedCategory,
-      selectedDistrict
+      selectedDistrict,
+      offlineDemoMode
     } = this.data;
 
-    const keyword = query.trim().toLowerCase();
+    const seq = (this._requestSeq || 0) + 1;
+    this._requestSeq = seq;
 
-    const results = DEMO_PLACES.filter(place => {
-      if (place.audience !== mode) {
-        return false;
-      }
+    if (offlineDemoMode) {
+      const demoAll = filterDemoPlaces({ audience: mode });
+      const demoFiltered = filterDemoPlaces({
+        audience: mode,
+        query,
+        categoryId: selectedCategory,
+        districtId: selectedDistrict
+      });
 
-      if (
-        selectedCategory !== "all" &&
-        place.categoryId !== selectedCategory
-      ) {
-        return false;
-      }
-
-      if (
-        selectedDistrict !== "all" &&
-        place.district !== selectedDistrict
-      ) {
-        return false;
-      }
-
-      const searchText = [
-        place.name,
-        place.categoryLabel,
-        place.district,
-        place.summary,
-        place.description
-      ].join(" ").toLowerCase();
-
-      return !keyword || searchText.includes(keyword);
-    });
+      this.setData({
+        results: demoFiltered,
+        resultCount: demoFiltered.length,
+        districts: buildDistrictOptions(demoAll),
+        loading: false,
+        errorMessage: "",
+        isDemoData: true,
+        dataNotice: "目前為離線示範預覽模式，顯示開發示範資料（尚未完成官方核實）。"
+      });
+      return;
+    }
 
     this.setData({
-      results,
-      resultCount: results.length
+      loading: true,
+      errorMessage: ""
     });
+
+    const result = await fetchPlaces({
+      audience: mode,
+      query,
+      categoryId: selectedCategory,
+      districtId: selectedDistrict
+    });
+
+    if (seq !== this._requestSeq) {
+      return;
+    }
+
+    if (!result.ok) {
+      this.setData({
+        loading: false,
+        results: [],
+        resultCount: 0,
+        isDemoData: false,
+        errorMessage: (result.error && result.error.message) || "無法取得搜尋結果，請稍後再試。",
+        dataNotice: "雲端 API 連線失敗，請檢查網路或稍後重試。"
+      });
+      return;
+    }
+
+    const nextData = {
+      loading: false,
+      errorMessage: "",
+      results: result.items,
+      resultCount: result.total,
+      isDemoData: result.isDemo,
+      dataNotice: result.isDemo
+        ? result.notice
+        : "資料來自雲端 API，請留意各欄位的核實狀態與來源日期。"
+    };
+
+    if (result.isDemo) {
+      const demoAll = filterDemoPlaces({ audience: mode });
+      nextData.districts = buildDistrictOptions(demoAll);
+    } else if (refreshDistricts || this.data.districts.length <= 1) {
+      nextData.districts = buildDistrictOptions(result.items);
+    }
+
+    this.setData(nextData);
   },
 
   onPlaceTap(e) {
     const id = e.currentTarget.dataset.id;
+    const isDemo = e.currentTarget.dataset.demo === "1";
 
-    if (!DEMO_PLACES.some(place => place.id === id)) {
+    if (!id) {
       wx.showToast({
         title: "找不到這個地點",
         icon: "none"
@@ -200,8 +273,10 @@ Page({
       return;
     }
 
+    const demoQuery = isDemo ? "&demo=1" : "";
+
     wx.navigateTo({
-      url: `/pages/detail/detail?id=${encodeURIComponent(id)}`
+      url: `/pages/detail/detail?id=${encodeURIComponent(id)}${demoQuery}`
     });
   }
 });

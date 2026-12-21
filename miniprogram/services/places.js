@@ -1,0 +1,454 @@
+const {
+  ENABLE_DEMO_FALLBACK
+} = require("../config/api");
+
+const {
+  DEMO_PLACES
+} = require("../data/places");
+
+const {
+  requestJson
+} = require("./api");
+
+const CATEGORY_VISUALS = {
+  heritage: { symbol: "🏛️", coverTone: "warm" },
+  museum: { symbol: "🏺", coverTone: "blue" },
+  landmark: { symbol: "🏙️", coverTone: "green" },
+  shopping: { symbol: "🛍️", coverTone: "warm" },
+  library: { symbol: "📚", coverTone: "blue" },
+  park: { symbol: "🌳", coverTone: "green" },
+  public_service: { symbol: "🏢", coverTone: "warm" },
+  transport: { symbol: "🚌", coverTone: "blue" }
+};
+
+const WEEKDAY_LABELS = [
+  "星期日",
+  "星期一",
+  "星期二",
+  "星期三",
+  "星期四",
+  "星期五",
+  "星期六"
+];
+
+const FIELD_KEY_LABELS = {
+  name_zh: "中文名稱",
+  summary_zh: "簡介",
+  description_zh: "地點介紹",
+  address_zh: "地址",
+  coordinates: "座標",
+  opening_hours: "開放時間",
+  contact: "聯絡資訊"
+};
+
+const liveCatalogEmptyByAudience = {
+  tourist: false,
+  resident: false
+};
+
+function resetCatalogState() {
+  liveCatalogEmptyByAudience.tourist = false;
+  liveCatalogEmptyByAudience.resident = false;
+}
+
+function getCategoryVisual(categoryId) {
+  return CATEGORY_VISUALS[categoryId] || { symbol: "📍", coverTone: "green" };
+}
+
+function formatDateOnly(isoValue) {
+  if (!isoValue) {
+    return "";
+  }
+
+  const text = String(isoValue);
+  return text.length >= 10 ? text.slice(0, 10) : text;
+}
+
+function getStatusMeta(dataStatus, isDemo) {
+  if (isDemo) {
+    return {
+      badgeLabel: "示範",
+      heroBadgeLabel: "示範資料",
+      statusLabel: "示範資料（尚未核實）",
+      statusTone: "pending"
+    };
+  }
+
+  if (dataStatus === "verified") {
+    return {
+      badgeLabel: "已核實",
+      heroBadgeLabel: "已核實資料",
+      statusLabel: "已核實",
+      statusTone: "verified"
+    };
+  }
+
+  if (dataStatus === "outdated") {
+    return {
+      badgeLabel: "待更新",
+      heroBadgeLabel: "資料可能過時",
+      statusLabel: "資料可能過時，需重新核查",
+      statusTone: "outdated"
+    };
+  }
+
+  return {
+    badgeLabel: "待核實",
+    heroBadgeLabel: "尚待核實",
+    statusLabel: "尚待核實",
+    statusTone: "pending"
+  };
+}
+
+function normalizePlaceSummary(raw, options) {
+  const isDemo = Boolean(options && options.isDemo);
+  const visual = getCategoryVisual(raw.categoryId);
+  const dataStatus = isDemo ? "unverified" : (raw.dataStatus || "unverified");
+  const statusMeta = getStatusMeta(dataStatus, isDemo);
+
+  return {
+    id: raw.id,
+    name: raw.name || "",
+    categoryId: raw.categoryId || "",
+    categoryLabel: raw.categoryLabel || "",
+    districtId: raw.districtId || "",
+    district: raw.district || "澳門",
+    summary: raw.summary || "",
+    description: raw.description || "",
+    audience: raw.audience || "tourist",
+    symbol: raw.symbol || visual.symbol,
+    coverTone: raw.coverTone || visual.coverTone,
+    dataStatus,
+    lastVerifiedAt: raw.lastVerifiedAt || null,
+    lastVerifiedDate: formatDateOnly(raw.lastVerifiedAt),
+    sourcedFieldCount: Number(raw.sourcedFieldCount) || 0,
+    verifiedFieldCount: Number(raw.verifiedFieldCount) || 0,
+    isDemo,
+    badgeLabel: statusMeta.badgeLabel,
+    heroBadgeLabel: statusMeta.heroBadgeLabel,
+    statusLabel: statusMeta.statusLabel,
+    statusTone: statusMeta.statusTone
+  };
+}
+
+function formatOpeningHourRow(row) {
+  const dayLabel = row.specificDate
+    ? `${row.specificDate}（指定日期）`
+    : (WEEKDAY_LABELS[row.dayOfWeek] || "開放時間");
+
+  const timeLabel = row.isClosed
+    ? "休息"
+    : `${row.openTime || "--:--"} - ${row.closeTime || "--:--"}`;
+
+  return {
+    dayLabel,
+    timeLabel,
+    note: row.note || "",
+    isClosed: Boolean(row.isClosed)
+  };
+}
+
+function formatFacilityRow(row) {
+  let availabilityLabel = "未知／待核實";
+  let availabilityTone = "unknown";
+
+  if (row.availability === "available") {
+    availabilityLabel = "提供";
+    availabilityTone = "available";
+  } else if (row.availability === "not_available") {
+    availabilityLabel = "不提供";
+    availabilityTone = "unavailable";
+  }
+
+  return {
+    id: row.id,
+    name: row.name || row.id,
+    availability: row.availability || "unknown",
+    availabilityLabel,
+    availabilityTone,
+    notes: row.notes || ""
+  };
+}
+
+function formatFieldKeyLabel(fieldKey) {
+  if (!fieldKey) {
+    return "一般資料";
+  }
+
+  if (FIELD_KEY_LABELS[fieldKey]) {
+    return FIELD_KEY_LABELS[fieldKey];
+  }
+
+  if (fieldKey.startsWith("facility:")) {
+    return `設施（${fieldKey.slice("facility:".length)}）`;
+  }
+
+  return fieldKey;
+}
+
+function formatFieldSourceRow(row) {
+  const statusMeta = getStatusMeta(row.verificationStatus, false);
+
+  return {
+    fieldKey: row.fieldKey || "",
+    fieldLabel: formatFieldKeyLabel(row.fieldKey),
+    sourceId: row.sourceId || "",
+    sourceName: row.sourceName || "未命名來源",
+    publisher: row.publisher || "",
+    sourceType: row.sourceType || "",
+    evidenceUrl: row.evidenceUrl || "",
+    verificationStatus: row.verificationStatus || "unverified",
+    verificationLabel: statusMeta.badgeLabel,
+    verificationTone: statusMeta.statusTone,
+    checkedDate: formatDateOnly(row.checkedAt),
+    notes: row.notes || ""
+  };
+}
+
+function normalizePlaceDetail(raw, options) {
+  const base = normalizePlaceSummary(raw, options);
+  const openingHours = Array.isArray(raw.openingHours)
+    ? raw.openingHours.map(formatOpeningHourRow)
+    : [];
+  const facilities = Array.isArray(raw.facilities)
+    ? raw.facilities.map(formatFacilityRow)
+    : [];
+  const fieldSources = Array.isArray(raw.fieldSources)
+    ? raw.fieldSources.map(formatFieldSourceRow)
+    : [];
+
+  return {
+    ...base,
+    namePt: raw.namePt || "",
+    nameEn: raw.nameEn || "",
+    address: raw.address || "",
+    latitude: raw.latitude !== undefined ? raw.latitude : null,
+    longitude: raw.longitude !== undefined ? raw.longitude : null,
+    coordinateSystem: raw.coordinateSystem || null,
+    openingHours,
+    facilities,
+    fieldSources
+  };
+}
+
+function filterDemoPlaces(filters) {
+  const audience = filters && filters.audience === "resident" ? "resident" : "tourist";
+  const categoryId = filters && filters.categoryId ? filters.categoryId : "all";
+  const districtId = filters && filters.districtId ? filters.districtId : "all";
+  const keyword = filters && filters.query ? String(filters.query).trim().toLowerCase() : "";
+
+  return DEMO_PLACES
+    .filter(place => {
+      if (place.audience !== audience) {
+        return false;
+      }
+
+      if (categoryId !== "all" && place.categoryId !== categoryId) {
+        return false;
+      }
+
+      if (
+        districtId !== "all" &&
+        place.district !== districtId &&
+        place.districtId !== districtId
+      ) {
+        return false;
+      }
+
+      if (!keyword) {
+        return true;
+      }
+
+      const searchText = [
+        place.name,
+        place.categoryLabel,
+        place.district,
+        place.summary,
+        place.description
+      ].join(" ").toLowerCase();
+
+      return searchText.includes(keyword);
+    })
+    .map(place => normalizePlaceSummary(place, { isDemo: true }));
+}
+
+function buildDistrictOptions(places) {
+  const seen = {};
+  const options = [{ id: "all", label: "全部地區" }];
+
+  (places || []).forEach(place => {
+    const id = place.districtId || place.district;
+    const label = place.district;
+
+    if (id && label && !seen[id]) {
+      seen[id] = true;
+      options.push({ id, label });
+    }
+  });
+
+  return options;
+}
+
+const API_ID_PATTERN = /^[a-z0-9_-]{1,64}$/;
+
+async function fetchPlaces(params) {
+  const {
+    audience = "tourist",
+    query = "",
+    categoryId = "all",
+    districtId = "all",
+    limit = 20,
+    offset = 0,
+    allowEmptyDbDemoFallback = ENABLE_DEMO_FALLBACK,
+    requester,
+    baseUrl
+  } = params || {};
+
+  const trimmedQuery = String(query || "").trim();
+  const effectiveCategoryId = categoryId && categoryId !== "all" ? categoryId : "";
+  const effectiveDistrictId = districtId && districtId !== "all" ? districtId : "";
+  const apiDistrictId = API_ID_PATTERN.test(effectiveDistrictId)
+    ? effectiveDistrictId
+    : "";
+  const isUnfiltered = !trimmedQuery && !effectiveCategoryId && !effectiveDistrictId;
+
+  const response = await requestJson({
+    path: "/api/v1/places",
+    query: {
+      audience,
+      q: trimmedQuery,
+      categoryId: effectiveCategoryId,
+      districtId: apiDistrictId,
+      limit,
+      offset
+    },
+    requester,
+    baseUrl
+  });
+
+  if (!response.ok) {
+    return {
+      ok: false,
+      source: "error",
+      isDemo: false,
+      items: [],
+      total: 0,
+      hasMore: false,
+      notice: "",
+      error: response.error
+    };
+  }
+
+  const payload = response.data || {};
+  const rawItems = Array.isArray(payload.items) ? payload.items : [];
+  const total = Number(payload.total) || 0;
+
+  if (total > 0) {
+    liveCatalogEmptyByAudience[audience] = false;
+    return {
+      ok: true,
+      source: "api",
+      isDemo: false,
+      items: rawItems.map(item => normalizePlaceSummary(item, { isDemo: false })),
+      total,
+      hasMore: Boolean(payload.hasMore),
+      notice: ""
+    };
+  }
+
+  if (isUnfiltered) {
+    liveCatalogEmptyByAudience[audience] = true;
+  }
+
+  if (allowEmptyDbDemoFallback && liveCatalogEmptyByAudience[audience]) {
+    const demoItems = filterDemoPlaces({
+      audience,
+      query: trimmedQuery,
+      categoryId,
+      districtId
+    });
+
+    return {
+      ok: true,
+      source: "demo_empty_db",
+      isDemo: true,
+      items: demoItems,
+      total: demoItems.length,
+      hasMore: false,
+      notice: "已連接雲端 API（目前正式地點為 0 筆），以下顯示開發示範資料以供預覽。"
+    };
+  }
+
+  return {
+    ok: true,
+    source: "api",
+    isDemo: false,
+    items: [],
+    total: 0,
+    hasMore: false,
+    notice: ""
+  };
+}
+
+async function fetchPlaceDetail(placeId, options) {
+  const {
+    isDemoHint = false,
+    requester,
+    baseUrl
+  } = options || {};
+
+  if (isDemoHint) {
+    const demoPlace = DEMO_PLACES.find(item => item.id === placeId);
+
+    if (!demoPlace) {
+      return {
+        ok: false,
+        source: "demo",
+        statusCode: 404,
+        error: {
+          code: "NOT_FOUND",
+          message: "找不到這筆示範地點資料。"
+        }
+      };
+    }
+
+    return {
+      ok: true,
+      source: "demo",
+      isDemo: true,
+      place: normalizePlaceDetail(demoPlace, { isDemo: true })
+    };
+  }
+
+  const response = await requestJson({
+    path: `/api/v1/places/${encodeURIComponent(String(placeId || ""))}`,
+    requester,
+    baseUrl
+  });
+
+  if (!response.ok) {
+    return {
+      ok: false,
+      source: "error",
+      statusCode: response.statusCode,
+      error: response.error
+    };
+  }
+
+  return {
+    ok: true,
+    source: "api",
+    isDemo: false,
+    place: normalizePlaceDetail(response.data || {}, { isDemo: false })
+  };
+}
+
+module.exports = {
+  buildDistrictOptions,
+  fetchPlaceDetail,
+  fetchPlaces,
+  filterDemoPlaces,
+  normalizePlaceDetail,
+  normalizePlaceSummary,
+  resetCatalogState
+};

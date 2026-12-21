@@ -1,6 +1,6 @@
 -- MacauGuide AI PostgreSQL schema
 -- Initial data foundation. This file defines structure only; it does not add real place records.
--- Apply to a fresh CloudBase PostgreSQL database after reviewing the target environment.
+-- Apply to a fresh Neon PostgreSQL database after reviewing the target environment.
 
 CREATE TABLE IF NOT EXISTS categories (
   category_id TEXT PRIMARY KEY,

@@ -106,8 +106,14 @@
     <text class="section-title">
       {{mode === 'tourist' ? '推薦探索' : '生活資訊'}}
     </text>
-    <text class="results-count">
-      {{resultCount}} 個示範地點
+    <text class="results-count" wx:if="{{loading}}">
+      正在載入地點資料...
+    </text>
+    <text class="results-count" wx:elif="{{errorMessage}}">
+      暫時無法載入雲端資料
+    </text>
+    <text class="results-count" wx:else>
+      {{resultCount}} 個{{isDemoData ? '示範地點' : '地點'}}
     </text>
   </view>
   <view class="view-all" bindtap="onViewAllTap">
@@ -115,19 +121,48 @@
   </view>
 </view>
 
+<!-- Demo / Offline Banner -->
+<view wx:if="{{!loading && !errorMessage && isDemoData}}" class="status-banner">
+  <text class="status-banner-text">{{dataNotice}}</text>
+  <view wx:if="{{offlineDemoMode}}" class="status-banner-action" bindtap="onRetryTap">
+    <text>重新連線雲端</text>
+  </view>
+</view>
+
+<!-- Loading State -->
+<view wx:if="{{loading}}" class="state-card">
+  <text class="state-title">載入中...</text>
+  <text class="state-description">正在從雲端 API 取得最新澳門地點資訊。</text>
+</view>
+
+<!-- Error State -->
+<view wx:elif="{{errorMessage}}" class="state-card error-card">
+  <text class="state-title">連線失敗</text>
+  <text class="state-description">{{errorMessage}}</text>
+  <view class="state-actions">
+    <view class="action-primary" bindtap="onRetryTap">
+      <text>重新載入</text>
+    </view>
+    <view class="action-secondary" bindtap="onUseDemoFallbackTap">
+      <text>檢視示範資料</text>
+    </view>
+  </view>
+</view>
+
 <!-- Place Cards -->
-<view class="place-list">
+<view wx:elif="{{visiblePlaces.length > 0}}" class="place-list">
 
   <view
     wx:for="{{visiblePlaces}}"
     wx:key="id"
     class="place-card"
     data-id="{{item.id}}"
+    data-demo="{{item.isDemo ? '1' : '0'}}"
     bindtap="onPlaceTap"
   >
     <view class="place-cover cover-{{item.coverTone}}">
       <text class="place-symbol">{{item.symbol}}</text>
-      <text class="sample-label">示範</text>
+      <text class="sample-label status-{{item.statusTone}}">{{item.badgeLabel}}</text>
     </view>
 
     <view class="place-info">
@@ -152,7 +187,7 @@
 </view>
 
 <!-- Empty State -->
-<view wx:if="{{visiblePlaces.length === 0}}" class="empty-state">
+<view wx:else class="empty-state">
   <text class="empty-icon">⌕</text>
   <text class="empty-title">找不到相關地點</text>
   <text class="empty-description">
@@ -162,7 +197,7 @@
 
 <!-- Data Notice -->
 <view class="data-notice">
-  <text>目前顯示的是示範資料，正式資料將附有來源及核實日期。</text>
+  <text>{{dataNotice}}</text>
 </view>
 
 </view>
