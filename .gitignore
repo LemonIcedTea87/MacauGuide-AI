@@ -19,3 +19,11 @@ Thumbs.db
 .wrangler/
 workers/**/.dev.vars*
 !workers/**/.dev.vars.example
+workers/**/worker-configuration.d.ts
+
+# Neon CLI
+.neon
+
+# Local agent skills
+.agents/
+skills-lock.json
