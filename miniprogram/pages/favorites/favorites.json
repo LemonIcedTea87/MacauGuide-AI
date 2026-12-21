@@ -1,7 +1,5 @@
 {
   "navigationBarTitleText": "我的收藏",
-  "navigationBarBackgroundColor": "#FAF8F4",
-  "navigationBarTextStyle": "black",
   "usingComponents": {
     "tab-bar": "../../components/tab-bar/tab-bar"
   }

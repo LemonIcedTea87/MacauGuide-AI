@@ -7,12 +7,14 @@
     "pages/map/map",
     "pages/favorites/favorites"
   ],
+  "darkmode": true,
+  "themeLocation": "theme.json",
   "window": {
     "navigationBarTitleText": "MacauGuide AI",
-    "navigationBarBackgroundColor": "#FAF8F4",
-    "navigationBarTextStyle": "black",
-    "backgroundColor": "#FAF8F4",
-    "backgroundTextStyle": "dark"
+    "navigationBarBackgroundColor": "@navBgColor",
+    "navigationBarTextStyle": "@navTxtStyle",
+    "backgroundColor": "@bgColor",
+    "backgroundTextStyle": "@bgTxtStyle"
   },
   "permission": {
     "scope.userLocation": {

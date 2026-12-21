@@ -1,7 +1,5 @@
 {
   "navigationBarTitleText": "澳門地圖探索",
-  "navigationBarBackgroundColor": "#FAF8F4",
-  "navigationBarTextStyle": "black",
   "usingComponents": {
     "tab-bar": "../../components/tab-bar/tab-bar"
   }

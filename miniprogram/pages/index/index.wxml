@@ -1,4 +1,4 @@
-<view class="page-root">
+<view class="page-root {{themeClass}}">
 
   <!-- Azulejo Cobalt Header Band -->
   <view class="azulejo-hero azulejo-surface">
@@ -13,8 +13,10 @@
           <text class="brand-tagline">澳門葡韻 · 可追溯官方城市指南</text>
         </view>
       </view>
-      <view class="edition-pill">
-        <text>MACAU</text>
+      <view class="hero-right-actions">
+        <view class="theme-toggle-pill" bindtap="onToggleTheme">
+          <text>{{theme === 'dark' ? '☀ 日間' : '☾ 夜間'}}</text>
+        </view>
       </view>
     </view>
 
@@ -207,6 +209,6 @@
 
   </view>
 
-  <tab-bar active="home" favoriteCount="{{favoriteCount}}" />
+  <tab-bar active="home" favoriteCount="{{favoriteCount}}" theme="{{theme}}" />
 
 </view>

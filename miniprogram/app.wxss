@@ -1,10 +1,68 @@
-/* MacauGuide AI — Macau Azulejo & Editorial Design System */
+/* MacauGuide AI — Macau Azulejo & Editorial Design System (Light + Night Dark Mode) */
 
 page {
   background-color: #FAF8F4;
   color: #1B2838;
   font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Helvetica Neue", sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+.theme-light {
+  --bg-page: #FAF8F4;
+  --bg-card: #FFFFFF;
+  --bg-soft: #F4F7FB;
+  --bg-switch: #ECEFF3;
+  --bg-subtle: #FAF9F6;
+  --border: #E5E9EF;
+  --border-soft: #EEF1F5;
+  --text-main: #1B2838;
+  --text-sub: #536578;
+  --text-muted: #8292A2;
+  --accent: #1E4D7B;
+  --accent-soft: #EDF3F9;
+  --accent-text: #1E4D7B;
+  --gold: #C67D4B;
+  --gold-bg: #FBF2EA;
+  --gold-border: #EEDAC8;
+  --gold-text: #8A5328;
+  --verified: #1F6E58;
+  --verified-bg: #EAF5F0;
+  --verified-border: #C7E4D8;
+  --danger-bg: #FFF8F5;
+  --danger-border: #F2D8CE;
+  --shadow-card: 0 6rpx 18rpx rgba(27, 40, 56, 0.04);
+  --shadow-float: 0 10rpx 28rpx rgba(27, 40, 56, 0.1);
+  background-color: var(--bg-page);
+  color: var(--text-main);
+}
+
+.theme-dark {
+  --bg-page: #0E1621;
+  --bg-card: #162231;
+  --bg-soft: #1D2D40;
+  --bg-switch: #1B2A3B;
+  --bg-subtle: #1A2738;
+  --border: #26384D;
+  --border-soft: #213246;
+  --text-main: #EEF3F8;
+  --text-sub: #B2C2D4;
+  --text-muted: #7F93A8;
+  --accent: #3B82C4;
+  --accent-soft: #1C3550;
+  --accent-text: #7AB8F5;
+  --gold: #E09A67;
+  --gold-bg: #2A2018;
+  --gold-border: #4A3525;
+  --gold-text: #F0B98D;
+  --verified: #49C39E;
+  --verified-bg: #132C26;
+  --verified-border: #235145;
+  --danger-bg: #2C1A19;
+  --danger-border: #552E2B;
+  --shadow-card: 0 8rpx 22rpx rgba(0, 0, 0, 0.32);
+  --shadow-float: 0 12rpx 32rpx rgba(0, 0, 0, 0.45);
+  background-color: var(--bg-page);
+  color: var(--text-main);
 }
 
 /* Shared Azulejo tile texture helper */
@@ -15,4 +73,13 @@ page {
     radial-gradient(circle at 80% 75%, rgba(255, 255, 255, 0.1) 0, rgba(255, 255, 255, 0.1) 3rpx, transparent 4rpx),
     repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.04) 0, rgba(255, 255, 255, 0.04) 2rpx, transparent 2rpx, transparent 26rpx),
     repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.04) 0, rgba(255, 255, 255, 0.04) 2rpx, transparent 2rpx, transparent 26rpx);
+}
+
+.theme-dark .azulejo-surface {
+  background-color: #0D2036;
+  background-image:
+    radial-gradient(circle at 20% 25%, rgba(122, 184, 245, 0.14) 0, rgba(122, 184, 245, 0.14) 3rpx, transparent 4rpx),
+    radial-gradient(circle at 80% 75%, rgba(224, 154, 103, 0.12) 0, rgba(224, 154, 103, 0.12) 3rpx, transparent 4rpx),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.03) 0, rgba(255, 255, 255, 0.03) 2rpx, transparent 2rpx, transparent 26rpx),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.03) 0, rgba(255, 255, 255, 0.03) 2rpx, transparent 2rpx, transparent 26rpx);
 }

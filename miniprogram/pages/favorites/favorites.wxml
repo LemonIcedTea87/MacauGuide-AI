@@ -1,7 +1,12 @@
-<view class="page-shell">
+<view class="page-shell {{themeClass}}">
 
   <view class="page-heading">
-    <text class="eyebrow">SAVED PLACES</text>
+    <view class="heading-top-row">
+      <text class="eyebrow">SAVED PLACES</text>
+      <view class="theme-toggle-chip" bindtap="onToggleTheme">
+        <text>{{theme === 'dark' ? '☀ 日間模式' : '☾ 黑暗模式'}}</text>
+      </view>
+    </view>
     <text class="page-title">我的收藏</text>
     <text class="page-subtitle">已收藏 {{favorites.length}} 個澳門地點，點擊即可查看最新核實詳情與即時開放狀態。</text>
   </view>
@@ -54,6 +59,6 @@
     <text>收藏儲存在本機微信快取中；開啟詳情時會自動向雲端取得最新核實資訊。</text>
   </view>
 
-  <tab-bar active="favorites" favoriteCount="{{favorites.length}}" />
+  <tab-bar active="favorites" favoriteCount="{{favorites.length}}" theme="{{theme}}" />
 
 </view>

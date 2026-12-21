@@ -418,3 +418,109 @@ page {
 .dock-send-disabled {
   opacity: 0.6;
 }
+
+/* Night Azulejo Dark Mode */
+
+.theme-dark.assistant-page {
+  background: #0E1621;
+  color: #EEF3F8;
+}
+
+.theme-dark .top-controls {
+  background: #0E1621;
+  border-bottom-color: #233449;
+}
+
+.theme-dark .scope-switch {
+  background: #1B2A3B;
+}
+
+.theme-dark .scope-option {
+  color: #8EA3B8;
+}
+
+.theme-dark .scope-option.active,
+.theme-dark .user-bubble,
+.theme-dark .dock-send,
+.theme-dark .ai-retry-btn {
+  background: #3B82C4;
+  color: #FFFFFF;
+}
+
+.theme-dark .reset-chat-btn,
+.theme-dark .welcome-card,
+.theme-dark .ai-bubble,
+.theme-dark .dock-input {
+  background: #162231;
+  border-color: #26384D;
+  color: #EEF3F8;
+}
+
+.theme-dark .welcome-badge,
+.theme-dark .suggestion-chip,
+.theme-dark .copy-answer-btn {
+  background: #1C3550;
+  border-color: #2A4A6D;
+  color: #7AB8F5;
+}
+
+.theme-dark .welcome-title,
+.theme-dark .ai-answer-text,
+.theme-dark .mini-place-name,
+.theme-dark .ai-loading-title,
+.theme-dark .ai-error-title {
+  color: #EEF3F8;
+}
+
+.theme-dark .welcome-desc,
+.theme-dark .suggestions-label,
+.theme-dark .mini-place-meta,
+.theme-dark .ai-loading-sub,
+.theme-dark .ai-error-desc,
+.theme-dark .citations-heading,
+.theme-dark .citation-line,
+.theme-dark .macau-time-tag,
+.theme-dark .ai-disclaimer {
+  color: #8EA3B8;
+}
+
+.theme-dark .citations-arrow {
+  color: #7AB8F5;
+}
+
+.theme-dark .mini-place-card,
+.theme-dark .citations-body {
+  background: #1B2A3C;
+  border-color: #2A3D54;
+}
+
+.theme-dark .welcome-suggestions,
+.theme-dark .bubble-citations,
+.theme-dark .ai-disclaimer {
+  border-top-color: #24364B;
+}
+
+.theme-dark .pill-verified {
+  background: #132C26;
+  color: #49C39E;
+}
+
+.theme-dark .pill-pending {
+  background: #2A2018;
+  color: #F0B98D;
+}
+
+.theme-dark .ai-insufficient {
+  background: #221C16;
+  border-color: #4A3525;
+}
+
+.theme-dark .ai-error {
+  background: #2C1A19;
+  border-color: #552E2B;
+}
+
+.theme-dark .input-dock {
+  background: rgba(14, 22, 33, 0.96);
+  border-top-color: #233449;
+}

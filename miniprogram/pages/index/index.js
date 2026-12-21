@@ -38,6 +38,8 @@ function attachFavoriteFlags(places, favorites) {
 
 Page({
   data: {
+    theme: "light",
+    themeClass: "theme-light",
     mode: "tourist",
     query: "",
     selectedCategory: "all",
@@ -59,8 +61,14 @@ Page({
 
     const app = getApp();
     const mode = app && typeof app.getMode === "function" ? app.getMode() : "tourist";
+    const theme = app && typeof app.getTheme === "function" ? app.getTheme() : "light";
+    if (app && typeof app.syncNavigationBar === "function") {
+      app.syncNavigationBar({ isHero: true });
+    }
 
     this.setData({
+      theme,
+      themeClass: `theme-${theme}`,
       mode,
       categories: mode === "tourist" ? TOURIST_CATEGORIES : RESIDENT_CATEGORIES,
       quickAiPrompts: QUICK_AI_PROMPTS[mode] || QUICK_AI_PROMPTS.tourist
@@ -72,10 +80,16 @@ Page({
   onShow() {
     const app = getApp();
     const appMode = app && typeof app.getMode === "function" ? app.getMode() : this.data.mode;
+    const theme = app && typeof app.getTheme === "function" ? app.getTheme() : "light";
+    if (app && typeof app.syncNavigationBar === "function") {
+      app.syncNavigationBar({ isHero: true });
+    }
     const favorites = listFavorites();
 
     if (appMode !== this.data.mode) {
       this.setData({
+        theme,
+        themeClass: `theme-${theme}`,
         mode: appMode,
         query: "",
         selectedCategory: "all",
@@ -89,8 +103,30 @@ Page({
     }
 
     this.setData({
+      theme,
+      themeClass: `theme-${theme}`,
       favoriteCount: favorites.length,
       visiblePlaces: attachFavoriteFlags(this.data.visiblePlaces, favorites)
+    });
+  },
+
+  onToggleTheme() {
+    const app = getApp();
+    if (!app || typeof app.toggleTheme !== "function") {
+      return;
+    }
+
+    const theme = app.toggleTheme();
+    app.syncNavigationBar({ isHero: true });
+
+    this.setData({
+      theme,
+      themeClass: `theme-${theme}`
+    });
+
+    wx.showToast({
+      title: theme === "dark" ? "已切換黑暗模式" : "已切換日間模式",
+      icon: "none"
     });
   },
 

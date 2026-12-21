@@ -20,6 +20,8 @@ const MACAU_DEFAULT_CENTER = {
 
 Page({
   data: {
+    theme: "light",
+    themeClass: "theme-light",
     audience: "all",
     centerLat: MACAU_DEFAULT_CENTER.latitude,
     centerLng: MACAU_DEFAULT_CENTER.longitude,
@@ -40,12 +42,18 @@ Page({
 
     const app = getApp();
     const fallbackMode = app && typeof app.getMode === "function" ? app.getMode() : "all";
+    const theme = app && typeof app.getTheme === "function" ? app.getTheme() : "light";
+    if (app && typeof app.syncNavigationBar === "function") {
+      app.syncNavigationBar();
+    }
     const requested = options && options.mode;
     const audience = requested === "tourist" || requested === "resident" || requested === "all"
       ? requested
       : fallbackMode;
 
     this.setData({
+      theme,
+      themeClass: `theme-${theme}`,
       audience,
       favoriteCount: listFavorites().length
     }, () => {
@@ -54,8 +62,15 @@ Page({
   },
 
   onShow() {
+    const app = getApp();
+    const theme = app && typeof app.getTheme === "function" ? app.getTheme() : "light";
+    if (app && typeof app.syncNavigationBar === "function") {
+      app.syncNavigationBar();
+    }
     const favorites = listFavorites();
     this.setData({
+      theme,
+      themeClass: `theme-${theme}`,
       favoriteCount: favorites.length,
       selectedIsFavorited: this.data.selectedPlace
         ? isFavorite(this.data.selectedPlace.id)

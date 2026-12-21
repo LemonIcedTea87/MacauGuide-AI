@@ -28,6 +28,8 @@ function attachFavoriteFlags(places, favorites) {
 
 Page({
   data: {
+    theme: "light",
+    themeClass: "theme-light",
     mode: "tourist",
     query: "",
     selectedCategory: "all",
@@ -49,6 +51,10 @@ Page({
 
     const app = getApp();
     const fallbackMode = app && typeof app.getMode === "function" ? app.getMode() : "tourist";
+    const theme = app && typeof app.getTheme === "function" ? app.getTheme() : "light";
+    if (app && typeof app.syncNavigationBar === "function") {
+      app.syncNavigationBar();
+    }
     const mode = options.mode === "resident"
       ? "resident"
       : (options.mode === "tourist" ? "tourist" : fallbackMode);
@@ -58,6 +64,8 @@ Page({
     const validCategory = categories.some(item => item.id === requestedCategory);
 
     this.setData({
+      theme,
+      themeClass: `theme-${theme}`,
       mode,
       query: options.query ? decodeURIComponent(options.query) : "",
       selectedCategory: validCategory ? requestedCategory : "all",
@@ -70,8 +78,15 @@ Page({
   },
 
   onShow() {
+    const app = getApp();
+    const theme = app && typeof app.getTheme === "function" ? app.getTheme() : "light";
+    if (app && typeof app.syncNavigationBar === "function") {
+      app.syncNavigationBar();
+    }
     const favorites = listFavorites();
     this.setData({
+      theme,
+      themeClass: `theme-${theme}`,
       results: attachFavoriteFlags(this.data.results, favorites)
     });
   },

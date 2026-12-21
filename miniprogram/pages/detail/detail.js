@@ -1,5 +1,6 @@
 const {
-  fetchPlaceDetail
+  fetchPlaceDetail,
+  submitPlaceReport
 } = require("../../services/places");
 
 const {
@@ -11,8 +12,18 @@ const {
   toWeChatMapCoords
 } = require("../../services/geo");
 
+const REPORT_TYPES = [
+  { id: "outdated_hours", label: "開放時間有變" },
+  { id: "wrong_address", label: "地址有誤" },
+  { id: "relocated", label: "已搬遷／結業" },
+  { id: "facility_update", label: "設施資訊補充" },
+  { id: "other", label: "其他勘誤" }
+];
+
 Page({
   data: {
+    theme: "light",
+    themeClass: "theme-light",
     placeId: "",
     isDemoHint: false,
     place: null,
@@ -23,15 +34,31 @@ Page({
     hoursExpanded: false,
     loading: true,
     errorMessage: "",
-    isNotFound: false
+    isNotFound: false,
+    reportTypes: REPORT_TYPES,
+    reportDrawerOpen: false,
+    selectedReportType: "outdated_hours",
+    reportDescription: "",
+    reportSourceUrl: "",
+    reportSubmitting: false,
+    reportSubmitted: false,
+    reportError: ""
   },
 
   onLoad(options) {
+    const app = getApp();
+    const theme = app && typeof app.getTheme === "function" ? app.getTheme() : "light";
+    if (app && typeof app.syncNavigationBar === "function") {
+      app.syncNavigationBar();
+    }
+
     const placeId = options && options.id ? decodeURIComponent(options.id) : "";
     const isDemoHint = Boolean(options && options.demo === "1");
 
     if (!placeId) {
       this.setData({
+        theme,
+        themeClass: `theme-${theme}`,
         loading: false,
         hasPlace: false,
         isNotFound: true,
@@ -41,6 +68,8 @@ Page({
     }
 
     this.setData({
+      theme,
+      themeClass: `theme-${theme}`,
       placeId,
       isDemoHint
     }, () => {
@@ -49,11 +78,22 @@ Page({
   },
 
   onShow() {
-    if (this.data.place && this.data.place.id) {
-      this.setData({
-        isFavorited: isFavorite(this.data.place.id)
-      });
+    const app = getApp();
+    const theme = app && typeof app.getTheme === "function" ? app.getTheme() : "light";
+    if (app && typeof app.syncNavigationBar === "function") {
+      app.syncNavigationBar();
     }
+
+    const next = {
+      theme,
+      themeClass: `theme-${theme}`
+    };
+
+    if (this.data.place && this.data.place.id) {
+      next.isFavorited = isFavorite(this.data.place.id);
+    }
+
+    this.setData(next);
   },
 
   async loadPlace() {
@@ -210,6 +250,87 @@ Page({
     const query = `請問${place.name}的地址同開放時間係點？`;
     wx.redirectTo({
       url: `/pages/assistant/assistant?mode=${encodeURIComponent(place.audience === "resident" ? "resident" : "tourist")}&q=${encodeURIComponent(query)}`
+    });
+  },
+
+  onToggleReportDrawer() {
+    this.setData({
+      reportDrawerOpen: !this.data.reportDrawerOpen,
+      reportError: ""
+    });
+  },
+
+  onSelectReportType(e) {
+    const type = e.currentTarget.dataset.type;
+    if (!type) {
+      return;
+    }
+
+    this.setData({
+      selectedReportType: type,
+      reportError: ""
+    });
+  },
+
+  onReportDescInput(e) {
+    this.setData({
+      reportDescription: e.detail.value,
+      reportError: ""
+    });
+  },
+
+  onReportSourceInput(e) {
+    this.setData({
+      reportSourceUrl: e.detail.value,
+      reportError: ""
+    });
+  },
+
+  async onSubmitReport() {
+    if (this.data.reportSubmitting || !this.data.place || this.data.place.isDemo) {
+      return;
+    }
+
+    const description = String(this.data.reportDescription || "").trim();
+    if (description.length < 4) {
+      this.setData({
+        reportError: "請輸入至少 4 個字的具體說明（例如最新開放時間或搬遷情況）。"
+      });
+      return;
+    }
+
+    this.setData({
+      reportSubmitting: true,
+      reportError: ""
+    });
+
+    const res = await submitPlaceReport({
+      placeId: this.data.place.id,
+      reportType: this.data.selectedReportType,
+      description,
+      suggestedSourceUrl: this.data.reportSourceUrl
+    });
+
+    if (!res.ok) {
+      this.setData({
+        reportSubmitting: false,
+        reportError: (res.error && res.error.message) || "提交失敗，請稍後再試。"
+      });
+      return;
+    }
+
+    this.setData({
+      reportSubmitting: false,
+      reportSubmitted: true,
+      reportDrawerOpen: false,
+      reportDescription: "",
+      reportSourceUrl: "",
+      reportError: ""
+    });
+
+    wx.showToast({
+      title: "感謝回報，已送交核查",
+      icon: "none"
     });
   },
 

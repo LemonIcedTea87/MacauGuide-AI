@@ -9,7 +9,8 @@ const {
   buildDistrictOptions,
   fetchPlaceDetail,
   fetchPlaces,
-  resetCatalogState
+  resetCatalogState,
+  submitPlaceReport
 } = require("../miniprogram/services/places.js");
 const { toWeChatMapCoords } = require("../miniprogram/services/geo.js");
 const {
@@ -454,4 +455,37 @@ test("evaluateOpeningStatus computes live Macau UTC+8 open, closing_soon, closed
   // 22:00 Macau (2026-12-22T14:00:00Z) -> open
   const lateEvening = evaluateOpeningStatus(portHours, new Date("2026-12-22T14:00:00Z"));
   assert.equal(lateEvening.state, "open");
+});
+
+test("submitPlaceReport validates description length and posts to /api/v1/reports", async () => {
+  const shortRes = await submitPlaceReport({
+    placeId: "ruins_of_st_paul",
+    reportType: "outdated_hours",
+    description: "短"
+  });
+  assert.equal(shortRes.ok, false);
+
+  let captured = null;
+  const okRes = await submitPlaceReport({
+    placeId: "ruins_of_st_paul",
+    reportType: "outdated_hours",
+    description: "最新公告已更新開放時段，請核對。",
+    suggestedSourceUrl: "https://www.wh.mo/cn/",
+    requester: mockRequester(options => {
+      captured = options;
+      return {
+        success: {
+          statusCode: 201,
+          data: {
+            ok: true,
+            data: { reportId: 1, placeId: "ruins_of_st_paul", status: "pending" }
+          }
+        }
+      };
+    })
+  });
+
+  assert.equal(okRes.ok, true);
+  assert.equal(captured.method, "POST");
+  assert.equal(okRes.report.status, "pending");
 });

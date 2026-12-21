@@ -13,8 +13,8 @@ An AI-powered information platform for Macau residents and visitors.
 
 - Tourist and resident modes
 - Cloud API client (`miniprogram/config/api.js`, `miniprogram/services/api.js`, `miniprogram/services/places.js`) connected to the deployed Cloudflare Worker API
-- Macau Azulejo & Editorial UI design (`#FAF8F4` limestone paper, `#1E4D7B` cobalt blue, `#C67D4B` terracotta accents) with persistent bottom tab bar (`miniprogram/components/tab-bar/`) and cross-tab tourist/resident mode sync
-- Home (pull-to-refresh, quick-ask AI shortcuts, one-tap card favorites), Search, Detail (live Macau UTC+8 opening status, collapsible weekly hours, one-tap copy address & official source URLs), multi-turn Grounded AI chat, full-screen interactive Map (WGS84 → GCJ-02 conversion for WeChat `<map>`), and Favorites pages
+- Macau Azulejo & Editorial UI design with **Light & Night Dark Mode** (`☾ 夜間 / ☀ 日間` instant toggle + system darkmode support), persistent bottom tab bar (`miniprogram/components/tab-bar/`), and cross-tab tourist/resident mode sync
+- Home (pull-to-refresh, quick-ask AI shortcuts, one-tap card favorites), Search, Detail (real on-site photo preview, live Macau UTC+8 opening status, collapsible weekly hours, one-tap copy address & official source URLs, and community outdated-info reporting via `POST /api/v1/reports`), multi-turn Grounded AI chat (with collapsible citations), full-screen interactive Map (WGS84 → GCJ-02 conversion for WeChat `<map>`), and Favorites pages
 - Grounded AI smart search (`POST /api/v1/ai/search`) powered by Cloudflare Workers AI (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`) strictly grounded in verified Neon records, returning official source citations and refusing to fabricate when data is insufficient
 - Per-IP sliding-window rate limiting on API endpoints (`120/min` places, `20/min` AI search)
 - Keyword, category, and area filtering across Macao Peninsula, Taipa, and Coloane with result count and reset filters
