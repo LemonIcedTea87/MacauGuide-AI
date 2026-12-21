@@ -18,6 +18,10 @@ Component({
     favoriteCount: {
       type: Number,
       value: -1
+    },
+    theme: {
+      type: String,
+      value: ""
     }
   },
 
@@ -28,7 +32,8 @@ Component({
       { id: "assistant", label: "AI 助手", icon: "✦" },
       { id: "favorites", label: "收藏", icon: "♡" }
     ],
-    badgeCount: 0
+    badgeCount: 0,
+    resolvedTheme: "light"
   },
 
   observers: {
@@ -36,31 +41,38 @@ Component({
       if (typeof val === "number" && val >= 0) {
         this.setData({ badgeCount: val });
       }
+    },
+    theme(val) {
+      if (val === "dark" || val === "light") {
+        this.setData({ resolvedTheme: val });
+      }
     }
   },
 
   lifetimes: {
     attached() {
-      this.syncFavoriteCount();
+      this.syncState();
     }
   },
 
   pageLifetimes: {
     show() {
-      this.syncFavoriteCount();
+      this.syncState();
     }
   },
 
   methods: {
-    syncFavoriteCount() {
-      if (this.properties.favoriteCount >= 0) {
-        this.setData({ badgeCount: this.properties.favoriteCount });
-        return;
-      }
+    syncState() {
+      const app = getApp();
+      const appTheme = app && typeof app.getTheme === "function" ? app.getTheme() : "light";
+      const resolvedTheme = (this.properties.theme === "dark" || this.properties.theme === "light")
+        ? this.properties.theme
+        : appTheme;
+      const badgeCount = this.properties.favoriteCount >= 0
+        ? this.properties.favoriteCount
+        : listFavorites().length;
 
-      this.setData({
-        badgeCount: listFavorites().length
-      });
+      this.setData({ badgeCount, resolvedTheme });
     },
 
     onTabTap(e) {

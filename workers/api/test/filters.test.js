@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parsePlaceFilters, parsePlaceId } from "../src/filters.js";
+import { parsePlaceFilters, parsePlaceId, parsePlaceReportBody } from "../src/filters.js";
 
 test("requires a supported audience", () => {
   const result = parsePlaceFilters(new URLSearchParams("audience=admin"));
@@ -74,4 +74,25 @@ test("validates placeId format and URI encoding", () => {
   const tooLong = parsePlaceId("a".repeat(65));
   assert.equal(tooLong.ok, false);
   assert.equal(tooLong.status, 400);
+});
+
+test("validates place report payloads strictly", () => {
+  const valid = parsePlaceReportBody({
+    placeId: "ruins_of_st_paul",
+    reportType: "outdated_hours",
+    description: "星期二下午已改為正常開放，請核查最新公告。",
+    suggestedSourceUrl: "https://www.wh.mo/cn/"
+  });
+  assert.equal(valid.ok, true);
+  assert.equal(valid.report.placeId, "ruins_of_st_paul");
+
+  assert.equal(parsePlaceReportBody({ placeId: "BAD!", reportType: "other", description: "12345" }).ok, false);
+  assert.equal(parsePlaceReportBody({ placeId: "ruins_of_st_paul", reportType: "unknown", description: "12345" }).ok, false);
+  assert.equal(parsePlaceReportBody({ placeId: "ruins_of_st_paul", reportType: "other", description: "短" }).ok, false);
+  assert.equal(parsePlaceReportBody({
+    placeId: "ruins_of_st_paul",
+    reportType: "other",
+    description: "有效回報內容描述",
+    suggestedSourceUrl: "javascript:alert(1)"
+  }).ok, false);
 });

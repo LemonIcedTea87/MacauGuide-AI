@@ -564,6 +564,56 @@ async function askAiAssistant(params) {
   };
 }
 
+async function submitPlaceReport(params) {
+  const {
+    placeId = "",
+    reportType = "",
+    description = "",
+    suggestedSourceUrl = "",
+    requester,
+    baseUrl
+  } = params || {};
+
+  const trimmedDesc = String(description || "").trim();
+
+  if (trimmedDesc.length < 4) {
+    return {
+      ok: false,
+      error: {
+        code: "INVALID_ARGUMENT",
+        message: "請輸入至少 4 個字的具體說明。"
+      }
+    };
+  }
+
+  const response = await requestJson({
+    path: "/api/v1/reports",
+    method: "POST",
+    data: {
+      placeId,
+      reportType,
+      description: trimmedDesc,
+      suggestedSourceUrl: String(suggestedSourceUrl || "").trim()
+    },
+    timeout: 12000,
+    requester,
+    baseUrl
+  });
+
+  if (!response.ok) {
+    return {
+      ok: false,
+      statusCode: response.statusCode,
+      error: response.error
+    };
+  }
+
+  return {
+    ok: true,
+    report: response.data
+  };
+}
+
 module.exports = {
   askAiAssistant,
   buildDistrictOptions,
@@ -572,5 +622,6 @@ module.exports = {
   filterDemoPlaces,
   normalizePlaceDetail,
   normalizePlaceSummary,
-  resetCatalogState
+  resetCatalogState,
+  submitPlaceReport
 };

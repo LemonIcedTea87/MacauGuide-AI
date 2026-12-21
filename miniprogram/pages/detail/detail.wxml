@@ -1,11 +1,11 @@
-<view wx:if="{{loading}}" class="state-page">
+<view wx:if="{{loading}}" class="state-page {{themeClass}}">
   <view class="state-card">
     <text class="state-title">正在載入地點詳情...</text>
     <text class="state-description">正在從雲端取得最新地點介紹、開放時間與官方來源紀錄。</text>
   </view>
 </view>
 
-<view wx:elif="{{errorMessage}}" class="state-page">
+<view wx:elif="{{errorMessage}}" class="state-page {{themeClass}}">
   <view class="state-card error-card">
     <text class="state-title">{{isNotFound ? '找不到這個地點' : '無法載入地點詳情'}}</text>
     <text class="state-description">{{errorMessage}}</text>
@@ -20,7 +20,7 @@
   </view>
 </view>
 
-<view wx:elif="{{hasPlace}}" class="page">
+<view wx:elif="{{hasPlace}}" class="page {{themeClass}}">
 
   <!-- Azulejo Hero Banner / Real On-Site Photo -->
   <view class="place-hero {{place.imageUrl ? 'place-hero-photo' : 'cover-' + place.coverTone}}">
@@ -195,6 +195,62 @@
               {{item.verificationLabel}}{{item.publisher ? ' · ' + item.publisher : ''}}{{item.checkedDate ? ' · 核實 ' + item.checkedDate : ''}}
             </text>
           </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- Community Correction / Outdated Report Section -->
+    <view wx:if="{{!place.isDemo}}" class="section report-section">
+      <view class="report-entry" bindtap="onToggleReportDrawer">
+        <view class="report-entry-text">
+          <text class="report-entry-title">⚑ 發現資料過時或有誤？</text>
+          <text class="report-entry-sub">歡迎回報異動，我們會先核對官方來源再更新資料庫</text>
+        </view>
+        <text class="report-entry-arrow">{{reportDrawerOpen ? '收合 ▴' : '回報 ▾'}}</text>
+      </view>
+
+      <view wx:if="{{reportSubmitted && !reportDrawerOpen}}" class="report-success-banner">
+        <text>✓ 感謝回報！您的勘誤已記錄為「待核查」，核實官方來源後會盡快更新。</text>
+      </view>
+
+      <view wx:if="{{reportDrawerOpen}}" class="report-form">
+        <text class="report-field-label">問題類型</text>
+        <view class="report-type-list">
+          <view
+            wx:for="{{reportTypes}}"
+            wx:key="id"
+            class="report-type-chip {{selectedReportType === item.id ? 'report-type-active' : ''}}"
+            data-type="{{item.id}}"
+            bindtap="onSelectReportType"
+          >
+            <text>{{item.label}}</text>
+          </view>
+        </view>
+
+        <text class="report-field-label">具體說明（必填）</text>
+        <textarea
+          class="report-textarea"
+          placeholder="例如：該館逢星期三改為提早休館，或已搬遷至新址..."
+          placeholder-class="report-placeholder"
+          value="{{reportDescription}}"
+          maxlength="500"
+          bindinput="onReportDescInput"
+        />
+
+        <text class="report-field-label">官方參考網址（選填）</text>
+        <input
+          class="report-url-input"
+          placeholder="https://www.gov.mo/..."
+          placeholder-class="report-placeholder"
+          value="{{reportSourceUrl}}"
+          maxlength="300"
+          bindinput="onReportSourceInput"
+        />
+
+        <text wx:if="{{reportError}}" class="report-error">{{reportError}}</text>
+
+        <view class="report-submit-btn {{reportSubmitting ? 'report-submitting' : ''}}" bindtap="onSubmitReport">
+          <text>{{reportSubmitting ? '提交中...' : '送出勘誤回報'}}</text>
         </view>
       </view>
     </view>

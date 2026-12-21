@@ -316,3 +316,43 @@ export function buildBatchChildrenQueries(placeIds) {
 
   return { openingHours, facilities, fieldSources };
 }
+
+export function buildCreateReportQueries(report) {
+  const verifyPlace = {
+    text: [
+      "SELECT place_id AS id",
+      "FROM places",
+      "WHERE place_id = $1",
+      "  AND publication_status = 'published'",
+      "LIMIT 1"
+    ].join("\n"),
+    values: [report.placeId]
+  };
+
+  const insertReport = {
+    text: [
+      "INSERT INTO place_reports (",
+      "  place_id,",
+      "  report_type,",
+      "  description,",
+      "  suggested_source_url,",
+      "  status",
+      ")",
+      "VALUES ($1, $2, $3, $4, 'pending')",
+      "RETURNING",
+      "  report_id AS \"reportId\",",
+      "  place_id AS \"placeId\",",
+      "  report_type AS \"reportType\",",
+      "  status,",
+      "  created_at AS \"createdAt\""
+    ].join("\n"),
+    values: [
+      report.placeId,
+      report.reportType,
+      report.description,
+      report.suggestedSourceUrl
+    ]
+  };
+
+  return { verifyPlace, insertReport };
+}

@@ -1,7 +1,13 @@
 import pg from "pg";
-import { parseAiSearchBody, parsePlaceFilters, parsePlaceId } from "./filters.js";
+import {
+  parseAiSearchBody,
+  parsePlaceFilters,
+  parsePlaceId,
+  parsePlaceReportBody
+} from "./filters.js";
 import {
   buildBatchChildrenQueries,
+  buildCreateReportQueries,
   buildGroundedCatalogQueries,
   buildPlaceDetailQueries,
   buildPlaceQueries
@@ -14,6 +20,7 @@ const rateLimiter = createRateLimiter();
 
 const AI_RATE_LIMIT = { limit: 20, windowMs: 60_000 };
 const PLACES_RATE_LIMIT = { limit: 120, windowMs: 60_000 };
+const REPORT_RATE_LIMIT = { limit: 5, windowMs: 300_000 };
 
 const JSON_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
@@ -191,6 +198,28 @@ async function fetchGroundedCatalog(connectionString, audience) {
   });
 }
 
+async function createPlaceReport(connectionString, report) {
+  const queries = buildCreateReportQueries(report);
+
+  return withPostgres(connectionString, async client => {
+    const existsResult = await client.query(
+      queries.verifyPlace.text,
+      queries.verifyPlace.values
+    );
+
+    if (!existsResult.rows[0]) {
+      return null;
+    }
+
+    const insertResult = await client.query(
+      queries.insertReport.text,
+      queries.insertReport.values
+    );
+
+    return insertResult.rows[0];
+  });
+}
+
 function extractPlaceIdPath(pathname) {
   const prefix = "/api/v1/places/";
 
@@ -222,6 +251,100 @@ export default {
     }
 
     const connectionString = getConnectionString(env);
+
+    if (url.pathname === "/api/v1/reports") {
+      if (request.method !== "POST") {
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "METHOD_NOT_ALLOWED",
+            message: "勘誤回報只支援 POST 請求。"
+          }
+        }, 405, { Allow: "POST, OPTIONS" });
+      }
+
+      const reportLimit = rateLimiter.check(
+        `report:${getClientIdentifier(request)}`,
+        REPORT_RATE_LIMIT
+      );
+
+      if (!reportLimit.allowed) {
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "TOO_MANY_REQUESTS",
+            message: "回報提交過於頻繁，請稍後再試。"
+          }
+        }, 429, {
+          "Retry-After": String(reportLimit.retryAfterSeconds),
+          "X-RateLimit-Limit": String(reportLimit.limit),
+          "X-RateLimit-Remaining": "0"
+        });
+      }
+
+      let body = null;
+      try {
+        body = await request.json();
+      } catch {
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "INVALID_ARGUMENT",
+            message: "請求內容必須為有效的 JSON。"
+          }
+        }, 400);
+      }
+
+      const parsed = parsePlaceReportBody(body);
+
+      if (!parsed.ok) {
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "INVALID_ARGUMENT",
+            message: parsed.message
+          }
+        }, parsed.status);
+      }
+
+      if (!connectionString) {
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "DATABASE_NOT_CONFIGURED",
+            message: "API 尚未設定資料庫連線。"
+          }
+        }, 503);
+      }
+
+      try {
+        const created = await createPlaceReport(connectionString, parsed.report);
+
+        if (!created) {
+          return jsonResponse({
+            ok: false,
+            error: {
+              code: "NOT_FOUND",
+              message: "找不到這個已發佈地點。"
+            }
+          }, 404);
+        }
+
+        return jsonResponse({
+          ok: true,
+          data: created
+        }, 201);
+      } catch (error) {
+        console.error("[reports] Insert failed:", error.message);
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "INTERNAL_ERROR",
+            message: "暫時無法提交回報，請稍後再試。"
+          }
+        }, 500);
+      }
+    }
 
     if (url.pathname === "/api/v1/ai/search") {
       if (request.method !== "POST") {

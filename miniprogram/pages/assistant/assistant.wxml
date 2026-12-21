@@ -1,4 +1,4 @@
-<view class="assistant-page">
+<view class="assistant-page {{themeClass}}">
 
   <!-- Top Controls -->
   <view class="top-controls">
@@ -172,6 +172,6 @@
     </view>
   </view>
 
-  <tab-bar active="assistant" />
+  <tab-bar active="assistant" theme="{{theme}}" />
 
 </view>

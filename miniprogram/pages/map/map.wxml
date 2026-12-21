@@ -1,4 +1,4 @@
-<view class="map-fullscreen">
+<view class="map-fullscreen {{themeClass}}">
 
   <!-- Full-Viewport Interactive Map -->
   <map
@@ -126,6 +126,6 @@
     </view>
   </view>
 
-  <tab-bar active="map" favoriteCount="{{favoriteCount}}" />
+  <tab-bar active="map" favoriteCount="{{favoriteCount}}" theme="{{theme}}" />
 
 </view>

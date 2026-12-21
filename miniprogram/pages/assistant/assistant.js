@@ -46,6 +46,8 @@ function buildHistoryPayload(messages) {
 
 Page({
   data: {
+    theme: "light",
+    themeClass: "theme-light",
     audience: "all",
     query: "",
     suggestions: SUGGESTIONS_BY_AUDIENCE.all,
@@ -59,6 +61,10 @@ Page({
 
     const app = getApp();
     const fallbackMode = app && typeof app.getMode === "function" ? app.getMode() : "all";
+    const theme = app && typeof app.getTheme === "function" ? app.getTheme() : "light";
+    if (app && typeof app.syncNavigationBar === "function") {
+      app.syncNavigationBar();
+    }
     const requested = options && options.mode;
     const audience = requested === "tourist" || requested === "resident" || requested === "all"
       ? requested
@@ -67,6 +73,8 @@ Page({
     const initialQuery = options && options.q ? decodeURIComponent(options.q).trim() : "";
 
     this.setData({
+      theme,
+      themeClass: `theme-${theme}`,
       audience,
       query: initialQuery,
       suggestions: SUGGESTIONS_BY_AUDIENCE[audience] || SUGGESTIONS_BY_AUDIENCE.all
@@ -74,6 +82,18 @@ Page({
       if (initialQuery) {
         this.submitQuery();
       }
+    });
+  },
+
+  onShow() {
+    const app = getApp();
+    const theme = app && typeof app.getTheme === "function" ? app.getTheme() : "light";
+    if (app && typeof app.syncNavigationBar === "function") {
+      app.syncNavigationBar();
+    }
+    this.setData({
+      theme,
+      themeClass: `theme-${theme}`
     });
   },
 

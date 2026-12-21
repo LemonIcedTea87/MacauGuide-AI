@@ -5,16 +5,36 @@ const {
 
 Page({
   data: {
+    theme: "light",
+    themeClass: "theme-light",
     favorites: []
   },
 
   onShow() {
-    this.refreshFavorites();
+    const app = getApp();
+    const theme = app && typeof app.getTheme === "function" ? app.getTheme() : "light";
+    if (app && typeof app.syncNavigationBar === "function") {
+      app.syncNavigationBar();
+    }
+
+    this.setData({
+      theme,
+      themeClass: `theme-${theme}`,
+      favorites: listFavorites()
+    });
   },
 
-  refreshFavorites() {
+  onToggleTheme() {
+    const app = getApp();
+    if (!app || typeof app.toggleTheme !== "function") {
+      return;
+    }
+
+    const theme = app.toggleTheme();
+    app.syncNavigationBar();
     this.setData({
-      favorites: listFavorites()
+      theme,
+      themeClass: `theme-${theme}`
     });
   },
 

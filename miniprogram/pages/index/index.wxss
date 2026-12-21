@@ -597,3 +597,136 @@ page {
   font-size: 20rpx;
   line-height: 1.5;
 }
+
+.hero-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.theme-toggle-pill {
+  padding: 10rpx 20rpx;
+  border-radius: 28rpx;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1rpx solid rgba(255, 255, 255, 0.28);
+  color: #FFFFFF;
+  font-size: 21rpx;
+  font-weight: 600;
+}
+
+/* Night Azulejo Dark Mode Overrides */
+
+.theme-dark.page-root {
+  background: #0E1621;
+  color: #EEF3F8;
+}
+
+.theme-dark .mode-option.active {
+  background: #1B2E45;
+  color: #7AB8F5;
+}
+
+.theme-dark .search-box,
+.theme-dark .ai-card,
+.theme-dark .category-chip,
+.theme-dark .place-card,
+.theme-dark .state-card {
+  background: #162231;
+  border-color: #26384D;
+  box-shadow: 0 8rpx 22rpx rgba(0, 0, 0, 0.28);
+}
+
+.theme-dark .search-input,
+.theme-dark .section-title,
+.theme-dark .place-name,
+.theme-dark .state-title {
+  color: #EEF3F8;
+}
+
+.theme-dark .search-icon,
+.theme-dark .place-description,
+.theme-dark .ai-description,
+.theme-dark .state-description {
+  color: #9EB1C5;
+}
+
+.theme-dark .results-count,
+.theme-dark .place-district,
+.theme-dark .data-notice,
+.theme-dark .empty-description {
+  color: #7D92A8;
+}
+
+.theme-dark .search-submit,
+.theme-dark .category-active,
+.theme-dark .action-primary {
+  background: #3B82C4;
+  border-color: #3B82C4;
+  color: #FFFFFF;
+}
+
+.theme-dark .ai-card {
+  border-left-color: #E09A67;
+}
+
+.theme-dark .ai-icon,
+.theme-dark .ai-quick-chip {
+  background: #1D2E42;
+  color: #7AB8F5;
+}
+
+.theme-dark .ai-title,
+.theme-dark .ai-arrow,
+.theme-dark .view-all,
+.theme-dark .place-category,
+.theme-dark .action-secondary {
+  color: #7AB8F5;
+}
+
+.theme-dark .ai-tag {
+  background: #2B2118;
+  color: #F0B98D;
+}
+
+.theme-dark .ai-quick-row {
+  border-top-color: #223347;
+}
+
+.theme-dark .card-fav-btn {
+  background: #1F3044;
+  color: #8EA3B8;
+}
+
+.theme-dark .card-fav-active {
+  background: #381F1F;
+  color: #F27C68;
+}
+
+.theme-dark .photo-badge,
+.theme-dark .sample-label {
+  background: rgba(14, 22, 33, 0.88) !important;
+  color: #B2C2D4;
+}
+
+.theme-dark .status-verified {
+  color: #49C39E !important;
+}
+
+.theme-dark .status-banner {
+  background: #2A2018;
+  border-color: #4A3525;
+}
+
+.theme-dark .status-banner-text {
+  color: #F0B98D;
+}
+
+.theme-dark .error-card {
+  background: #2C1A19;
+  border-color: #552E2B;
+}
+
+.theme-dark .action-secondary {
+  background: #162231;
+  border-color: #35506D;
+}

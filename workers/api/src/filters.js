@@ -154,6 +154,75 @@ export function parseAiSearchBody(body) {
   };
 }
 
+const ALLOWED_REPORT_TYPES = new Set([
+  "outdated_hours",
+  "wrong_address",
+  "relocated",
+  "facility_update",
+  "other"
+]);
+
+export function parsePlaceReportBody(body) {
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return {
+      ok: false,
+      status: 400,
+      message: "Request body must be a JSON object."
+    };
+  }
+
+  const placeId = typeof body.placeId === "string" ? body.placeId.trim() : "";
+  if (!placeId || !ID_PATTERN.test(placeId)) {
+    return {
+      ok: false,
+      status: 400,
+      message: "placeId has an invalid format."
+    };
+  }
+
+  const reportType = typeof body.reportType === "string" ? body.reportType.trim() : "";
+  if (!ALLOWED_REPORT_TYPES.has(reportType)) {
+    return {
+      ok: false,
+      status: 400,
+      message: "請選擇有效的回報類型。"
+    };
+  }
+
+  const description = typeof body.description === "string" ? body.description.trim() : "";
+  if (description.length < 4 || description.length > 500) {
+    return {
+      ok: false,
+      status: 400,
+      message: "回報內容需介乎 4 至 500 個字元。"
+    };
+  }
+
+  const rawUrl = typeof body.suggestedSourceUrl === "string"
+    ? body.suggestedSourceUrl.trim()
+    : "";
+
+  if (rawUrl) {
+    if (rawUrl.length > 300 || (!rawUrl.startsWith("https://") && !rawUrl.startsWith("http://"))) {
+      return {
+        ok: false,
+        status: 400,
+        message: "參考來源網址必須為有效的 http(s) 連結（最多 300 字元）。"
+      };
+    }
+  }
+
+  return {
+    ok: true,
+    report: {
+      placeId,
+      reportType,
+      description,
+      suggestedSourceUrl: rawUrl || null
+    }
+  };
+}
+
 export function parsePlaceFilters(searchParams) {
   const audience = searchParams.get("audience");
 

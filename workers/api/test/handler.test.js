@@ -98,3 +98,35 @@ test("enforces POST and JSON validation on /api/v1/ai/search", async () => {
   );
   assert.equal(noDb.status, 503);
 });
+
+test("enforces POST and validation on /api/v1/reports", async () => {
+  const getRes = await worker.fetch(
+    new Request("https://api.example.com/api/v1/reports", { method: "GET" }),
+    {}
+  );
+  assert.equal(getRes.status, 405);
+
+  const invalidRes = await worker.fetch(
+    new Request("https://api.example.com/api/v1/reports", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ placeId: "ruins_of_st_paul", reportType: "other", description: "12" })
+    }),
+    {}
+  );
+  assert.equal(invalidRes.status, 400);
+
+  const noDb = await worker.fetch(
+    new Request("https://api.example.com/api/v1/reports", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        placeId: "ruins_of_st_paul",
+        reportType: "outdated_hours",
+        description: "官方時間近期有所微調，請核查。"
+      })
+    }),
+    {}
+  );
+  assert.equal(noDb.status, 503);
+});

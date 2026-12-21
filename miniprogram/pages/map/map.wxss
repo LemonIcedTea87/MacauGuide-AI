@@ -294,3 +294,75 @@ page {
   font-size: 22rpx;
   font-weight: 600;
 }
+
+/* Night Azulejo Dark Mode */
+
+.theme-dark.map-fullscreen {
+  background: #0E1621;
+}
+
+.theme-dark .floating-switch,
+.theme-dark .unmapped-dropdown,
+.theme-dark .strip-chip,
+.theme-dark .sheet-card {
+  background: rgba(22, 34, 49, 0.95);
+  border-color: #2A3D54;
+  color: #EEF3F8;
+  box-shadow: 0 12rpx 32rpx rgba(0, 0, 0, 0.45);
+}
+
+.theme-dark .mode-option {
+  color: #8EA3B8;
+}
+
+.theme-dark .mode-option.active,
+.theme-dark .strip-chip-active,
+.theme-dark .primary-btn,
+.theme-dark .retry-btn {
+  background: #3B82C4;
+  border-color: #3B82C4;
+  color: #FFFFFF;
+}
+
+.theme-dark .sheet-name,
+.theme-dark .unmapped-item,
+.theme-dark .error-title {
+  color: #EEF3F8;
+}
+
+.theme-dark .sheet-meta,
+.theme-dark .unmapped-arrow,
+.theme-dark .secondary-btn {
+  color: #7AB8F5;
+}
+
+.theme-dark .sheet-summary,
+.theme-dark .error-desc {
+  color: #9EB1C5;
+}
+
+.theme-dark .sheet-handle {
+  background: #334963;
+}
+
+.theme-dark .sheet-fav-btn,
+.theme-dark .secondary-btn {
+  background: #1D2D40;
+  border-color: #2F445D;
+}
+
+.theme-dark .sheet-fav-active {
+  background: #381F1F;
+  color: #F27C68;
+}
+
+.theme-dark .unmapped-pill {
+  background: rgba(42, 32, 24, 0.96);
+  border-color: #4A3525;
+  color: #F0B98D;
+}
+
+.theme-dark .floating-error {
+  background: rgba(44, 26, 25, 0.96);
+  border-color: #552E2B;
+}
