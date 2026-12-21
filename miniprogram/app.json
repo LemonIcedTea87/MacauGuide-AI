@@ -2,7 +2,8 @@
   "pages": [
     "pages/index/index",
     "pages/search/search",
-    "pages/detail/detail"
+    "pages/detail/detail",
+    "pages/assistant/assistant"
   ],
   "window": {
     "navigationBarTitleText": "MacauGuide AI",

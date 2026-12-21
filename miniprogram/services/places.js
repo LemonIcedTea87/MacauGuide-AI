@@ -443,7 +443,105 @@ async function fetchPlaceDetail(placeId, options) {
   };
 }
 
+function getAiModeMeta(mode, sufficientData) {
+  if (!sufficientData || mode === "insufficient_data") {
+    return {
+      modeLabel: "暫無足夠官方資料",
+      modeTone: "pending"
+    };
+  }
+
+  if (mode === "grounded_fallback") {
+    return {
+      modeLabel: "官方結構化資料摘要",
+      modeTone: "verified"
+    };
+  }
+
+  return {
+    modeLabel: "AI 依據官方資料回答",
+    modeTone: "verified"
+  };
+}
+
+async function askAiAssistant(params) {
+  const {
+    query = "",
+    audience = "all",
+    requester,
+    baseUrl
+  } = params || {};
+
+  const trimmedQuery = String(query || "").trim();
+
+  if (!trimmedQuery) {
+    return {
+      ok: false,
+      error: {
+        code: "INVALID_ARGUMENT",
+        message: "請先輸入想詢問的問題。"
+      }
+    };
+  }
+
+  const response = await requestJson({
+    path: "/api/v1/ai/search",
+    method: "POST",
+    data: {
+      query: trimmedQuery,
+      audience
+    },
+    timeout: 20000,
+    requester,
+    baseUrl
+  });
+
+  if (!response.ok) {
+    return {
+      ok: false,
+      statusCode: response.statusCode,
+      error: response.error
+    };
+  }
+
+  const payload = response.data || {};
+  const sufficientData = Boolean(payload.sufficientData);
+  const modeMeta = getAiModeMeta(payload.mode, sufficientData);
+
+  const matchedPlaces = Array.isArray(payload.matchedPlaces)
+    ? payload.matchedPlaces.map(item => normalizePlaceSummary(item, { isDemo: false }))
+    : [];
+
+  const citations = Array.isArray(payload.citations)
+    ? payload.citations.map(item => ({
+      placeId: item.placeId || "",
+      placeName: item.placeName || "",
+      fieldKey: item.fieldKey || "",
+      fieldLabel: formatFieldKeyLabel(item.fieldKey),
+      sourceName: item.sourceName || "未命名來源",
+      publisher: item.publisher || "",
+      checkedDate: formatDateOnly(item.checkedAt),
+      evidenceUrl: item.evidenceUrl || ""
+    }))
+    : [];
+
+  return {
+    ok: true,
+    result: {
+      answer: payload.answer || "",
+      sufficientData,
+      mode: payload.mode || "ai",
+      modeLabel: modeMeta.modeLabel,
+      modeTone: modeMeta.modeTone,
+      matchedPlaces,
+      citations,
+      disclaimer: payload.disclaimer || ""
+    }
+  };
+}
+
 module.exports = {
+  askAiAssistant,
   buildDistrictOptions,
   fetchPlaceDetail,
   fetchPlaces,

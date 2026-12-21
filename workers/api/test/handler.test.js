@@ -9,7 +9,7 @@ test("responds 204 to OPTIONS preflight requests", async () => {
   );
 
   assert.equal(response.status, 204);
-  assert.equal(response.headers.get("Access-Control-Allow-Methods"), "GET, OPTIONS");
+  assert.equal(response.headers.get("Access-Control-Allow-Methods"), "GET, POST, OPTIONS");
 });
 
 test("rejects non-GET methods with 405", async () => {
@@ -60,4 +60,41 @@ test("returns 404 for nested or unknown paths", async () => {
     {}
   );
   assert.equal(unknown.status, 404);
+});
+
+test("enforces POST and JSON validation on /api/v1/ai/search", async () => {
+  const getRes = await worker.fetch(
+    new Request("https://api.example.com/api/v1/ai/search", { method: "GET" }),
+    {}
+  );
+  assert.equal(getRes.status, 405);
+
+  const badJson = await worker.fetch(
+    new Request("https://api.example.com/api/v1/ai/search", {
+      method: "POST",
+      body: "{bad"
+    }),
+    {}
+  );
+  assert.equal(badJson.status, 400);
+
+  const emptyQuery = await worker.fetch(
+    new Request("https://api.example.com/api/v1/ai/search", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: "" })
+    }),
+    {}
+  );
+  assert.equal(emptyQuery.status, 400);
+
+  const noDb = await worker.fetch(
+    new Request("https://api.example.com/api/v1/ai/search", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: "大三巴開放時間" })
+    }),
+    {}
+  );
+  assert.equal(noDb.status, 503);
 });

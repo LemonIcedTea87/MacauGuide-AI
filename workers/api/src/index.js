@@ -1,6 +1,12 @@
 import pg from "pg";
-import { parsePlaceFilters, parsePlaceId } from "./filters.js";
-import { buildPlaceDetailQueries, buildPlaceQueries } from "./queries.js";
+import { parseAiSearchBody, parsePlaceFilters, parsePlaceId } from "./filters.js";
+import {
+  buildBatchChildrenQueries,
+  buildGroundedCatalogQueries,
+  buildPlaceDetailQueries,
+  buildPlaceQueries
+} from "./queries.js";
+import { generateGroundedAnswer } from "./ai.js";
 
 const { Client } = pg;
 
@@ -9,7 +15,7 @@ const JSON_HEADERS = {
   "Cache-Control": "no-store",
   "X-Content-Type-Options": "nosniff",
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type"
 };
 
@@ -119,6 +125,67 @@ async function getPlaceDetail(connectionString, placeId) {
   });
 }
 
+async function fetchGroundedCatalog(connectionString, audience) {
+  const { places: placesQuery } = buildGroundedCatalogQueries(audience);
+
+  return withPostgres(connectionString, async client => {
+    const placesResult = await client.query(placesQuery.text, placesQuery.values);
+    const places = placesResult.rows;
+
+    if (places.length === 0) {
+      return [];
+    }
+
+    const placeIds = places.map(p => p.id);
+    const childQueries = buildBatchChildrenQueries(placeIds);
+
+    const hoursResult = await client.query(
+      childQueries.openingHours.text,
+      childQueries.openingHours.values
+    );
+    const facilitiesResult = await client.query(
+      childQueries.facilities.text,
+      childQueries.facilities.values
+    );
+    const sourcesResult = await client.query(
+      childQueries.fieldSources.text,
+      childQueries.fieldSources.values
+    );
+
+    const hoursByPlace = new Map();
+    const facilitiesByPlace = new Map();
+    const sourcesByPlace = new Map();
+
+    for (const row of hoursResult.rows) {
+      if (!hoursByPlace.has(row.placeId)) {
+        hoursByPlace.set(row.placeId, []);
+      }
+      hoursByPlace.get(row.placeId).push(row);
+    }
+
+    for (const row of facilitiesResult.rows) {
+      if (!facilitiesByPlace.has(row.placeId)) {
+        facilitiesByPlace.set(row.placeId, []);
+      }
+      facilitiesByPlace.get(row.placeId).push(row);
+    }
+
+    for (const row of sourcesResult.rows) {
+      if (!sourcesByPlace.has(row.placeId)) {
+        sourcesByPlace.set(row.placeId, []);
+      }
+      sourcesByPlace.get(row.placeId).push(row);
+    }
+
+    return places.map(place => ({
+      ...place,
+      openingHours: hoursByPlace.get(place.id) || [],
+      facilities: facilitiesByPlace.get(place.id) || [],
+      fieldSources: sourcesByPlace.get(place.id) || []
+    }));
+  });
+}
+
 function extractPlaceIdPath(pathname) {
   const prefix = "/api/v1/places/";
 
@@ -149,6 +216,85 @@ export default {
       });
     }
 
+    const connectionString = getConnectionString(env);
+
+    if (url.pathname === "/api/v1/ai/search") {
+      if (request.method !== "POST") {
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "METHOD_NOT_ALLOWED",
+            message: "AI 搜尋只支援 POST 請求。"
+          }
+        }, 405, { Allow: "POST, OPTIONS" });
+      }
+
+      let body = null;
+      try {
+        body = await request.json();
+      } catch {
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "INVALID_ARGUMENT",
+            message: "請求內容必須為有效的 JSON。"
+          }
+        }, 400);
+      }
+
+      const parsed = parseAiSearchBody(body);
+
+      if (!parsed.ok) {
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "INVALID_ARGUMENT",
+            message: parsed.message
+          }
+        }, parsed.status);
+      }
+
+      if (!connectionString) {
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "DATABASE_NOT_CONFIGURED",
+            message: "API 尚未設定資料庫連線。"
+          }
+        }, 503);
+      }
+
+      try {
+        const catalogPlaces = await fetchGroundedCatalog(
+          connectionString,
+          parsed.request.audience
+        );
+        const data = await generateGroundedAnswer({
+          query: parsed.request.query,
+          catalogPlaces,
+          aiBinding: env.AI
+        });
+
+        return jsonResponse({
+          ok: true,
+          data,
+          meta: {
+            audience: parsed.request.audience,
+            query: parsed.request.query
+          }
+        });
+      } catch (error) {
+        console.error("[ai-search] Failed:", error.message);
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "INTERNAL_ERROR",
+            message: "暫時無法完成 AI 查詢，請稍後再試。"
+          }
+        }, 500);
+      }
+    }
+
     if (request.method !== "GET") {
       return jsonResponse({
         ok: false,
@@ -158,8 +304,6 @@ export default {
         }
       }, 405, { Allow: "GET, OPTIONS" });
     }
-
-    const connectionString = getConnectionString(env);
 
     if (url.pathname === "/health") {
       try {

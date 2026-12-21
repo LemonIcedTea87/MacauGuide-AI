@@ -75,21 +75,27 @@ function requestJson(options) {
     path,
     method = "GET",
     query,
+    data,
     timeout = REQUEST_TIMEOUT_MS,
     baseUrl = API_BASE_URL,
     requester = defaultRequester
   } = options || {};
 
   const url = buildUrl(baseUrl, path, query);
+  const header = {
+    Accept: "application/json"
+  };
+
+  if (method !== "GET" && data !== undefined) {
+    header["Content-Type"] = "application/json";
+  }
 
   return new Promise(resolve => {
-    requester({
+    const requestOptions = {
       url,
       method,
       timeout,
-      header: {
-        Accept: "application/json"
-      },
+      header,
       success(res) {
         const statusCode = res && typeof res.statusCode === "number"
           ? res.statusCode
@@ -130,7 +136,13 @@ function requestJson(options) {
           error: mapFailureError(err)
         });
       }
-    });
+    };
+
+    if (data !== undefined) {
+      requestOptions.data = data;
+    }
+
+    requester(requestOptions);
   });
 }
 

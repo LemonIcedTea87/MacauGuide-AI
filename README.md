@@ -5,16 +5,16 @@ An AI-powered information platform for Macau residents and visitors.
 ## Technology Stack
 
 - WeChat Mini Program (native JavaScript / WXML / WXSS)
-- Cloudflare Workers (API)
+- Cloudflare Workers (API + Workers AI)
 - Neon PostgreSQL (database)
 - Node.js tooling
-- LLM API (planned)
 
 ## Current Features
 
 - Tourist and resident modes
 - Cloud API client (`miniprogram/config/api.js`, `miniprogram/services/api.js`, `miniprogram/services/places.js`) connected to the deployed Cloudflare Worker API
-- Home, search results, and place detail pages with loading, empty, network-error/retry, and clearly labeled demo-fallback states
+- Home, search results, place detail, and grounded AI assistant pages with loading, empty, network-error/retry, and clearly labeled demo-fallback states
+- Grounded AI smart search (`POST /api/v1/ai/search`) powered by Cloudflare Workers AI (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`) strictly grounded in verified Neon records, returning official source citations and refusing to fabricate when data is insufficient
 - Keyword, category, and area filtering with result count and reset filters
 
 > All published place records in Neon are backed by verifiable Macau SAR official sources (`data/verified-places.json`), with per-field verification status and check dates. Unverified fields (such as unconfirmed facilities or coordinates) remain empty/unknown rather than being fabricated. Demo fallback is retained strictly for offline/empty-database preview and is explicitly labeled.
@@ -36,4 +36,4 @@ The Neon PostgreSQL schema (`database/schema.sql`), seeds, and initial 6 officia
 
 ## Project Status
 
-Development — Neon PostgreSQL live with initial verified Macau places, Cloudflare Worker API (list + detail endpoints) deployed via Hyperdrive, and WeChat Mini Program connected end-to-end (next: expand verified official dataset, WeChat MP request domain allowlisting, and grounded AI search).
+Development — Neon PostgreSQL live with initial verified Macau places, Cloudflare Worker API (list + detail + grounded AI search endpoints) deployed via Hyperdrive & Workers AI, and WeChat Mini Program connected end-to-end (next: expand verified official dataset, map/favorites features, WeChat MP request domain allowlisting, and production rate limiting).

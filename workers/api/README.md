@@ -7,12 +7,14 @@ Cloudflare Worker API backed by Neon PostgreSQL.
 - `GET /health`: checks the database connection.
 - `GET /api/v1/places`: lists published places by audience, keyword, category, district, and pagination.
 - `GET /api/v1/places/:placeId`: returns full details for a single published place, including `openingHours`, `facilities`, and `fieldSources` (`400` for invalid ID format, `404` when not found or unpublished).
+- `POST /api/v1/ai/search`: grounded natural-language search powered by Cloudflare Workers AI (`env.AI`, `@cf/meta/llama-3.3-70b-instruct-fp8-fast`) over published Neon records; returns `answer`, `sufficientData`, `mode` (`ai` / `grounded_fallback` / `insufficient_data`), `matchedPlaces`, `citations`, and `disclaimer`. Refuses to hallucinate when no matching verified place exists.
 
 Examples:
 
 ```text
-/api/v1/places?audience=tourist&q=%E5%A4%A7%E4%B8%89%E5%B7%B4&limit=20&offset=0
-/api/v1/places/ruins_of_st_paul
+GET  /api/v1/places?audience=tourist&q=%E5%A4%A7%E4%B8%89%E5%B7%B4&limit=20&offset=0
+GET  /api/v1/places/ruins_of_st_paul
+POST /api/v1/ai/search   {"query":"政府綜合服務大樓搬去邊度？","audience":"resident"}
 ```
 
 Only `publication_status = 'published'` records and active categories are returned.

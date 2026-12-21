@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const { buildQueryString, buildUrl, requestJson } = require("../miniprogram/services/api.js");
 const {
+  askAiAssistant,
   buildDistrictOptions,
   fetchPlaceDetail,
   fetchPlaces,
@@ -272,4 +273,65 @@ test("fetchPlaceDetail handles demo hint and buildDistrictOptions deduplicates d
     { id: "macau_peninsula", label: "澳門半島" },
     { id: "taipa", label: "氹仔" }
   ]);
+});
+
+test("askAiAssistant sends POST request and normalizes grounded places and citations", async () => {
+  let capturedMethod = "";
+  let capturedData = null;
+
+  const res = await askAiAssistant({
+    query: "政府綜合服務大樓搬去邊度？",
+    audience: "resident",
+    requester: mockRequester(options => {
+      capturedMethod = options.method;
+      capturedData = options.data;
+      return {
+        success: {
+          statusCode: 200,
+          data: {
+            ok: true,
+            data: {
+              answer: "已搬遷至澳門慕拉士大馬路222號地下。",
+              sufficientData: true,
+              mode: "ai",
+              matchedPlaces: [
+                {
+                  id: "public_services_centre",
+                  name: "政府綜合服務中心",
+                  categoryId: "public_service",
+                  categoryLabel: "公共服務",
+                  districtId: "macau_peninsula",
+                  district: "澳門半島",
+                  summary: "一站式公共服務中心。",
+                  dataStatus: "verified"
+                }
+              ],
+              citations: [
+                {
+                  placeId: "public_services_centre",
+                  placeName: "政府綜合服務中心",
+                  fieldKey: "address_zh",
+                  sourceName: "政府綜合服務中心官方網站",
+                  publisher: "澳門特別行政區政府市政署",
+                  checkedAt: "2026-12-21T13:58:00.000Z"
+                }
+              ],
+              disclaimer: "僅供參考。"
+            }
+          }
+        }
+      };
+    })
+  });
+
+  assert.equal(capturedMethod, "POST");
+  assert.deepEqual(capturedData, {
+    query: "政府綜合服務大樓搬去邊度？",
+    audience: "resident"
+  });
+  assert.equal(res.ok, true);
+  assert.equal(res.result.modeLabel, "AI 依據官方資料回答");
+  assert.equal(res.result.matchedPlaces[0].symbol, "🏢");
+  assert.equal(res.result.citations[0].fieldLabel, "地址");
+  assert.equal(res.result.citations[0].checkedDate, "2026-12-21");
 });
