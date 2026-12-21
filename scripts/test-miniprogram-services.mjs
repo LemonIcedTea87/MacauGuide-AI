@@ -434,4 +434,18 @@ test("evaluateOpeningStatus computes live Macau UTC+8 open, closing_soon, closed
   // Empty hours must stay unknown
   const unknown = evaluateOpeningStatus([], new Date("2026-12-22T03:00:00Z"));
   assert.equal(unknown.state, "unknown");
+
+  // Overnight port hours (06:00 - 01:00 next day)
+  const portHours = [
+    { dayOfWeek: 2, specificDate: null, isClosed: false, openTime: "06:00", closeTime: "01:00", note: "" }
+  ];
+  // 00:30 Macau (2026-12-21T16:30:00Z) -> closing_soon (30 mins left until 01:00)
+  const afterMidnight = evaluateOpeningStatus(portHours, new Date("2026-12-21T16:30:00Z"));
+  assert.equal(afterMidnight.state, "closing_soon");
+  // 03:00 Macau (2026-12-21T19:00:00Z) -> closed_now
+  const earlyClosed = evaluateOpeningStatus(portHours, new Date("2026-12-21T19:00:00Z"));
+  assert.equal(earlyClosed.state, "closed_now");
+  // 22:00 Macau (2026-12-22T14:00:00Z) -> open
+  const lateEvening = evaluateOpeningStatus(portHours, new Date("2026-12-22T14:00:00Z"));
+  assert.equal(lateEvening.state, "open");
 });
