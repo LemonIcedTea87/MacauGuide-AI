@@ -22,9 +22,18 @@
 
 <view wx:elif="{{hasPlace}}" class="page">
 
-  <!-- Azulejo Hero Banner -->
-  <view class="place-hero cover-{{place.coverTone}}">
-    <text class="hero-symbol">{{place.symbol}}</text>
+  <!-- Azulejo Hero Banner / Real On-Site Photo -->
+  <view class="place-hero {{place.imageUrl ? 'place-hero-photo' : 'cover-' + place.coverTone}}">
+    <image
+      wx:if="{{place.imageUrl}}"
+      class="hero-photo"
+      src="{{place.imageUrl}}"
+      mode="aspectFill"
+      bindtap="onPreviewImage"
+      binderror="onHeroImageError"
+    />
+    <view wx:if="{{place.imageUrl}}" class="hero-scrim"></view>
+    <text wx:else class="hero-symbol">{{place.symbol}}</text>
     <view class="hero-badges">
       <view wx:if="{{place.openingStatus}}" class="live-status-pill live-{{place.openingStatus.tone}}">
         <text class="live-dot">●</text>
@@ -32,6 +41,10 @@
       </view>
       <view class="demo-badge badge-{{place.statusTone}}">{{place.heroBadgeLabel}}</view>
     </view>
+  </view>
+
+  <view wx:if="{{place.imageUrl && place.imageCredit}}" class="photo-credit-bar">
+    <text>實地相片來源：{{place.imageCredit}}（點擊圖片可放大檢視）</text>
   </view>
 
   <view class="content">

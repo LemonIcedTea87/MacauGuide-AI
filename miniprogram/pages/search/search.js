@@ -305,6 +305,19 @@ Page({
     });
   },
 
+  onImageError(e) {
+    const id = e.currentTarget.dataset.id;
+    if (!id) {
+      return;
+    }
+
+    this.setData({
+      results: this.data.results.map(item =>
+        item.id === id ? { ...item, imageUrl: "" } : item
+      )
+    });
+  },
+
   onPlaceTap(e) {
     const id = e.currentTarget.dataset.id;
     const isDemo = e.currentTarget.dataset.demo === "1";

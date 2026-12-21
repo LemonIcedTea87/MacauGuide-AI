@@ -323,6 +323,19 @@ Page({
     });
   },
 
+  onImageError(e) {
+    const id = e.currentTarget.dataset.id;
+    if (!id) {
+      return;
+    }
+
+    this.setData({
+      visiblePlaces: this.data.visiblePlaces.map(item =>
+        item.id === id ? { ...item, imageUrl: "" } : item
+      )
+    });
+  },
+
   onPlaceTap(e) {
     const id = e.currentTarget.dataset.id;
     const isDemo = e.currentTarget.dataset.demo === "1";

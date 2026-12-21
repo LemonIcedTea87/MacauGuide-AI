@@ -55,6 +55,8 @@ function toFavoriteSnapshot(place) {
     audience: place.audience || "tourist",
     symbol: place.symbol || "📍",
     coverTone: place.coverTone || "green",
+    imageUrl: place.imageUrl || "",
+    imageCredit: place.imageCredit || "",
     dataStatus: place.dataStatus || "unverified",
     badgeLabel: place.badgeLabel || "待核實",
     statusTone: place.statusTone || "pending",

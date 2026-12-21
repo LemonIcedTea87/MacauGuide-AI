@@ -112,7 +112,14 @@
                 data-id="{{place.id}}"
                 bindtap="onPlaceTap"
               >
-                <text class="mini-place-symbol">{{place.symbol}}</text>
+                <image
+                  wx:if="{{place.imageUrl}}"
+                  class="mini-place-photo"
+                  src="{{place.imageUrl}}"
+                  mode="aspectFill"
+                  lazy-load
+                />
+                <text wx:else class="mini-place-symbol">{{place.symbol}}</text>
                 <view class="mini-place-info">
                   <text class="mini-place-name">{{place.name}}</text>
                   <text class="mini-place-meta">{{place.categoryLabel}} · {{place.district}}</text>

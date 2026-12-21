@@ -122,6 +122,8 @@ function normalizePlaceSummary(raw, options) {
     audience: raw.audience || "tourist",
     symbol: raw.symbol || visual.symbol,
     coverTone: raw.coverTone || visual.coverTone,
+    imageUrl: raw.imageUrl || "",
+    imageCredit: raw.imageCredit || "",
     latitude: raw.latitude !== undefined ? raw.latitude : null,
     longitude: raw.longitude !== undefined ? raw.longitude : null,
     coordinateSystem: raw.coordinateSystem || null,

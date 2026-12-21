@@ -145,10 +145,11 @@ async function importDataset(dataset, { apply }) {
       await client.query(
         `INSERT INTO places (
            place_id, name_zh, name_pt, name_en, category_id, district_id, audience,
-           summary_zh, description_zh, address_zh, latitude, longitude, coordinate_system,
+           summary_zh, description_zh, address_zh, image_url, image_credit,
+           latitude, longitude, coordinate_system,
            data_status, publication_status, last_verified_at, updated_at
          )
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, NOW())
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, NOW())
          ON CONFLICT (place_id) DO UPDATE SET
            name_zh = EXCLUDED.name_zh,
            name_pt = EXCLUDED.name_pt,
@@ -159,6 +160,8 @@ async function importDataset(dataset, { apply }) {
            summary_zh = EXCLUDED.summary_zh,
            description_zh = EXCLUDED.description_zh,
            address_zh = EXCLUDED.address_zh,
+           image_url = EXCLUDED.image_url,
+           image_credit = EXCLUDED.image_credit,
            latitude = EXCLUDED.latitude,
            longitude = EXCLUDED.longitude,
            coordinate_system = EXCLUDED.coordinate_system,
@@ -177,6 +180,8 @@ async function importDataset(dataset, { apply }) {
           p.summaryZh || null,
           p.descriptionZh || null,
           p.addressZh || null,
+          p.imageUrl || null,
+          p.imageCredit || null,
           p.latitude ?? null,
           p.longitude ?? null,
           p.coordinateSystem || null,

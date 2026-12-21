@@ -117,6 +117,15 @@ export function validatePlacesDataset(dataset) {
         errors.push(`${prefix}: nameZh is required.`);
       }
 
+      if (p.imageUrl !== undefined && p.imageUrl !== null && p.imageUrl !== "") {
+        if (typeof p.imageUrl !== "string" || !p.imageUrl.startsWith("https://")) {
+          errors.push(`${prefix}: imageUrl must be an HTTPS URL.`);
+        }
+        if (!p.imageCredit || !String(p.imageCredit).trim()) {
+          errors.push(`${prefix}: imageUrl requires imageCredit attribution.`);
+        }
+      }
+
       if (!VALID_CATEGORIES.has(p.categoryId)) {
         errors.push(`${prefix}: invalid categoryId '${p.categoryId}'.`);
       }

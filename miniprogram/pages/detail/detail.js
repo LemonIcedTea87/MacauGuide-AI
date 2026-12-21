@@ -114,6 +114,28 @@ Page({
     });
   },
 
+  onPreviewImage() {
+    const url = this.data.place && this.data.place.imageUrl;
+    if (!url) {
+      return;
+    }
+
+    wx.previewImage({
+      current: url,
+      urls: [url]
+    });
+  },
+
+  onHeroImageError() {
+    if (!this.data.place) {
+      return;
+    }
+
+    this.setData({
+      "place.imageUrl": ""
+    });
+  },
+
   onCopyAddress() {
     const address = this.data.place && this.data.place.address;
     if (!address) {

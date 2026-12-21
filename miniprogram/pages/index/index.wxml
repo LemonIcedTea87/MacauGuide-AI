@@ -157,8 +157,17 @@
         bindtap="onPlaceTap"
       >
         <view class="place-cover cover-{{item.coverTone}}">
-          <text class="place-symbol">{{item.symbol}}</text>
-          <text class="sample-label status-{{item.statusTone}}">{{item.badgeLabel}}</text>
+          <image
+            wx:if="{{item.imageUrl}}"
+            class="place-photo"
+            src="{{item.imageUrl}}"
+            mode="aspectFill"
+            lazy-load
+            data-id="{{item.id}}"
+            binderror="onImageError"
+          />
+          <text wx:else class="place-symbol">{{item.symbol}}</text>
+          <text class="sample-label {{item.imageUrl ? 'photo-badge' : ''}} status-{{item.statusTone}}">{{item.badgeLabel}}</text>
         </view>
 
         <view class="place-info">

@@ -281,6 +281,8 @@ export function toPlaceCardSummary(place) {
     district: place.district || "",
     summary: place.summary || "",
     description: place.description || "",
+    imageUrl: place.imageUrl || "",
+    imageCredit: place.imageCredit || "",
     audience: place.audience,
     dataStatus: place.dataStatus,
     lastVerifiedAt: place.lastVerifiedAt || null,

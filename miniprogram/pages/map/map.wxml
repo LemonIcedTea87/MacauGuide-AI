@@ -95,6 +95,14 @@
     <view wx:if="{{selectedPlace}}" class="sheet-card">
       <view class="sheet-handle"></view>
       <view class="sheet-header">
+        <image
+          wx:if="{{selectedPlace.imageUrl}}"
+          class="sheet-thumb"
+          src="{{selectedPlace.imageUrl}}"
+          mode="aspectFill"
+          data-id="{{selectedPlace.id}}"
+          bindtap="onOpenDetailTap"
+        />
         <view class="sheet-title-wrap">
           <text class="sheet-name">{{selectedPlace.name}}</text>
           <text class="sheet-meta">{{selectedPlace.categoryLabel}} · {{selectedPlace.district}} · {{selectedPlace.badgeLabel}}</text>

@@ -338,14 +338,33 @@ page {
 }
 
 .place-cover {
-  width: 148rpx;
-  min-height: 156rpx;
+  position: relative;
+  overflow: hidden;
+  width: 158rpx;
+  min-height: 158rpx;
   border-radius: 18rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+.place-photo {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.photo-badge {
+  position: absolute;
+  left: 10rpx;
+  bottom: 10rpx;
+  margin-top: 0 !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 2rpx 8rpx rgba(20, 35, 52, 0.16);
 }
 
 .cover-warm {
