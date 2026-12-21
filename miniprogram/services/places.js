@@ -14,6 +14,10 @@ const {
   evaluateOpeningStatus
 } = require("./hours");
 
+const {
+  formatTelemetry
+} = require("./hardware");
+
 const CATEGORY_VISUALS = {
   heritage: { symbol: "🏛️", coverTone: "warm" },
   museum: { symbol: "🏺", coverTone: "blue" },
@@ -240,7 +244,8 @@ function normalizePlaceDetail(raw, options) {
     openingStatus,
     openingHours,
     facilities,
-    fieldSources
+    fieldSources,
+    liveTelemetry: formatTelemetry(raw.liveTelemetry)
   };
 }
 

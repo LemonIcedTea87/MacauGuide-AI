@@ -1,0 +1,180 @@
+<view class="page-root {{themeClass}}">
+
+  <!-- Azulejo Header -->
+  <view class="hw-hero azulejo-surface">
+    <text class="hw-hero-eyebrow">OPEN-SOURCE IOT · 5V SAFE</text>
+    <text class="hw-hero-title">澳門智慧感知與 NFC 導覽</text>
+    <text class="hw-hero-desc">結合 NTAG215 葡磚導覽卡與 ESP32 開源感知盒，將線下實體感測與線上官方資料即時互通。</text>
+  </view>
+
+  <view class="page-shell">
+
+    <!-- Section 1: NFC Azulejo Guide Card -->
+    <view class="panel-card">
+      <view class="panel-head">
+        <view class="panel-title-wrap">
+          <text class="panel-title">🏷️ NFC 葡磚導覽卡一碰開啟</text>
+          <text class="panel-sub">支援標準 NTAG215 NDEF 格式（macauguide:place:&lt;id&gt;）</text>
+        </view>
+        <view class="status-tag tag-{{nfcListening ? 'active' : 'idle'}}">
+          <text>{{nfcListening ? '感應中' : '待機'}}</text>
+        </view>
+      </view>
+
+      <view class="panel-actions">
+        <view
+          class="primary-btn {{nfcListening ? 'btn-stop' : ''}}"
+          bindtap="onToggleNfcScan"
+        >
+          <text>{{nfcListening ? '停止 NFC 感應' : '啟動 NFC 一碰讀卡（Android）'}}</text>
+        </view>
+      </view>
+
+      <text wx:if="{{nfcMessage}}" class="panel-message">{{nfcMessage}}</text>
+
+      <!-- Interactive DevTools / iOS Preview Cards -->
+      <view class="demo-cards-box">
+        <text class="demo-cards-label">模擬觸碰葡磚導覽卡（iOS／開發者工具測試入口）</text>
+        <view class="demo-card-grid">
+          <view
+            wx:for="{{nfcSampleCards}}"
+            wx:key="placeId"
+            class="azulejo-tag-card"
+            data-payload="{{item.payload}}"
+            data-label="{{item.label}}"
+            bindtap="onSimulateNfcTap"
+          >
+            <text class="azulejo-tag-icon">{{item.icon}}</text>
+            <text class="azulejo-tag-name">{{item.label}}</text>
+            <text class="azulejo-tag-code">{{item.placeId}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- Section 2: BLE Nearby ESP32 Discovery -->
+    <view class="panel-card">
+      <view class="panel-head">
+        <view class="panel-title-wrap">
+          <text class="panel-title">📶 BLE 藍牙附近硬體感應</text>
+          <text class="panel-sub">自動識別廣播名稱為 MG-NODE-* 的 ESP32 現場節點</text>
+        </view>
+        <view class="status-tag tag-{{bleScanning ? 'active' : 'idle'}}">
+          <text>{{bleScanning ? '掃描中' : '未掃描'}}</text>
+        </view>
+      </view>
+
+      <view class="panel-actions">
+        <view
+          class="primary-btn btn-teal {{bleScanning ? 'btn-stop' : ''}}"
+          bindtap="onToggleBleScan"
+        >
+          <text>{{bleScanning ? '停止藍牙掃描' : '掃描附近 ESP32 藍牙節點'}}</text>
+        </view>
+      </view>
+
+      <text wx:if="{{bleMessage}}" class="panel-message">{{bleMessage}}</text>
+
+      <view wx:if="{{bleDevices.length > 0}}" class="ble-list">
+        <view
+          wx:for="{{bleDevices}}"
+          wx:key="deviceId"
+          class="ble-item"
+          data-place-id="{{item.placeId}}"
+          bindtap="onOpenPlaceDetail"
+        >
+          <view class="ble-item-left">
+            <text class="ble-item-name">{{item.localName}}</text>
+            <text class="ble-item-meta">對應地點 ID：{{item.placeId}} · 訊號 {{item.rssi}} dBm</text>
+          </view>
+          <text class="ble-item-go">開啟 ›</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- Section 3: Cloud Hardware Nodes Overview -->
+    <view class="section-header">
+      <view>
+        <text class="section-title">☁️ 雲端即時感知節點</text>
+        <text class="section-sub">{{loadingNodes ? '正在同步節點狀態...' : '共 ' + nodes.length + ' 個啟用中節點（下拉可刷新）'}}</text>
+      </view>
+      <view class="refresh-pill" bindtap="onRefreshNodes">
+        <text>↻ 刷新</text>
+      </view>
+    </view>
+
+    <view wx:if="{{loadingNodes}}" class="state-box">
+      <text class="state-title">正在載入硬體節點...</text>
+      <text class="state-desc">正在從 Cloudflare Worker 讀取最新 ESP32 溫濕度與人流數據。</text>
+    </view>
+
+    <view wx:elif="{{nodesError}}" class="state-box error-box">
+      <text class="state-title">無法讀取硬體節點</text>
+      <text class="state-desc">{{nodesError}}</text>
+    </view>
+
+    <view wx:elif="{{nodes.length === 0}}" class="state-box">
+      <text class="state-title">尚未註冊任何硬體節點</text>
+      <text class="state-desc">可使用 scripts/provision-device.mjs 註冊 ESP32 感知盒並啟動模擬器或實機上報。</text>
+    </view>
+
+    <view wx:else class="node-list">
+      <view wx:for="{{nodes}}" wx:key="deviceId" class="node-card">
+        <view class="node-top" data-place-id="{{item.placeId}}" bindtap="onOpenPlaceDetail">
+          <view class="node-title-col">
+            <text class="node-place-name">{{item.placeName}}</text>
+            <text class="node-meta">{{item.deviceName}} · {{item.district}}</text>
+          </view>
+          <view class="node-badge-col">
+            <view class="hw-pill hw-status-{{item.statusTone}}">
+              <text>{{item.isOnline ? '● ' : '○ '}}{{item.statusBadge}}</text>
+            </view>
+            <view class="hw-pill hw-source-{{item.sourceMode}}">
+              <text>{{item.sourceBadge}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="node-metrics" data-place-id="{{item.placeId}}" bindtap="onOpenPlaceDetail">
+          <view class="metric-cell">
+            <text class="metric-label">現場溫度</text>
+            <text class="metric-value">{{item.temperatureText}}</text>
+          </view>
+          <view class="metric-cell">
+            <text class="metric-label">相對濕度</text>
+            <text class="metric-value">{{item.humidityText}}</text>
+          </view>
+          <view class="metric-cell">
+            <text class="metric-label">現場人流</text>
+            <text class="metric-value crowd-{{item.crowdTone}}">{{item.crowdLabel}}</text>
+          </view>
+        </view>
+
+        <view class="node-footer">
+          <text class="node-freshness">{{item.freshnessText}}</text>
+          <view class="node-actions">
+            <view
+              class="node-btn"
+              data-place-id="{{item.placeId}}"
+              bindtap="onOpenPlaceDetail"
+            >
+              <text>地點詳情</text>
+            </view>
+            <view
+              class="node-btn node-btn-locate {{locatingDeviceId === item.deviceId ? 'btn-disabled' : ''}}"
+              data-device-id="{{item.deviceId}}"
+              bindtap="onLocateNode"
+            >
+              <text>{{locatingDeviceId === item.deviceId ? '發送中...' : '💡 亮燈定位'}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="safety-note">
+      <text>開源硬體採用 5V USB 低壓安全供電；若感測節點超過 15 分鐘未回報將自動標註「節點離線」，絕不以過期數據充當即時現場狀況。</text>
+    </view>
+
+  </view>
+</view>

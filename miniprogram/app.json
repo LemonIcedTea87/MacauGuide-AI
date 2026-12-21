@@ -5,7 +5,8 @@
     "pages/detail/detail",
     "pages/assistant/assistant",
     "pages/map/map",
-    "pages/favorites/favorites"
+    "pages/favorites/favorites",
+    "pages/hardware/hardware"
   ],
   "darkmode": true,
   "themeLocation": "theme.json",

@@ -90,6 +90,19 @@
       </view>
     </view>
 
+    <!-- Open-Source Hardware & NFC Entry Banner -->
+    <view class="hardware-entry-card" bindtap="onOpenHardwareHub">
+      <view class="hardware-entry-icon">📡</view>
+      <view class="hardware-entry-body">
+        <view class="hardware-entry-head">
+          <text class="hardware-entry-title">NFC 葡磚導覽 · ESP32 現場感知</text>
+          <text class="hardware-entry-tag">IoT 硬體互聯</text>
+        </view>
+        <text class="hardware-entry-desc">一碰 NFC 導覽卡、掃描附近藍牙節點或檢視現場溫濕度與人流</text>
+      </view>
+      <text class="hardware-entry-arrow">›</text>
+    </view>
+
     <!-- Categories -->
     <scroll-view scroll-x class="category-scroll">
       <view class="category-list">

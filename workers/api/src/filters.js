@@ -69,6 +69,139 @@ export function parsePlaceId(rawId) {
   };
 }
 
+export function parseDeviceId(rawId) {
+  let decoded = "";
+
+  try {
+    decoded = typeof rawId === "string" ? decodeURIComponent(rawId).trim() : "";
+  } catch {
+    return {
+      ok: false,
+      status: 400,
+      message: "deviceId has an invalid encoding."
+    };
+  }
+
+  if (!decoded || !ID_PATTERN.test(decoded)) {
+    return {
+      ok: false,
+      status: 400,
+      message: "deviceId has an invalid format."
+    };
+  }
+
+  return {
+    ok: true,
+    deviceId: decoded
+  };
+}
+
+const ALLOWED_CROWD_LEVELS = new Set(["comfortable", "moderate", "busy", "unknown"]);
+const ALLOWED_SOURCE_MODES = new Set(["hardware", "simulator"]);
+
+function parseOptionalBoundedNumber(value, min, max, name) {
+  if (value === undefined || value === null || value === "") {
+    return { ok: true, value: null };
+  }
+
+  const num = Number(value);
+  if (!Number.isFinite(num) || num < min || num > max) {
+    return {
+      ok: false,
+      message: `${name} must be a number between ${min} and ${max}.`
+    };
+  }
+
+  return { ok: true, value: Math.round(num * 10) / 10 };
+}
+
+export function parseTelemetryBody(body) {
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return {
+      ok: false,
+      status: 400,
+      message: "Request body must be a JSON object."
+    };
+  }
+
+  const deviceId = typeof body.deviceId === "string" ? body.deviceId.trim() : "";
+  if (!deviceId || !ID_PATTERN.test(deviceId)) {
+    return {
+      ok: false,
+      status: 400,
+      message: "deviceId has an invalid format."
+    };
+  }
+
+  const temperature = parseOptionalBoundedNumber(body.temperatureC, -10, 60, "temperatureC");
+  if (!temperature.ok) {
+    return { ok: false, status: 400, message: temperature.message };
+  }
+
+  const humidity = parseOptionalBoundedNumber(body.humidityPct, 0, 100, "humidityPct");
+  if (!humidity.ok) {
+    return { ok: false, status: 400, message: humidity.message };
+  }
+
+  const distance = parseOptionalBoundedNumber(body.distanceCm, 0, 5000, "distanceCm");
+  if (!distance.ok) {
+    return { ok: false, status: 400, message: distance.message };
+  }
+
+  const rawCrowd = body.crowdLevel === undefined || body.crowdLevel === null || body.crowdLevel === ""
+    ? "unknown"
+    : String(body.crowdLevel).trim();
+
+  if (!ALLOWED_CROWD_LEVELS.has(rawCrowd)) {
+    return {
+      ok: false,
+      status: 400,
+      message: "crowdLevel must be 'comfortable', 'moderate', 'busy', or 'unknown'."
+    };
+  }
+
+  const rawSourceMode = body.sourceMode === undefined || body.sourceMode === null || body.sourceMode === ""
+    ? "hardware"
+    : String(body.sourceMode).trim();
+
+  if (!ALLOWED_SOURCE_MODES.has(rawSourceMode)) {
+    return {
+      ok: false,
+      status: 400,
+      message: "sourceMode must be 'hardware' or 'simulator'."
+    };
+  }
+
+  const buttonPressed = Boolean(body.buttonPressed);
+
+  if (
+    temperature.value === null &&
+    humidity.value === null &&
+    distance.value === null &&
+    rawCrowd === "unknown" &&
+    !buttonPressed
+  ) {
+    return {
+      ok: false,
+      status: 400,
+      message: "At least one sensor reading or buttonPressed must be provided."
+    };
+  }
+
+  return {
+    ok: true,
+    telemetry: {
+      deviceId,
+      temperatureC: temperature.value,
+      humidityPct: humidity.value,
+      crowdLevel: rawCrowd,
+      distanceCm: distance.value,
+      buttonPressed,
+      sourceMode: rawSourceMode
+    }
+  };
+}
+
 const ALLOWED_AI_AUDIENCES = new Set(["tourist", "resident", "all"]);
 
 export function parseAiSearchBody(body) {

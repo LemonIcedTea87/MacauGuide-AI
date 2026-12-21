@@ -12,6 +12,10 @@ const {
   toWeChatMapCoords
 } = require("../../services/geo");
 
+const {
+  triggerDeviceLocate
+} = require("../../services/hardware");
+
 const REPORT_TYPES = [
   { id: "outdated_hours", label: "開放時間有變" },
   { id: "wrong_address", label: "地址有誤" },
@@ -42,7 +46,9 @@ Page({
     reportSourceUrl: "",
     reportSubmitting: false,
     reportSubmitted: false,
-    reportError: ""
+    reportError: "",
+    locatingDevice: false,
+    locateFeedback: ""
   },
 
   onLoad(options) {
@@ -336,6 +342,44 @@ Page({
 
   onRetryTap() {
     this.loadPlace();
+  },
+
+  onRefreshTelemetry() {
+    this.loadPlace();
+  },
+
+  async onLocateHardwareNode() {
+    const telemetry = this.data.place && this.data.place.liveTelemetry;
+    if (!telemetry || !telemetry.deviceId || this.data.locatingDevice) {
+      return;
+    }
+
+    this.setData({
+      locatingDevice: true,
+      locateFeedback: ""
+    });
+
+    const res = await triggerDeviceLocate(telemetry.deviceId);
+    if (!res.ok) {
+      this.setData({
+        locatingDevice: false
+      });
+      wx.showToast({
+        title: (res.error && res.error.message) || "發送亮燈指令失敗",
+        icon: "none"
+      });
+      return;
+    }
+
+    this.setData({
+      locatingDevice: false,
+      locateFeedback: "已向現場 ESP32 發送藍燈閃爍定位指令（持續 20 秒）"
+    });
+
+    wx.showToast({
+      title: "已觸發現場節點藍燈閃爍",
+      icon: "none"
+    });
   },
 
   onBackTap() {
