@@ -315,7 +315,7 @@ async function fetchPlaces(params) {
     query = "",
     categoryId = "all",
     districtId = "all",
-    limit = 20,
+    limit = 60,
     offset = 0,
     allowEmptyDbDemoFallback = ENABLE_DEMO_FALLBACK,
     requester,

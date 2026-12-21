@@ -397,9 +397,9 @@ export function parsePlaceFilters(searchParams) {
 
   const limit = readBoundedInteger(
     searchParams.get("limit"),
-    20,
-    1,
     50,
+    1,
+    100,
     "limit"
   );
 

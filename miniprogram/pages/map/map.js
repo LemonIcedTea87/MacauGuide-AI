@@ -124,7 +124,7 @@ Page({
 
     const result = await fetchPlaces({
       audience: this.data.audience,
-      limit: 50,
+      limit: 100,
       allowEmptyDbDemoFallback: false
     });
 

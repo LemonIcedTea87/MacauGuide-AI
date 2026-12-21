@@ -38,12 +38,12 @@ MacauGuide AI 是面向澳門旅客及居民的微信小程序資訊平台，核
 
 1. `categories`（8 個分類，全覆蓋）
 2. `districts`（4 個分區：澳門半島、氹仔、路氹城、路環，全覆蓋）
-3. `data_sources`（12 個官方／公開來源）
-4. `places`（**18 筆已核實已發佈地點**：旅客 8、居民 10；18 筆 Wikimedia 實地相片、15 筆 WGS84 座標）
-5. `place_field_sources`（54 筆欄位來源證據）
+3. `data_sources`（21 個官方／公開來源，含地圖繪製暨地籍局 `webmap.gis.gov.mo`）
+4. `places`（**51 筆已核實已發佈地點**：涵蓋全 8 大分類與 4 個分區；51/51 筆 Wikimedia 實地相片、51/51 筆 WGS84 座標）
+5. `place_field_sources`（189 筆欄位來源證據）
 6. `facility_types`（8 種設施字典）
-7. `place_facilities`（2 筆已核實設施）
-8. `place_opening_hours`（126 筆每週開放時間，含跨日口岸時段）
+7. `place_facilities`（5 筆已核實設施）
+8. `place_opening_hours`（357 筆每週開放時間，含跨日口岸時段）
 9. `place_reports`（社群勘誤回報表）
 10. `place_devices`（開源硬體節點註冊表，僅存 SHA-256 `token_hash` 與 `led_override`）
 11. `place_telemetry`（硬體溫濕度／人流遙測紀錄，區分 `hardware` 與 `simulator`）
