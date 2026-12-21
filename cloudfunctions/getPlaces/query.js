@@ -19,6 +19,10 @@ function parseInteger(value, fallback, min, max) {
 }
 
 function normaliseListInput(input = {}) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    input = {};
+  }
+
   const audience = input.audience;
 
   if (!ALLOWED_AUDIENCES.includes(audience)) {
