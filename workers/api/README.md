@@ -4,26 +4,8 @@ Cloudflare Worker API backed by Neon PostgreSQL.
 
 ## Endpoints
 
-### Health check
-
-`GET /health`
-
-Checks whether the Worker can connect to Neon. It does not expose connection details.
-
-### List places
-
-`GET /api/v1/places`
-
-Query parameters:
-
-| Parameter | Required | Default | Rule |
-| --- | --- | --- | --- |
-| `audience` | Yes | — | `tourist` or `resident` |
-| `q` | No | empty | Up to 100 characters |
-| `categoryId` | No | empty | Category ID |
-| `districtId` | No | empty | District ID |
-| `limit` | No | 20 | Integer from 1 to 50 |
-| `offset` | No | 0 | Integer from 0 to 100000 |
+- `GET /health`: checks the database connection.
+- `GET /api/v1/places`: lists published places by audience, keyword, category, district, and pagination.
 
 Example:
 
@@ -31,70 +13,63 @@ Example:
 /api/v1/places?audience=tourist&q=%E5%A4%A7%E4%B8%89%E5%B7%B4&limit=20&offset=0
 ```
 
-Successful response:
+Only `publication_status = 'published'` records and active categories are returned.
 
-```json
-{
-  "ok": true,
-  "data": {
-    "items": [],
-    "total": 0,
-    "limit": 20,
-    "offset": 0,
-    "hasMore": false
-  },
-  "meta": {
-    "audience": "tourist"
-  }
-}
-```
+## Database driver and connection
 
-Only `publication_status = 'published'` records are returned. Unverified or outdated status is not silently promoted to verified; each record includes its data status and verification summary.
+This Worker uses `pg` (node-postgres) with Cloudflare Hyperdrive in deployed environments. Hyperdrive owns connection pooling, so the Worker creates a short-lived `pg.Client` per request and closes it after the query.
 
-## Local development
+- Production: `env.HYPERDRIVE.connectionString` from the Hyperdrive binding.
+- Local development: `env.DATABASE_URL` from the ignored `.dev.vars` file.
 
-Requirements:
-- Node.js (a current release supported by Wrangler)
-- npm
+Do not set a production `DATABASE_URL` secret when Hyperdrive is configured. Never commit `.dev.vars` or connection strings.
+
+## Local checks
 
 From this directory:
 
 ```powershell
 npm.cmd install
 npm.cmd test
+npm.cmd run build
+```
+
+Create a local-only `.dev.vars` file:
+
+```dotenv
+DATABASE_URL=postgresql://...
+```
+
+Then start:
+
+```powershell
 npm.cmd run dev
 ```
 
-Set the local database connection in a local-only `.dev.vars` file:
-
-```dotenv
-DATABASE_URL=postgresql://USER:PASSWORD@HOST/DBNAME?sslmode=require
-```
-
-The `.dev.vars` file is ignored by Git. Never commit it, paste the connection string into chat, or put it in Mini Program code.
-
-## Deploy
-
-1. Create a Neon project and database.
-2. Apply `../../database/schema.sql` and `../../database/seed-categories.sql` in the Neon SQL Editor.
-3. Add the database connection string as the Worker secret:
+Test in another PowerShell window:
 
 ```powershell
-npx wrangler login
-npx wrangler secret put DATABASE_URL
-npx wrangler deploy
+Invoke-RestMethod http://localhost:8787/health
+Invoke-RestMethod "http://localhost:8787/api/v1/places?audience=tourist"
+Invoke-RestMethod "http://localhost:8787/api/v1/places?audience=resident&q=%E5%9C%96%E6%9B%B8%E9%A4%A8"
 ```
 
-Paste the Neon connection string only into the secure Wrangler prompt. Do not add it to `wrangler.jsonc` or source files.
+These are end-to-end database tests once the schema exists and `.dev.vars` is configured.
 
-After deployment, test `/health` and `/api/v1/places?audience=tourist`.
+## Configure Hyperdrive for deployment
 
-## Design and security notes
+1. Sign in to Cloudflare Wrangler.
+2. Create a Hyperdrive configuration using the **direct / unpooled** Neon connection string (`DATABASE_URL_UNPOOLED`). Hyperdrive manages pooling itself.
+3. Add the returned ID as a `HYPERDRIVE` binding in `wrangler.jsonc`.
+4. Run `npm.cmd run cf-typegen`.
+5. Deploy with `npm.cmd run deploy`.
+6. Verify the deployed `/health` and `/api/v1/places` endpoints.
 
-- Uses Neon's serverless HTTP driver, suitable for Cloudflare Workers.
-- Every dynamic SQL value is passed through the driver's parameterized template tag.
-- Public endpoint is read-only and returns only published rows.
+The Neon CLI provisions Neon services only; it does not create Cloudflare Hyperdrive or deploy this Worker.
+
+## Security
+
+- All dynamic SQL values use PostgreSQL placeholders.
 - Audience, IDs, query length, limit, and offset are validated.
-- Database errors are logged server-side; detailed error messages are not returned to clients.
-- Public read APIs may still need application-level rate limiting before production use.
-- The Worker is not yet connected to the Mini Program. Configure and verify the deployment URL and WeChat request domain before client integration.
+- Database errors are logged server-side; detailed errors are not returned to callers.
+- Before public launch, add rate limiting and replace wildcard CORS with an allowlist where applicable.
