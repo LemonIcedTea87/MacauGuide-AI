@@ -1,0 +1,66 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { buildPlaceQueries } from "../src/queries.js";
+
+const baseFilters = {
+  audience: "tourist",
+  query: "",
+  categoryId: "",
+  districtId: "",
+  limit: 20,
+  offset: 0
+};
+
+test("builds a published-only query for the selected audience", () => {
+  const query = buildPlaceQueries(baseFilters);
+
+  assert.match(query.count.text, /p.publication_status = 'published'/);
+  assert.match(query.count.text, /p.audience = \$1/);
+  assert.match(query.count.text, /c.is_active = TRUE/);
+  assert.deepEqual(query.count.values, ["tourist"]);
+});
+
+test("binds category, district, and keyword values as parameters", () => {
+  const query = buildPlaceQueries({
+    ...baseFilters,
+    query: "大三巴",
+    categoryId: "heritage",
+    districtId: "macau_peninsula"
+  });
+
+  assert.match(query.items.text, /p.category_id = \$2/);
+  assert.match(query.items.text, /p.district_id = \$3/);
+  assert.match(query.items.text, /POSITION\(LOWER\(\$4\)/);
+  assert.equal(query.items.text.includes("大三巴"), false);
+  assert.deepEqual(query.items.values, [
+    "tourist",
+    "heritage",
+    "macau_peninsula",
+    "大三巴",
+    20,
+    0
+  ]);
+});
+
+test("keeps SQL injection-looking input in bound values", () => {
+  const input = "'; DROP TABLE places; --";
+  const query = buildPlaceQueries({
+    ...baseFilters,
+    query: input
+  });
+
+  assert.equal(query.count.text.includes(input), false);
+  assert.equal(query.count.values.includes(input), true);
+});
+
+test("uses bounded pagination parameters", () => {
+  const query = buildPlaceQueries({
+    ...baseFilters,
+    audience: "resident",
+    limit: 10,
+    offset: 30
+  });
+
+  assert.deepEqual(query.items.values, ["resident", 10, 30]);
+  assert.match(query.items.text, /LIMIT \$2\s+OFFSET \$3/);
+});
