@@ -12,6 +12,10 @@ const {
   toggleFavorite
 } = require("../../services/favorites");
 
+const {
+  getMessages
+} = require("../../services/i18n");
+
 const MACAU_DEFAULT_CENTER = {
   latitude: 22.172,
   longitude: 113.553,
@@ -22,6 +26,8 @@ Page({
   data: {
     theme: "light",
     themeClass: "theme-light",
+    lang: "zh",
+    t: getMessages("zh"),
     audience: "all",
     centerLat: MACAU_DEFAULT_CENTER.latitude,
     centerLng: MACAU_DEFAULT_CENTER.longitude,
@@ -62,9 +68,12 @@ Page({
     const app = getApp();
     const fallbackMode = app && typeof app.getMode === "function" ? app.getMode() : "all";
     const theme = app && typeof app.getTheme === "function" ? app.getTheme() : "light";
+    const lang = app && typeof app.getLang === "function" ? app.getLang() : "zh";
+    const t = getMessages(lang);
     if (app && typeof app.syncNavigationBar === "function") {
       app.syncNavigationBar();
     }
+    wx.setNavigationBarTitle({ title: t.navMap });
     const requested = options && options.mode;
     const audience = requested === "tourist" || requested === "resident" || requested === "all"
       ? requested
@@ -73,6 +82,8 @@ Page({
     this.setData({
       theme,
       themeClass: `theme-${theme}`,
+      lang,
+      t,
       audience,
       favoriteCount: listFavorites().length
     }, () => {
@@ -91,17 +102,27 @@ Page({
   onShow() {
     const app = getApp();
     const theme = app && typeof app.getTheme === "function" ? app.getTheme() : "light";
+    const lang = app && typeof app.getLang === "function" ? app.getLang() : "zh";
+    const t = getMessages(lang);
     if (app && typeof app.syncNavigationBar === "function") {
       app.syncNavigationBar();
     }
+    wx.setNavigationBarTitle({ title: t.navMap });
     const favorites = listFavorites();
+    const langChanged = lang !== this.data.lang;
     this.setData({
       theme,
       themeClass: `theme-${theme}`,
+      lang,
+      t,
       favoriteCount: favorites.length,
       selectedIsFavorited: this.data.selectedPlace
         ? isFavorite(this.data.selectedPlace.id)
         : false
+    }, () => {
+      if (langChanged) {
+        this.loadMapPlaces();
+      }
     });
   },
 
@@ -151,6 +172,7 @@ Page({
 
     const result = await fetchPlaces({
       audience: this.data.audience,
+      lang: this.data.lang,
       limit: 100,
       allowEmptyDbDemoFallback: false
     });
@@ -481,7 +503,7 @@ Page({
     });
 
     wx.showToast({
-      title: res.saved ? "已加入收藏" : "已取消收藏",
+      title: res.saved ? this.data.t.toastFavAdded : this.data.t.toastFavRemoved,
       icon: "none"
     });
   },

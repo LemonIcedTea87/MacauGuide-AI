@@ -5,38 +5,18 @@ const {
   triggerDeviceLocate
 } = require("../../services/hardware");
 
-const NFC_SAMPLE_CARDS = [
-  {
-    placeId: "ruins_of_st_paul",
-    label: "大三巴牌坊",
-    icon: "🏛️",
-    payload: "macauguide:place:ruins_of_st_paul"
-  },
-  {
-    placeId: "senado_square",
-    label: "議事亭前地",
-    icon: "🏙️",
-    payload: "macauguide:place:senado_square"
-  },
-  {
-    placeId: "macao_museum",
-    label: "澳門博物館",
-    icon: "🏺",
-    payload: "macauguide:place:macao_museum"
-  },
-  {
-    placeId: "public_services_centre",
-    label: "政府綜合服務中心",
-    icon: "🏢",
-    payload: "macauguide:place:public_services_centre"
-  }
-];
+const {
+  getMessages,
+  getNfcSampleCards
+} = require("../../services/i18n");
 
 Page({
   data: {
     theme: "light",
     themeClass: "theme-light",
-    nfcSampleCards: NFC_SAMPLE_CARDS,
+    lang: "zh",
+    t: getMessages("zh"),
+    nfcSampleCards: getNfcSampleCards("zh"),
     nfcListening: false,
     nfcMessage: "",
     bleScanning: false,
@@ -71,12 +51,23 @@ Page({
   _syncTheme() {
     const app = getApp();
     const theme = app && typeof app.getTheme === "function" ? app.getTheme() : "light";
+    const lang = app && typeof app.getLang === "function" ? app.getLang() : "zh";
+    const t = getMessages(lang);
     if (app && typeof app.syncNavigationBar === "function") {
       app.syncNavigationBar({ isHero: true });
     }
+    wx.setNavigationBarTitle({ title: t.navHardware });
+    const langChanged = lang !== this.data.lang;
     this.setData({
       theme,
-      themeClass: `theme-${theme}`
+      themeClass: `theme-${theme}`,
+      lang,
+      t,
+      nfcSampleCards: getNfcSampleCards(lang)
+    }, () => {
+      if (langChanged) {
+        this.loadNodes();
+      }
     });
   },
 
@@ -89,7 +80,7 @@ Page({
       });
     }
 
-    const res = await fetchHardwareNodes();
+    const res = await fetchHardwareNodes({ lang: this.data.lang });
     if (isPullRefresh) {
       wx.stopPullDownRefresh();
     }
@@ -363,7 +354,7 @@ Page({
     }
 
     wx.showToast({
-      title: "已發送藍燈閃爍定位（20 秒）",
+      title: this.data.t.hwLocateSentToast,
       icon: "none"
     });
   }

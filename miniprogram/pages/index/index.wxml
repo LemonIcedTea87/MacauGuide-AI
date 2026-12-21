@@ -10,12 +10,23 @@
             <text class="brand-name">MacauGuide</text>
             <text class="brand-ai">AI</text>
           </view>
-          <text class="brand-tagline">澳門葡韻 · 可追溯官方城市指南</text>
+          <text class="brand-tagline">{{t.brandTagline}}</text>
         </view>
       </view>
       <view class="hero-right-actions">
+        <view class="lang-switch-pill">
+          <view
+            wx:for="{{langOptions}}"
+            wx:key="id"
+            class="lang-opt {{lang === item.id ? 'lang-opt-active' : ''}}"
+            data-lang="{{item.id}}"
+            bindtap="onSelectLang"
+          >
+            <text>{{item.short}}</text>
+          </view>
+        </view>
         <view class="theme-toggle-pill" bindtap="onToggleTheme">
-          <text>{{theme === 'dark' ? '☀ 日間' : '☾ 夜間'}}</text>
+          <text>{{theme === 'dark' ? t.themeLightBtn : t.themeDarkBtn}}</text>
         </view>
       </view>
     </view>
@@ -27,14 +38,14 @@
         data-mode="tourist"
         bindtap="onModeChange"
       >
-        <text>旅客探索</text>
+        <text>{{t.modeTourist}}</text>
       </view>
       <view
         class="mode-option {{mode === 'resident' ? 'active' : ''}}"
         data-mode="resident"
         bindtap="onModeChange"
       >
-        <text>居民生活</text>
+        <text>{{t.modeResident}}</text>
       </view>
     </view>
   </view>
@@ -47,7 +58,7 @@
       <text class="search-icon">⌕</text>
       <input
         class="search-input"
-        placeholder="搜尋景點、圖書館、公園或服務..."
+        placeholder="{{t.searchPlaceholderHome}}"
         placeholder-class="search-placeholder"
         value="{{query}}"
         bindinput="onQueryInput"
@@ -60,7 +71,7 @@
         bindtap="onClearSearch"
       >×</text>
       <view class="search-submit" bindtap="onOpenSearch">
-        <text>搜尋</text>
+        <text>{{t.searchBtn}}</text>
       </view>
     </view>
 
@@ -70,10 +81,10 @@
         <view class="ai-icon">✦</view>
         <view class="ai-content">
           <view class="ai-title-row">
-            <text class="ai-title">AI 智慧搜尋</text>
-            <text class="ai-tag">官方資料接地</text>
+            <text class="ai-title">{{t.aiCardTitle}}</text>
+            <text class="ai-tag">{{t.aiCardTag}}</text>
           </view>
-          <text class="ai-description">直接提問開放時間、地址或搬遷資訊，附來源依據</text>
+          <text class="ai-description">{{t.aiCardDesc}}</text>
         </view>
         <text class="ai-arrow">›</text>
       </view>
@@ -85,7 +96,7 @@
           data-query="{{item.query}}"
           bindtap="onQuickAiPromptTap"
         >
-          <text>「{{item.label}}」</text>
+          <text>{{item.label}}</text>
         </view>
       </view>
     </view>
@@ -95,10 +106,10 @@
       <view class="hardware-entry-icon">📡</view>
       <view class="hardware-entry-body">
         <view class="hardware-entry-head">
-          <text class="hardware-entry-title">NFC 葡磚導覽 · ESP32 現場感知</text>
-          <text class="hardware-entry-tag">IoT 硬體互聯</text>
+          <text class="hardware-entry-title">{{t.hwEntryTitle}}</text>
+          <text class="hardware-entry-tag">{{t.hwEntryTag}}</text>
         </view>
-        <text class="hardware-entry-desc">一碰 NFC 導覽卡、掃描附近藍牙節點或檢視現場溫濕度與人流</text>
+        <text class="hardware-entry-desc">{{t.hwEntryDesc}}</text>
       </view>
       <text class="hardware-entry-arrow">›</text>
     </view>
@@ -122,14 +133,14 @@
     <view class="results-header">
       <view>
         <text class="section-title">
-          {{mode === 'tourist' ? '精選澳門探索' : '社區生活與服務'}}
+          {{mode === 'tourist' ? t.sectionTourist : t.sectionResident}}
         </text>
-        <text class="results-count" wx:if="{{loading}}">正在載入最新地點...</text>
-        <text class="results-count" wx:elif="{{errorMessage}}">暫時無法連接雲端</text>
-        <text class="results-count" wx:else>{{resultCount}} 個{{isDemoData ? '示範地點' : '已核實地點'}}</text>
+        <text class="results-count" wx:if="{{loading}}">{{t.loadingPlaces}}</text>
+        <text class="results-count" wx:elif="{{errorMessage}}">{{t.cloudOfflineShort}}</text>
+        <text class="results-count" wx:else>{{resultCount}}{{isDemoData ? t.demoPlaceUnit : t.verifiedPlaceUnit}}</text>
       </view>
       <view class="view-all" bindtap="onViewAllTap">
-        <text>進階篩選 ›</text>
+        <text>{{t.advancedFilter}}</text>
       </view>
     </view>
 
@@ -137,26 +148,26 @@
     <view wx:if="{{!loading && !errorMessage && isDemoData}}" class="status-banner">
       <text class="status-banner-text">{{dataNotice}}</text>
       <view wx:if="{{offlineDemoMode}}" class="status-banner-action" bindtap="onRetryTap">
-        <text>重新連線雲端</text>
+        <text>{{t.reconnectCloud}}</text>
       </view>
     </view>
 
     <!-- Loading State -->
     <view wx:if="{{loading}}" class="state-card">
-      <text class="state-title">載入中...</text>
-      <text class="state-description">正在從雲端 API 取得最新澳門地點資訊。</text>
+      <text class="state-title">{{t.loadingTitle}}</text>
+      <text class="state-description">{{t.loadingPlacesDesc}}</text>
     </view>
 
     <!-- Error State -->
     <view wx:elif="{{errorMessage}}" class="state-card error-card">
-      <text class="state-title">連線失敗</text>
+      <text class="state-title">{{t.connFailed}}</text>
       <text class="state-description">{{errorMessage}}</text>
       <view class="state-actions">
         <view class="action-primary" bindtap="onRetryTap">
-          <text>重新載入</text>
+          <text>{{t.reloadBtn}}</text>
         </view>
         <view class="action-secondary" bindtap="onUseDemoFallbackTap">
-          <text>檢視示範資料</text>
+          <text>{{t.viewDemoBtn}}</text>
         </view>
       </view>
     </view>
@@ -211,8 +222,8 @@
     <!-- Empty State -->
     <view wx:else class="empty-state">
       <text class="empty-icon">⌕</text>
-      <text class="empty-title">找不到相關地點</text>
-      <text class="empty-description">試試其他關鍵字、切換分類，或交給 AI 助手幫你查。</text>
+      <text class="empty-title">{{t.emptyTitle}}</text>
+      <text class="empty-description">{{t.emptyDesc}}</text>
     </view>
 
     <!-- Data Notice -->
@@ -222,6 +233,6 @@
 
   </view>
 
-  <tab-bar active="home" favoriteCount="{{favoriteCount}}" theme="{{theme}}" />
+  <tab-bar active="home" favoriteCount="{{favoriteCount}}" theme="{{theme}}" lang="{{lang}}" />
 
 </view>

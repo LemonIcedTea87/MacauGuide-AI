@@ -2,21 +2,17 @@
 
 const MACAU_UTC_OFFSET_MS = 8 * 60 * 60 * 1000;
 
-const WEEKDAY_LABELS = [
-  "星期日",
-  "星期一",
-  "星期二",
-  "星期三",
-  "星期四",
-  "星期五",
-  "星期六"
-];
+const WEEKDAY_LABELS_BY_LANG = {
+  zh: ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"],
+  en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+  pt: ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"]
+};
 
 function pad2(n) {
   return n < 10 ? `0${n}` : String(n);
 }
 
-export function getMacauNow(nowDate) {
+export function getMacauNow(nowDate, lang = "zh") {
   const baseMs = nowDate instanceof Date ? nowDate.getTime() : Date.now();
   const shifted = new Date(baseMs + MACAU_UTC_OFFSET_MS);
   const year = shifted.getUTCFullYear();
@@ -25,14 +21,16 @@ export function getMacauNow(nowDate) {
   const dayOfWeek = shifted.getUTCDay();
   const hours = shifted.getUTCHours();
   const minutes = shifted.getUTCMinutes();
+  const labels = WEEKDAY_LABELS_BY_LANG[lang] || WEEKDAY_LABELS_BY_LANG.zh;
+  const dayLabel = labels[dayOfWeek];
 
   return {
     dateString: `${year}-${pad2(month)}-${pad2(day)}`,
     timeString: `${pad2(hours)}:${pad2(minutes)}`,
     dayOfWeek,
-    dayLabel: WEEKDAY_LABELS[dayOfWeek],
+    dayLabel,
     minutesOfDay: hours * 60 + minutes,
-    displayText: `${year}-${pad2(month)}-${pad2(day)} ${WEEKDAY_LABELS[dayOfWeek]} ${pad2(hours)}:${pad2(minutes)}`
+    displayText: `${year}-${pad2(month)}-${pad2(day)} ${dayLabel} ${pad2(hours)}:${pad2(minutes)}`
   };
 }
 

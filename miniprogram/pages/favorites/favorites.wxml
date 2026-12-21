@@ -4,11 +4,11 @@
     <view class="heading-top-row">
       <text class="eyebrow">SAVED PLACES</text>
       <view class="theme-toggle-chip" bindtap="onToggleTheme">
-        <text>{{theme === 'dark' ? '☀ 日間模式' : '☾ 黑暗模式'}}</text>
+        <text>{{theme === 'dark' ? t.themeLightLabel : t.themeDarkLabel}}</text>
       </view>
     </view>
-    <text class="page-title">我的收藏</text>
-    <text class="page-subtitle">已收藏 {{favorites.length}} 個澳門地點，點擊即可查看最新核實詳情與即時開放狀態。</text>
+    <text class="page-title">{{t.favTitle}}</text>
+    <text class="page-subtitle">{{t.favSubtitlePrefix}}{{favorites.length}}{{t.favSubtitleSuffix}}</text>
   </view>
 
   <view wx:if="{{favorites.length > 0}}" class="place-list">
@@ -35,30 +35,30 @@
           <text class="sample-label {{item.imageUrl ? 'photo-badge' : ''}} status-{{item.statusTone}}">{{item.badgeLabel}}</text>
         </view>
         <view class="place-info">
-          <text class="place-name">{{item.name}}</text>
+          <text class="place-name">{{item.displayName}}</text>
           <text class="place-category">{{item.categoryLabel}} · {{item.district}}</text>
           <text class="place-description">{{item.summary}}</text>
         </view>
       </view>
       <view class="remove-btn" data-id="{{item.id}}" bindtap="onRemoveTap">
-        <text>移除</text>
+        <text>{{t.removeBtn}}</text>
       </view>
     </view>
   </view>
 
   <view wx:else class="empty-state">
     <text class="empty-icon">♡</text>
-    <text class="empty-title">尚未收藏任何地點</text>
-    <text class="empty-description">在首頁卡片或詳情頁點擊愛心，即可把常用景點與社區服務保存在此。</text>
+    <text class="empty-title">{{t.favEmptyTitle}}</text>
+    <text class="empty-description">{{t.favEmptyDesc}}</text>
     <view class="explore-btn" bindtap="onExploreTap">
-      <text>前往探索澳門</text>
+      <text>{{t.exploreMacauBtn}}</text>
     </view>
   </view>
 
   <view class="storage-note">
-    <text>收藏儲存在本機微信快取中；開啟詳情時會自動向雲端取得最新核實資訊。</text>
+    <text>{{t.favStorageNote}}</text>
   </view>
 
-  <tab-bar active="favorites" favoriteCount="{{favorites.length}}" theme="{{theme}}" />
+  <tab-bar active="favorites" favoriteCount="{{favorites.length}}" theme="{{theme}}" lang="{{lang}}" />
 
 </view>

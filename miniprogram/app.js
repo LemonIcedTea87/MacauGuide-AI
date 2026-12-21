@@ -1,5 +1,6 @@
 const MODE_STORAGE_KEY = "macauguide_mode_v1";
 const THEME_STORAGE_KEY = "macauguide_theme_v1";
+const LANG_STORAGE_KEY = "macauguide_lang_v1";
 
 function detectSystemTheme() {
   try {
@@ -24,7 +25,8 @@ function detectSystemTheme() {
 App({
   globalData: {
     mode: "tourist",
-    theme: "light"
+    theme: "light",
+    lang: "zh"
   },
 
   onLaunch() {
@@ -40,8 +42,14 @@ App({
       } else {
         this.globalData.theme = detectSystemTheme();
       }
+
+      const savedLang = wx.getStorageSync(LANG_STORAGE_KEY);
+      if (savedLang === "zh" || savedLang === "en" || savedLang === "pt") {
+        this.globalData.lang = savedLang;
+      }
     } catch {
       this.globalData.theme = "light";
+      this.globalData.lang = "zh";
     }
   },
 
@@ -95,6 +103,33 @@ App({
   toggleTheme() {
     const next = this.getTheme() === "dark" ? "light" : "dark";
     this.setTheme(next);
+    return next;
+  },
+
+  getLang() {
+    const lang = this.globalData.lang;
+    return (lang === "en" || lang === "pt") ? lang : "zh";
+  },
+
+  setLang(lang) {
+    if (lang !== "zh" && lang !== "en" && lang !== "pt") {
+      return;
+    }
+
+    this.globalData.lang = lang;
+
+    try {
+      wx.setStorageSync(LANG_STORAGE_KEY, lang);
+    } catch {
+      // Ignore storage write failures.
+    }
+  },
+
+  cycleLang() {
+    const order = ["zh", "en", "pt"];
+    const idx = order.indexOf(this.getLang());
+    const next = order[(idx + 1) % order.length];
+    this.setLang(next);
     return next;
   },
 

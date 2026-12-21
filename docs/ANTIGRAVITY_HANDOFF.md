@@ -15,7 +15,7 @@ MacauGuide AI 是面向澳門旅客及居民的微信小程序資訊平台，核
 
 | 層 | 技術 / 資源 | 目前狀態 |
 |---|---|---|
-| 前端 | 原生微信小程序（澳門葡韻瓷磚風 + 日間／黑暗模式） | 7 頁全串通：首頁、進階搜尋、地點詳情、AI 助手、全螢幕地圖、我的收藏、智慧硬體與 NFC 導覽 + 共用底部 `<tab-bar>` |
+| 前端 | 原生微信小程序（澳門葡韻瓷磚風 + 日間／黑暗模式 + 繁／EN／PT 三語即時切換） | 7 頁全串通：首頁、進階搜尋、地點詳情、AI 助手、全螢幕地圖、我的收藏、智慧硬體與 NFC 導覽 + 共用底部 `<tab-bar>` |
 | 硬體 | 開源 ESP32 智慧感知盒 ＋ NTAG215 葡磚 NFC 卡 | 完整 Arduino 韌體（`hardware/esp32-node/`）+ 本機模擬器（`scripts/simulate-esp32.mjs`）+ 5V 低壓安全規格（`docs/HARDWARE_GUIDE.md`） |
 | API | Cloudflare Workers（`macauguide-api`） | 已部署：`https://macauguide-api.oitmewpro87yt.workers.dev` |
 | AI 推論 | Cloudflare Workers AI（`env.AI`） | `@cf/meta/llama-3.3-70b-instruct-fp8-fast`，支援多輪追問上下文與澳門即時時間（UTC+8）判斷 |

@@ -669,16 +669,45 @@ page {
 .hero-right-actions {
   display: flex;
   align-items: center;
-  gap: 10rpx;
+  gap: 8rpx;
+  flex-shrink: 0;
+}
+
+.lang-switch-pill {
+  display: flex;
+  align-items: center;
+  padding: 4rpx;
+  border-radius: 26rpx;
+  background: rgba(12, 34, 56, 0.28);
+  border: 1rpx solid rgba(255, 255, 255, 0.22);
+}
+
+.lang-opt {
+  padding: 6rpx 12rpx;
+  border-radius: 20rpx;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 19rpx;
+  font-weight: 600;
+}
+
+.lang-opt-active {
+  background: #FAF8F4;
+  color: #1E4D7B;
+  font-weight: 700;
+}
+
+.theme-dark .lang-opt-active {
+  background: #1B2E45;
+  color: #7AB8F5;
 }
 
 .theme-toggle-pill {
-  padding: 10rpx 20rpx;
+  padding: 10rpx 16rpx;
   border-radius: 28rpx;
   background: rgba(255, 255, 255, 0.16);
   border: 1rpx solid rgba(255, 255, 255, 0.28);
   color: #FFFFFF;
-  font-size: 21rpx;
+  font-size: 20rpx;
   font-weight: 600;
 }
 

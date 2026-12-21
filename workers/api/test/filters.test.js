@@ -17,6 +17,7 @@ test("parses valid filters and applies defaults", () => {
   assert.equal(result.ok, true);
   assert.deepEqual(result.filters, {
     audience: "resident",
+    lang: "zh",
     query: "圖書館",
     categoryId: "library",
     districtId: "",

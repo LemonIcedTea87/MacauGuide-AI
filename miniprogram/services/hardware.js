@@ -1,12 +1,78 @@
 const { requestJson } = require("./api");
+const { getCurrentLang, normalizeLang } = require("./i18n");
 
 const PLACE_ID_PATTERN = /^[a-z0-9_-]{1,64}$/;
 
 const CROWD_META = {
-  comfortable: { label: "舒適寬鬆", tone: "open" },
-  moderate: { label: "人流適中", tone: "warning" },
-  busy: { label: "較為繁忙", tone: "closed" },
-  unknown: { label: "暫無數據", tone: "unknown" }
+  zh: {
+    comfortable: { label: "舒適寬鬆", tone: "open" },
+    moderate: { label: "人流適中", tone: "warning" },
+    busy: { label: "較為繁忙", tone: "closed" },
+    unknown: { label: "暫無數據", tone: "unknown" }
+  },
+  en: {
+    comfortable: { label: "Comfortable", tone: "open" },
+    moderate: { label: "Moderate", tone: "warning" },
+    busy: { label: "Busy", tone: "closed" },
+    unknown: { label: "No data", tone: "unknown" }
+  },
+  pt: {
+    comfortable: { label: "Confortável", tone: "open" },
+    moderate: { label: "Moderado", tone: "warning" },
+    busy: { label: "Movimentado", tone: "closed" },
+    unknown: { label: "Sem dados", tone: "unknown" }
+  }
+};
+
+const HW_TEXT = {
+  zh: {
+    hot: "現場氣溫偏高，建議注意防曬與補充水分。",
+    humid: "現場濕度較高，戶外地面可能偏潮濕。",
+    cool: "現場氣溫偏涼，建議添衣保暖。",
+    pleasant: "現場溫濕度適宜戶外漫步與參觀。",
+    noReport: "尚未收到感測回報",
+    offlineAge: m => `感測器離線（最後更新於 ${m} 分鐘前）`,
+    offline: "感測器暫時離線",
+    justNow: "剛剛更新",
+    minsAgo: m => `${m} 分鐘前更新`,
+    onlineBadge: "即時連線",
+    offlineBadge: "節點離線",
+    simBadge: "開發模擬節點",
+    hwBadge: "ESP32 實機",
+    pendingCrowd: "待連線"
+  },
+  en: {
+    hot: "High temperature on site; stay hydrated and use sun protection.",
+    humid: "High humidity on site; outdoor walkways may feel damp.",
+    cool: "Cool temperature on site; bring a light jacket.",
+    pleasant: "Comfortable temperature and humidity for walking outdoors.",
+    noReport: "No sensor telemetry received yet",
+    offlineAge: m => `Sensor offline (last seen ${m} min ago)`,
+    offline: "Sensor currently offline",
+    justNow: "Updated just now",
+    minsAgo: m => `Updated ${m} min ago`,
+    onlineBadge: "Live",
+    offlineBadge: "Offline",
+    simBadge: "Simulator Node",
+    hwBadge: "ESP32 Hardware",
+    pendingCrowd: "Offline"
+  },
+  pt: {
+    hot: "Temperatura elevada no local; hidrate-se e proteja-se do sol.",
+    humid: "Humidade elevada no local; pisos exteriores podem estar húmidos.",
+    cool: "Temperatura fresca no local; leve um agasalho leve.",
+    pleasant: "Temperatura e humidade agradáveis para passear ao ar livre.",
+    noReport: "Ainda sem dados de telemetria",
+    offlineAge: m => `Sensor offline (há ${m} min)`,
+    offline: "Sensor temporariamente offline",
+    justNow: "Atualizado agora",
+    minsAgo: m => `Atualizado há ${m} min`,
+    onlineBadge: "Em linha",
+    offlineBadge: "Offline",
+    simBadge: "Nó Simulador",
+    hwBadge: "ESP32 Real",
+    pendingCrowd: "Offline"
+  }
 };
 
 const NDEF_URI_PREFIXES = [
@@ -145,45 +211,49 @@ function parseBleDeviceName(localName) {
   return match[1].toLowerCase();
 }
 
-function computeComfortHint(temperatureC, humidityPct, isOnline) {
+function computeComfortHint(temperatureC, humidityPct, isOnline, lang) {
   if (!isOnline || temperatureC === null || temperatureC === undefined) {
     return "";
   }
 
+  const copy = HW_TEXT[normalizeLang(lang)] || HW_TEXT.zh;
   if (temperatureC >= 31) {
-    return "現場氣溫偏高，建議注意防曬與補充水分。";
+    return copy.hot;
   }
   if (humidityPct !== null && humidityPct !== undefined && humidityPct >= 85) {
-    return "現場濕度較高，戶外地面可能偏潮濕。";
+    return copy.humid;
   }
   if (temperatureC <= 15) {
-    return "現場氣溫偏涼，建議添衣保暖。";
+    return copy.cool;
   }
-  return "現場溫濕度適宜戶外漫步與參觀。";
+  return copy.pleasant;
 }
 
-function formatTelemetry(raw) {
+function formatTelemetry(raw, lang) {
   if (!raw || !raw.deviceId) {
     return null;
   }
 
+  const code = normalizeLang(lang || getCurrentLang());
+  const copy = HW_TEXT[code] || HW_TEXT.zh;
+  const crowdSet = CROWD_META[code] || CROWD_META.zh;
   const isOnline = Boolean(raw.isOnline);
   const hasTelemetry = Boolean(raw.hasTelemetry);
-  const crowdKey = CROWD_META[raw.crowdLevel] ? raw.crowdLevel : "unknown";
-  const crowd = CROWD_META[crowdKey];
+  const crowdKey = crowdSet[raw.crowdLevel] ? raw.crowdLevel : "unknown";
+  const crowd = crowdSet[crowdKey];
   const tempVal = raw.temperatureC !== null && raw.temperatureC !== undefined ? Number(raw.temperatureC) : null;
   const humVal = raw.humidityPct !== null && raw.humidityPct !== undefined ? Number(raw.humidityPct) : null;
 
-  let freshnessText = "尚未收到感測回報";
+  let freshnessText = copy.noReport;
   if (hasTelemetry) {
     if (!isOnline) {
       freshnessText = raw.ageMinutes !== null && raw.ageMinutes !== undefined
-        ? `感測器離線（最後更新於 ${raw.ageMinutes} 分鐘前）`
-        : "感測器暫時離線";
+        ? copy.offlineAge(raw.ageMinutes)
+        : copy.offline;
     } else if (raw.ageMinutes === 0) {
-      freshnessText = "剛剛更新";
+      freshnessText = copy.justNow;
     } else {
-      freshnessText = `${raw.ageMinutes} 分鐘前更新`;
+      freshnessText = copy.minsAgo(raw.ageMinutes);
     }
   }
 
@@ -201,26 +271,28 @@ function formatTelemetry(raw) {
     bleName: raw.bleName || "",
     hasTelemetry,
     isOnline,
-    statusBadge: isOnline ? "即時連線" : "節點離線",
+    statusBadge: isOnline ? copy.onlineBadge : copy.offlineBadge,
     statusTone: isOnline ? "open" : "unknown",
     sourceMode,
-    sourceBadge: sourceMode === "simulator" ? "開發模擬節點" : "ESP32 實機",
+    sourceBadge: sourceMode === "simulator" ? copy.simBadge : copy.hwBadge,
     temperatureC: tempVal,
     temperatureText: isOnline && tempVal !== null ? `${tempVal.toFixed(1)}°C` : "--",
     humidityPct: humVal,
     humidityText: isOnline && humVal !== null ? `${Math.round(humVal)}%` : "--",
     crowdLevel: crowdKey,
-    crowdLabel: isOnline && hasTelemetry ? crowd.label : "待連線",
+    crowdLabel: isOnline && hasTelemetry ? crowd.label : copy.pendingCrowd,
     crowdTone: isOnline && hasTelemetry ? crowd.tone : "unknown",
     freshnessText,
-    comfortHint: computeComfortHint(tempVal, humVal, isOnline)
+    comfortHint: computeComfortHint(tempVal, humVal, isOnline, code)
   };
 }
 
 async function fetchHardwareNodes(options) {
-  const { requester, baseUrl } = options || {};
+  const { requester, baseUrl, lang } = options || {};
+  const resolvedLang = normalizeLang(lang || getCurrentLang());
   const response = await requestJson({
     path: "/api/v1/devices",
+    query: { lang: resolvedLang },
     timeout: 12000,
     requester,
     baseUrl
@@ -239,7 +311,7 @@ async function fetchHardwareNodes(options) {
 
   return {
     ok: true,
-    items: rawItems.map(formatTelemetry).filter(Boolean),
+    items: rawItems.map(item => formatTelemetry(item, resolvedLang)).filter(Boolean),
     total: Number(payload.total) || rawItems.length
   };
 }

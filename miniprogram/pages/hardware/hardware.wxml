@@ -3,8 +3,8 @@
   <!-- Azulejo Header -->
   <view class="hw-hero azulejo-surface">
     <text class="hw-hero-eyebrow">OPEN-SOURCE IOT · 5V SAFE</text>
-    <text class="hw-hero-title">澳門智慧感知與 NFC 導覽</text>
-    <text class="hw-hero-desc">結合 NTAG215 葡磚導覽卡與 ESP32 開源感知盒，將線下實體感測與線上官方資料即時互通。</text>
+    <text class="hw-hero-title">{{t.hwHeroTitle}}</text>
+    <text class="hw-hero-desc">{{t.hwHeroDesc}}</text>
   </view>
 
   <view class="page-shell">
@@ -13,11 +13,11 @@
     <view class="panel-card">
       <view class="panel-head">
         <view class="panel-title-wrap">
-          <text class="panel-title">🏷️ NFC 葡磚導覽卡一碰開啟</text>
-          <text class="panel-sub">支援標準 NTAG215 NDEF 格式（macauguide:place:&lt;id&gt;）</text>
+          <text class="panel-title">{{t.nfcTitle}}</text>
+          <text class="panel-sub">{{t.nfcSub}}</text>
         </view>
         <view class="status-tag tag-{{nfcListening ? 'active' : 'idle'}}">
-          <text>{{nfcListening ? '感應中' : '待機'}}</text>
+          <text>{{nfcListening ? t.nfcActive : t.nfcIdle}}</text>
         </view>
       </view>
 
@@ -26,7 +26,7 @@
           class="primary-btn {{nfcListening ? 'btn-stop' : ''}}"
           bindtap="onToggleNfcScan"
         >
-          <text>{{nfcListening ? '停止 NFC 感應' : '啟動 NFC 一碰讀卡（Android）'}}</text>
+          <text>{{nfcListening ? t.nfcStopBtn : t.nfcStartBtn}}</text>
         </view>
       </view>
 
@@ -34,7 +34,7 @@
 
       <!-- Interactive DevTools / iOS Preview Cards -->
       <view class="demo-cards-box">
-        <text class="demo-cards-label">模擬觸碰葡磚導覽卡（iOS／開發者工具測試入口）</text>
+        <text class="demo-cards-label">{{t.nfcSampleLabel}}</text>
         <view class="demo-card-grid">
           <view
             wx:for="{{nfcSampleCards}}"
@@ -56,11 +56,11 @@
     <view class="panel-card">
       <view class="panel-head">
         <view class="panel-title-wrap">
-          <text class="panel-title">📶 BLE 藍牙附近硬體感應</text>
-          <text class="panel-sub">自動識別廣播名稱為 MG-NODE-* 的 ESP32 現場節點</text>
+          <text class="panel-title">{{t.bleTitle}}</text>
+          <text class="panel-sub">{{t.bleSub}}</text>
         </view>
         <view class="status-tag tag-{{bleScanning ? 'active' : 'idle'}}">
-          <text>{{bleScanning ? '掃描中' : '未掃描'}}</text>
+          <text>{{bleScanning ? t.bleActive : t.bleIdle}}</text>
         </view>
       </view>
 
@@ -69,7 +69,7 @@
           class="primary-btn btn-teal {{bleScanning ? 'btn-stop' : ''}}"
           bindtap="onToggleBleScan"
         >
-          <text>{{bleScanning ? '停止藍牙掃描' : '掃描附近 ESP32 藍牙節點'}}</text>
+          <text>{{bleScanning ? t.bleStopBtn : t.bleStartBtn}}</text>
         </view>
       </view>
 
@@ -85,9 +85,9 @@
         >
           <view class="ble-item-left">
             <text class="ble-item-name">{{item.localName}}</text>
-            <text class="ble-item-meta">對應地點 ID：{{item.placeId}} · 訊號 {{item.rssi}} dBm</text>
+            <text class="ble-item-meta">ID: {{item.placeId}} · {{item.rssi}} dBm</text>
           </view>
-          <text class="ble-item-go">開啟 ›</text>
+          <text class="ble-item-go">{{t.bleOpen}}</text>
         </view>
       </view>
     </view>
@@ -95,27 +95,27 @@
     <!-- Section 3: Cloud Hardware Nodes Overview -->
     <view class="section-header">
       <view>
-        <text class="section-title">☁️ 雲端即時感知節點</text>
-        <text class="section-sub">{{loadingNodes ? '正在同步節點狀態...' : '共 ' + nodes.length + ' 個啟用中節點（下拉可刷新）'}}</text>
+        <text class="section-title">{{t.cloudNodesTitle}}</text>
+        <text class="section-sub">{{loadingNodes ? t.cloudNodesSyncing : t.cloudNodesCountPrefix + nodes.length + t.cloudNodesCountSuffix}}</text>
       </view>
       <view class="refresh-pill" bindtap="onRefreshNodes">
-        <text>↻ 刷新</text>
+        <text>{{t.hwRefresh}}</text>
       </view>
     </view>
 
     <view wx:if="{{loadingNodes}}" class="state-box">
-      <text class="state-title">正在載入硬體節點...</text>
-      <text class="state-desc">正在從 Cloudflare Worker 讀取最新 ESP32 溫濕度與人流數據。</text>
+      <text class="state-title">{{t.cloudNodesLoading}}</text>
+      <text class="state-desc">{{t.cloudNodesLoadingDesc}}</text>
     </view>
 
     <view wx:elif="{{nodesError}}" class="state-box error-box">
-      <text class="state-title">無法讀取硬體節點</text>
+      <text class="state-title">{{t.cloudNodesError}}</text>
       <text class="state-desc">{{nodesError}}</text>
     </view>
 
     <view wx:elif="{{nodes.length === 0}}" class="state-box">
-      <text class="state-title">尚未註冊任何硬體節點</text>
-      <text class="state-desc">可使用 scripts/provision-device.mjs 註冊 ESP32 感知盒並啟動模擬器或實機上報。</text>
+      <text class="state-title">{{t.cloudNodesEmpty}}</text>
+      <text class="state-desc">{{t.cloudNodesEmptyDesc}}</text>
     </view>
 
     <view wx:else class="node-list">
@@ -137,15 +137,15 @@
 
         <view class="node-metrics" data-place-id="{{item.placeId}}" bindtap="onOpenPlaceDetail">
           <view class="metric-cell">
-            <text class="metric-label">現場溫度</text>
+            <text class="metric-label">{{t.hwTemp}}</text>
             <text class="metric-value">{{item.temperatureText}}</text>
           </view>
           <view class="metric-cell">
-            <text class="metric-label">相對濕度</text>
+            <text class="metric-label">{{t.hwHumidity}}</text>
             <text class="metric-value">{{item.humidityText}}</text>
           </view>
           <view class="metric-cell">
-            <text class="metric-label">現場人流</text>
+            <text class="metric-label">{{t.hwCrowd}}</text>
             <text class="metric-value crowd-{{item.crowdTone}}">{{item.crowdLabel}}</text>
           </view>
         </view>
@@ -158,14 +158,14 @@
               data-place-id="{{item.placeId}}"
               bindtap="onOpenPlaceDetail"
             >
-              <text>地點詳情</text>
+              <text>{{t.placeDetailBtn}}</text>
             </view>
             <view
               class="node-btn node-btn-locate {{locatingDeviceId === item.deviceId ? 'btn-disabled' : ''}}"
               data-device-id="{{item.deviceId}}"
               bindtap="onLocateNode"
             >
-              <text>{{locatingDeviceId === item.deviceId ? '發送中...' : '💡 亮燈定位'}}</text>
+              <text>{{locatingDeviceId === item.deviceId ? t.hwSending : t.locateBtn}}</text>
             </view>
           </view>
         </view>
@@ -173,7 +173,7 @@
     </view>
 
     <view class="safety-note">
-      <text>開源硬體採用 5V USB 低壓安全供電；若感測節點超過 15 分鐘未回報將自動標註「節點離線」，絕不以過期數據充當即時現場狀況。</text>
+      <text>{{t.safetyNote}}</text>
     </view>
 
   </view>

@@ -1,9 +1,4 @@
 const {
-  TOURIST_CATEGORIES,
-  RESIDENT_CATEGORIES
-} = require("../../data/categories");
-
-const {
   fetchPlaces,
   filterDemoPlaces
 } = require("../../services/places");
@@ -13,16 +8,12 @@ const {
   toggleFavorite
 } = require("../../services/favorites");
 
-const QUICK_AI_PROMPTS = {
-  tourist: [
-    { label: "大三巴週二休館？", query: "大三巴星期二幾點休館？" },
-    { label: "澳門博物館免費日", query: "澳門博物館邊日免費？" }
-  ],
-  resident: [
-    { label: "政府綜合服務中心新址", query: "政府綜合服務大樓搬去邊度？" },
-    { label: "中央圖書館開到幾點", query: "中央圖書館晚上開到幾點？" }
-  ]
-};
+const {
+  LANG_OPTIONS,
+  getCategories,
+  getMessages,
+  getQuickAiPrompts
+} = require("../../services/i18n");
 
 function attachFavoriteFlags(places, favorites) {
   const favSet = {};
@@ -40,11 +31,14 @@ Page({
   data: {
     theme: "light",
     themeClass: "theme-light",
+    lang: "zh",
+    langOptions: LANG_OPTIONS,
+    t: getMessages("zh"),
     mode: "tourist",
     query: "",
     selectedCategory: "all",
-    categories: TOURIST_CATEGORIES,
-    quickAiPrompts: QUICK_AI_PROMPTS.tourist,
+    categories: getCategories("tourist", "zh"),
+    quickAiPrompts: getQuickAiPrompts("tourist", "zh"),
     visiblePlaces: [],
     resultCount: 0,
     favoriteCount: 0,
@@ -52,7 +46,7 @@ Page({
     errorMessage: "",
     isDemoData: false,
     offlineDemoMode: false,
-    dataNotice: "正在連接雲端地點資料..."
+    dataNotice: getMessages("zh").loadingPlaces
   },
 
   onLoad() {
@@ -62,6 +56,7 @@ Page({
     const app = getApp();
     const mode = app && typeof app.getMode === "function" ? app.getMode() : "tourist";
     const theme = app && typeof app.getTheme === "function" ? app.getTheme() : "light";
+    const lang = app && typeof app.getLang === "function" ? app.getLang() : "zh";
     if (app && typeof app.syncNavigationBar === "function") {
       app.syncNavigationBar({ isHero: true });
     }
@@ -69,9 +64,11 @@ Page({
     this.setData({
       theme,
       themeClass: `theme-${theme}`,
+      lang,
+      t: getMessages(lang),
       mode,
-      categories: mode === "tourist" ? TOURIST_CATEGORIES : RESIDENT_CATEGORIES,
-      quickAiPrompts: QUICK_AI_PROMPTS[mode] || QUICK_AI_PROMPTS.tourist
+      categories: getCategories(mode, lang),
+      quickAiPrompts: getQuickAiPrompts(mode, lang)
     }, () => {
       this.loadPlaces();
     });
@@ -81,20 +78,23 @@ Page({
     const app = getApp();
     const appMode = app && typeof app.getMode === "function" ? app.getMode() : this.data.mode;
     const theme = app && typeof app.getTheme === "function" ? app.getTheme() : "light";
+    const appLang = app && typeof app.getLang === "function" ? app.getLang() : this.data.lang;
     if (app && typeof app.syncNavigationBar === "function") {
       app.syncNavigationBar({ isHero: true });
     }
     const favorites = listFavorites();
 
-    if (appMode !== this.data.mode) {
+    if (appMode !== this.data.mode || appLang !== this.data.lang) {
       this.setData({
         theme,
         themeClass: `theme-${theme}`,
+        lang: appLang,
+        t: getMessages(appLang),
         mode: appMode,
-        query: "",
-        selectedCategory: "all",
-        categories: appMode === "tourist" ? TOURIST_CATEGORIES : RESIDENT_CATEGORIES,
-        quickAiPrompts: QUICK_AI_PROMPTS[appMode] || QUICK_AI_PROMPTS.tourist,
+        query: appMode !== this.data.mode ? "" : this.data.query,
+        selectedCategory: appMode !== this.data.mode ? "all" : this.data.selectedCategory,
+        categories: getCategories(appMode, appLang),
+        quickAiPrompts: getQuickAiPrompts(appMode, appLang),
         favoriteCount: favorites.length
       }, () => {
         this.loadPlaces();
@@ -107,6 +107,33 @@ Page({
       themeClass: `theme-${theme}`,
       favoriteCount: favorites.length,
       visiblePlaces: attachFavoriteFlags(this.data.visiblePlaces, favorites)
+    });
+  },
+
+  onSelectLang(e) {
+    const nextLang = e.currentTarget.dataset.lang;
+    if ((nextLang !== "zh" && nextLang !== "en" && nextLang !== "pt") || nextLang === this.data.lang) {
+      return;
+    }
+
+    const app = getApp();
+    if (app && typeof app.setLang === "function") {
+      app.setLang(nextLang);
+    }
+
+    const t = getMessages(nextLang);
+    this.setData({
+      lang: nextLang,
+      t,
+      categories: getCategories(this.data.mode, nextLang),
+      quickAiPrompts: getQuickAiPrompts(this.data.mode, nextLang)
+    }, () => {
+      this.loadPlaces();
+    });
+
+    wx.showToast({
+      title: t.toastLangSwitched,
+      icon: "none"
     });
   },
 
@@ -125,7 +152,7 @@ Page({
     });
 
     wx.showToast({
-      title: theme === "dark" ? "已切換黑暗模式" : "已切換日間模式",
+      title: theme === "dark" ? this.data.t.toastDarkOn : this.data.t.toastLightOn,
       icon: "none"
     });
   },
@@ -161,8 +188,8 @@ Page({
       mode,
       query: "",
       selectedCategory: "all",
-      categories: mode === "tourist" ? TOURIST_CATEGORIES : RESIDENT_CATEGORIES,
-      quickAiPrompts: QUICK_AI_PROMPTS[mode] || QUICK_AI_PROMPTS.tourist
+      categories: getCategories(mode, this.data.lang),
+      quickAiPrompts: getQuickAiPrompts(mode, this.data.lang)
     }, () => {
       this.loadPlaces();
     });
@@ -257,6 +284,8 @@ Page({
     const isPullRefresh = Boolean(options && options.isPullRefresh);
     const {
       mode,
+      lang,
+      t,
       query,
       selectedCategory,
       offlineDemoMode
@@ -283,7 +312,7 @@ Page({
         loading: false,
         errorMessage: "",
         isDemoData: true,
-        dataNotice: "目前為離線示範預覽模式，顯示開發示範資料（尚未完成官方核實）。"
+        dataNotice: t.offlineDemoNotice
       });
       if (isPullRefresh) {
         wx.stopPullDownRefresh();
@@ -300,6 +329,7 @@ Page({
 
     const result = await fetchPlaces({
       audience: mode,
+      lang,
       query,
       categoryId: selectedCategory
     });
@@ -318,15 +348,15 @@ Page({
         visiblePlaces: [],
         resultCount: 0,
         isDemoData: false,
-        errorMessage: (result.error && result.error.message) || "無法取得地點資料，請稍後再試。",
-        dataNotice: "雲端 API 連線失敗，請檢查網路或稍後重試。"
+        errorMessage: (result.error && result.error.message) || t.cloudOfflineShort,
+        dataNotice: t.cloudOfflineShort
       });
       return;
     }
 
     const notice = result.isDemo
       ? result.notice
-      : "資料來自澳門官方核實資料庫，下拉可隨時更新最新狀態。";
+      : t.liveNotice;
 
     this.setData({
       loading: false,
@@ -354,7 +384,7 @@ Page({
     });
 
     wx.showToast({
-      title: res.saved ? "已加入收藏" : "已取消收藏",
+      title: res.saved ? this.data.t.toastFavAdded : this.data.t.toastFavRemoved,
       icon: "none"
     });
   },

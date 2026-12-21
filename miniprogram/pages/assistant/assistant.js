@@ -2,26 +2,10 @@ const {
   askAiAssistant
 } = require("../../services/places");
 
-const SUGGESTIONS_BY_AUDIENCE = {
-  all: [
-    "而家仲有邊啲地方開緊？",
-    "大三巴星期二幾點休館？",
-    "關閘同青茂口岸通關時間有咩分別？",
-    "政府綜合服務大樓搬去邊度？"
-  ],
-  tourist: [
-    "而家仲有邊啲景點開緊？",
-    "大三巴星期二幾點休館？",
-    "威尼斯人購物中心營業到幾點？",
-    "澳門旅遊塔觀光層幾點開？"
-  ],
-  resident: [
-    "而家仲有邊啲圖書館或口岸開緊？",
-    "青茂口岸係咪24小時通關？",
-    "澳門輕軌媽閣站尾班車幾點？",
-    "政府綜合服務大樓搬去邊度？"
-  ]
-};
+const {
+  getAssistantSuggestions,
+  getMessages
+} = require("../../services/i18n");
 
 function buildHistoryPayload(messages) {
   const history = [];
@@ -48,9 +32,11 @@ Page({
   data: {
     theme: "light",
     themeClass: "theme-light",
+    lang: "zh",
+    t: getMessages("zh"),
     audience: "all",
     query: "",
-    suggestions: SUGGESTIONS_BY_AUDIENCE.all,
+    suggestions: getAssistantSuggestions("all", "zh"),
     messages: [],
     loading: false,
     scrollTarget: ""
@@ -62,9 +48,12 @@ Page({
     const app = getApp();
     const fallbackMode = app && typeof app.getMode === "function" ? app.getMode() : "all";
     const theme = app && typeof app.getTheme === "function" ? app.getTheme() : "light";
+    const lang = app && typeof app.getLang === "function" ? app.getLang() : "zh";
+    const t = getMessages(lang);
     if (app && typeof app.syncNavigationBar === "function") {
       app.syncNavigationBar();
     }
+    wx.setNavigationBarTitle({ title: t.navAssistant });
     const requested = options && options.mode;
     const audience = requested === "tourist" || requested === "resident" || requested === "all"
       ? requested
@@ -75,9 +64,11 @@ Page({
     this.setData({
       theme,
       themeClass: `theme-${theme}`,
+      lang,
+      t,
       audience,
       query: initialQuery,
-      suggestions: SUGGESTIONS_BY_AUDIENCE[audience] || SUGGESTIONS_BY_AUDIENCE.all
+      suggestions: getAssistantSuggestions(audience, lang)
     }, () => {
       if (initialQuery) {
         this.submitQuery();
@@ -88,12 +79,18 @@ Page({
   onShow() {
     const app = getApp();
     const theme = app && typeof app.getTheme === "function" ? app.getTheme() : "light";
+    const lang = app && typeof app.getLang === "function" ? app.getLang() : "zh";
+    const t = getMessages(lang);
     if (app && typeof app.syncNavigationBar === "function") {
       app.syncNavigationBar();
     }
+    wx.setNavigationBarTitle({ title: t.navAssistant });
     this.setData({
       theme,
-      themeClass: `theme-${theme}`
+      themeClass: `theme-${theme}`,
+      lang,
+      t,
+      suggestions: getAssistantSuggestions(this.data.audience, lang)
     });
   },
 
@@ -116,7 +113,7 @@ Page({
 
     this.setData({
       audience,
-      suggestions: SUGGESTIONS_BY_AUDIENCE[audience] || SUGGESTIONS_BY_AUDIENCE.all
+      suggestions: getAssistantSuggestions(audience, this.data.lang)
     });
   },
 
@@ -172,11 +169,12 @@ Page({
       return;
     }
 
+    const copiedTitle = this.data.t.toastCopiedAnswer;
     wx.setClipboardData({
       data: text,
       success() {
         wx.showToast({
-          title: "已複製回答內容",
+          title: copiedTitle,
           icon: "none"
         });
       }
@@ -203,7 +201,7 @@ Page({
 
     if (!trimmed) {
       wx.showToast({
-        title: "請先輸入想詢問的問題",
+        title: this.data.t.toastEnterQuery,
         icon: "none"
       });
       return;
@@ -243,6 +241,7 @@ Page({
     const response = await askAiAssistant({
       query: trimmed,
       audience: this.data.audience,
+      lang: this.data.lang,
       history
     });
 

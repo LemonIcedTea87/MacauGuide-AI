@@ -2,6 +2,7 @@ import pg from "pg";
 import {
   parseAiSearchBody,
   parseDeviceId,
+  parseLang,
   parsePlaceFilters,
   parsePlaceId,
   parsePlaceReportBody,
@@ -116,8 +117,8 @@ async function listPlaces(connectionString, filters) {
   });
 }
 
-async function getPlaceDetail(connectionString, placeId) {
-  const queries = buildPlaceDetailQueries(placeId);
+async function getPlaceDetail(connectionString, placeId, lang = "zh") {
+  const queries = buildPlaceDetailQueries(placeId, lang);
 
   return withPostgres(connectionString, async client => {
     const placeResult = await client.query(
@@ -163,8 +164,8 @@ async function getPlaceDetail(connectionString, placeId) {
   });
 }
 
-async function fetchGroundedCatalog(connectionString, audience) {
-  const { places: placesQuery } = buildGroundedCatalogQueries(audience);
+async function fetchGroundedCatalog(connectionString, audience, lang = "zh") {
+  const { places: placesQuery } = buildGroundedCatalogQueries(audience, lang);
 
   return withPostgres(connectionString, async client => {
     const placesResult = await client.query(placesQuery.text, placesQuery.values);
@@ -287,8 +288,8 @@ async function ingestTelemetry(connectionString, telemetry, rawDeviceKey) {
   });
 }
 
-async function listHardwareDevices(connectionString) {
-  const query = buildListDevicesQuery();
+async function listHardwareDevices(connectionString, lang = "zh") {
+  const query = buildListDevicesQuery(lang);
 
   return withPostgres(connectionString, async client => {
     const result = await client.query(query.text, query.values);
@@ -743,12 +744,14 @@ export default {
       try {
         const catalogPlaces = await fetchGroundedCatalog(
           connectionString,
-          parsed.request.audience
+          parsed.request.audience,
+          parsed.request.lang
         );
         const data = await generateGroundedAnswer({
           query: parsed.request.query,
           catalogPlaces,
           history: parsed.request.history,
+          lang: parsed.request.lang,
           aiBinding: env.AI
         });
 
@@ -757,6 +760,7 @@ export default {
           data,
           meta: {
             audience: parsed.request.audience,
+            lang: parsed.request.lang,
             query: parsed.request.query
           }
         });
@@ -824,6 +828,17 @@ export default {
         });
       }
 
+      const parsedLang = parseLang(url.searchParams.get("lang"));
+      if (!parsedLang.ok) {
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "INVALID_ARGUMENT",
+            message: parsedLang.message
+          }
+        }, parsedLang.status);
+      }
+
       if (!connectionString) {
         return jsonResponse({
           ok: false,
@@ -835,7 +850,7 @@ export default {
       }
 
       try {
-        const items = await listHardwareDevices(connectionString);
+        const items = await listHardwareDevices(connectionString, parsedLang.lang);
         return jsonResponse({
           ok: true,
           data: {
@@ -941,6 +956,17 @@ export default {
         }, parsedId.status);
       }
 
+      const parsedLang = parseLang(url.searchParams.get("lang"));
+      if (!parsedLang.ok) {
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "INVALID_ARGUMENT",
+            message: parsedLang.message
+          }
+        }, parsedLang.status);
+      }
+
       if (!connectionString) {
         return jsonResponse({
           ok: false,
@@ -952,7 +978,7 @@ export default {
       }
 
       try {
-        const place = await getPlaceDetail(connectionString, parsedId.placeId);
+        const place = await getPlaceDetail(connectionString, parsedId.placeId, parsedLang.lang);
 
         if (!place) {
           return jsonResponse({
@@ -1018,7 +1044,8 @@ export default {
         ok: true,
         data,
         meta: {
-          audience: parsed.filters.audience
+          audience: parsed.filters.audience,
+          lang: parsed.filters.lang
         }
       });
     } catch (error) {

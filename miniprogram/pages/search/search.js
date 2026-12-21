@@ -1,9 +1,4 @@
 const {
-  TOURIST_CATEGORIES,
-  RESIDENT_CATEGORIES
-} = require("../../data/categories");
-
-const {
   buildDistrictOptions,
   fetchPlaces,
   filterDemoPlaces
@@ -13,6 +8,11 @@ const {
   listFavorites,
   toggleFavorite
 } = require("../../services/favorites");
+
+const {
+  getCategories,
+  getMessages
+} = require("../../services/i18n");
 
 function attachFavoriteFlags(places, favorites) {
   const favSet = {};
@@ -30,19 +30,21 @@ Page({
   data: {
     theme: "light",
     themeClass: "theme-light",
+    lang: "zh",
+    t: getMessages("zh"),
     mode: "tourist",
     query: "",
     selectedCategory: "all",
     selectedDistrict: "all",
-    categories: TOURIST_CATEGORIES,
-    districts: [{ id: "all", label: "全部地區" }],
+    categories: getCategories("tourist", "zh"),
+    districts: [{ id: "all", label: getMessages("zh").allDistricts }],
     results: [],
     resultCount: 0,
     loading: true,
     errorMessage: "",
     isDemoData: false,
     offlineDemoMode: false,
-    dataNotice: "正在連接雲端地點資料..."
+    dataNotice: getMessages("zh").loadingPlaces
   },
 
   onLoad(options) {
@@ -52,26 +54,31 @@ Page({
     const app = getApp();
     const fallbackMode = app && typeof app.getMode === "function" ? app.getMode() : "tourist";
     const theme = app && typeof app.getTheme === "function" ? app.getTheme() : "light";
+    const lang = app && typeof app.getLang === "function" ? app.getLang() : "zh";
+    const t = getMessages(lang);
     if (app && typeof app.syncNavigationBar === "function") {
       app.syncNavigationBar();
     }
+    wx.setNavigationBarTitle({ title: t.navSearch });
     const mode = options.mode === "resident"
       ? "resident"
       : (options.mode === "tourist" ? "tourist" : fallbackMode);
 
-    const categories = mode === "tourist" ? TOURIST_CATEGORIES : RESIDENT_CATEGORIES;
+    const categories = getCategories(mode, lang);
     const requestedCategory = options.category || "all";
     const validCategory = categories.some(item => item.id === requestedCategory);
 
     this.setData({
       theme,
       themeClass: `theme-${theme}`,
+      lang,
+      t,
       mode,
       query: options.query ? decodeURIComponent(options.query) : "",
       selectedCategory: validCategory ? requestedCategory : "all",
       selectedDistrict: "all",
       categories,
-      districts: [{ id: "all", label: "全部地區" }]
+      districts: [{ id: "all", label: t.allDistricts }]
     }, () => {
       this.loadPlaces({ refreshDistricts: true });
     });
@@ -80,14 +87,25 @@ Page({
   onShow() {
     const app = getApp();
     const theme = app && typeof app.getTheme === "function" ? app.getTheme() : "light";
+    const lang = app && typeof app.getLang === "function" ? app.getLang() : "zh";
+    const t = getMessages(lang);
     if (app && typeof app.syncNavigationBar === "function") {
       app.syncNavigationBar();
     }
+    wx.setNavigationBarTitle({ title: t.navSearch });
     const favorites = listFavorites();
+    const langChanged = lang !== this.data.lang;
     this.setData({
       theme,
       themeClass: `theme-${theme}`,
+      lang,
+      t,
+      categories: getCategories(this.data.mode, lang),
       results: attachFavoriteFlags(this.data.results, favorites)
+    }, () => {
+      if (langChanged) {
+        this.loadPlaces({ refreshDistricts: true });
+      }
     });
   },
 
@@ -110,14 +128,14 @@ Page({
       app.setMode(mode);
     }
 
-    const categories = mode === "tourist" ? TOURIST_CATEGORIES : RESIDENT_CATEGORIES;
+    const categories = getCategories(mode, this.data.lang);
 
     this.setData({
       mode,
       selectedCategory: "all",
       selectedDistrict: "all",
       categories,
-      districts: [{ id: "all", label: "全部地區" }]
+      districts: [{ id: "all", label: this.data.t.allDistricts }]
     }, () => {
       this.loadPlaces({ refreshDistricts: true });
     });
@@ -218,6 +236,8 @@ Page({
     const refreshDistricts = Boolean(options && options.refreshDistricts);
     const {
       mode,
+      lang,
+      t,
       query,
       selectedCategory,
       selectedDistrict,
@@ -243,11 +263,11 @@ Page({
       this.setData({
         results: demoFiltered,
         resultCount: demoFiltered.length,
-        districts: buildDistrictOptions(demoAll),
+        districts: buildDistrictOptions(demoAll, lang),
         loading: false,
         errorMessage: "",
         isDemoData: true,
-        dataNotice: "目前為離線示範預覽模式，顯示開發示範資料（尚未完成官方核實）。"
+        dataNotice: t.offlineDemoNotice
       });
       return;
     }
@@ -259,6 +279,7 @@ Page({
 
     const result = await fetchPlaces({
       audience: mode,
+      lang,
       query,
       categoryId: selectedCategory,
       districtId: selectedDistrict
@@ -274,8 +295,8 @@ Page({
         results: [],
         resultCount: 0,
         isDemoData: false,
-        errorMessage: (result.error && result.error.message) || "無法取得搜尋結果，請稍後再試。",
-        dataNotice: "雲端 API 連線失敗，請檢查網路或稍後重試。"
+        errorMessage: (result.error && result.error.message) || t.cloudOfflineShort,
+        dataNotice: t.cloudOfflineShort
       });
       return;
     }
@@ -288,14 +309,14 @@ Page({
       isDemoData: result.isDemo,
       dataNotice: result.isDemo
         ? result.notice
-        : "資料來自澳門官方核實資料庫，請留意各欄位的核實狀態與來源日期。"
+        : t.searchLiveNotice
     };
 
     if (result.isDemo) {
       const demoAll = filterDemoPlaces({ audience: mode });
-      nextData.districts = buildDistrictOptions(demoAll);
+      nextData.districts = buildDistrictOptions(demoAll, lang);
     } else if (refreshDistricts || this.data.districts.length <= 1) {
-      nextData.districts = buildDistrictOptions(result.items);
+      nextData.districts = buildDistrictOptions(result.items, lang);
     }
 
     this.setData(nextData);
@@ -315,7 +336,7 @@ Page({
     });
 
     wx.showToast({
-      title: res.saved ? "已加入收藏" : "已取消收藏",
+      title: res.saved ? this.data.t.toastFavAdded : this.data.t.toastFavRemoved,
       icon: "none"
     });
   },

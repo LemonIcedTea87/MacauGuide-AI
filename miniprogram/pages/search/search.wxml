@@ -2,8 +2,8 @@
 
   <view class="page-heading">
     <text class="eyebrow">SEARCH MACAU</text>
-    <text class="page-title">進階地點搜尋</text>
-    <text class="page-subtitle">依關鍵字、分類與分區精準篩選澳門官方核實地點。</text>
+    <text class="page-title">{{t.searchTitle}}</text>
+    <text class="page-subtitle">{{t.searchSubtitle}}</text>
   </view>
 
   <view class="mode-switch">
@@ -12,14 +12,14 @@
       data-mode="tourist"
       bindtap="onModeChange"
     >
-      <text>旅客探索</text>
+      <text>{{t.modeTourist}}</text>
     </view>
     <view
       class="mode-option {{mode === 'resident' ? 'active' : ''}}"
       data-mode="resident"
       bindtap="onModeChange"
     >
-      <text>居民生活</text>
+      <text>{{t.modeResident}}</text>
     </view>
   </view>
 
@@ -27,7 +27,7 @@
     <text class="search-icon">⌕</text>
     <input
       class="search-input"
-      placeholder="搜尋地點、設施或服務..."
+      placeholder="{{t.searchPlaceholder}}"
       placeholder-class="search-placeholder"
       value="{{query}}"
       bindinput="onQueryInput"
@@ -43,7 +43,7 @@
 
   <view class="filter-section">
     <view class="filter-heading">
-      <text class="filter-title">分類</text>
+      <text class="filter-title">{{t.filterCategory}}</text>
       <text class="filter-caption">CATEGORY</text>
     </view>
     <scroll-view scroll-x class="filter-scroll">
@@ -63,7 +63,7 @@
 
   <view class="filter-section district-section">
     <view class="filter-heading">
-      <text class="filter-title">分區</text>
+      <text class="filter-title">{{t.filterDistrict}}</text>
       <text class="filter-caption">DISTRICT</text>
     </view>
     <scroll-view scroll-x class="filter-scroll">
@@ -83,37 +83,37 @@
 
   <view class="results-heading">
     <view>
-      <text class="results-title">搜尋結果</text>
-      <text class="results-count" wx:if="{{loading}}">正在搜尋中...</text>
-      <text class="results-count" wx:elif="{{errorMessage}}">暫時無法取得結果</text>
-      <text class="results-count" wx:else>找到 {{resultCount}} 個{{isDemoData ? '示範地點' : '已核實地點'}}</text>
+      <text class="results-title">{{t.searchResults}}</text>
+      <text class="results-count" wx:if="{{loading}}">{{t.searching}}</text>
+      <text class="results-count" wx:elif="{{errorMessage}}">{{t.searchFailedShort}}</text>
+      <text class="results-count" wx:else>{{t.foundPrefix}}{{resultCount}}{{isDemoData ? t.demoPlaceUnit : t.verifiedPlaceUnit}}</text>
     </view>
     <view class="reset-button" bindtap="onResetFilters">
-      <text>重設篩選</text>
+      <text>{{t.resetFilters}}</text>
     </view>
   </view>
 
   <view wx:if="{{!loading && !errorMessage && isDemoData}}" class="status-banner">
     <text class="status-banner-text">{{dataNotice}}</text>
     <view wx:if="{{offlineDemoMode}}" class="status-banner-action" bindtap="onRetryTap">
-      <text>重新連線雲端</text>
+      <text>{{t.reconnectCloud}}</text>
     </view>
   </view>
 
   <view wx:if="{{loading}}" class="state-card">
-    <text class="state-title">搜尋中...</text>
-    <text class="state-description">正在向雲端 API 查詢符合條件的澳門地點。</text>
+    <text class="state-title">{{t.searchLoadingTitle}}</text>
+    <text class="state-description">{{t.searchLoadingDesc}}</text>
   </view>
 
   <view wx:elif="{{errorMessage}}" class="state-card error-card">
-    <text class="state-title">連線失敗</text>
+    <text class="state-title">{{t.connFailed}}</text>
     <text class="state-description">{{errorMessage}}</text>
     <view class="state-actions">
       <view class="action-primary" bindtap="onRetryTap">
-        <text>重新搜尋</text>
+        <text>{{t.retrySearch}}</text>
       </view>
       <view class="action-secondary" bindtap="onUseDemoFallbackTap">
-        <text>檢視示範資料</text>
+        <text>{{t.viewDemoBtn}}</text>
       </view>
     </view>
   </view>
@@ -164,10 +164,10 @@
 
   <view wx:else class="empty-state">
     <text class="empty-icon">⌕</text>
-    <text class="empty-title">沒有找到符合條件的地點</text>
-    <text class="empty-description">試試其他關鍵字，或放寬分類及分區篩選。</text>
+    <text class="empty-title">{{t.noResultsTitle}}</text>
+    <text class="empty-description">{{t.noResultsDesc}}</text>
     <view class="empty-reset" bindtap="onResetFilters">
-      <text>清除搜尋條件</text>
+      <text>{{t.clearFilters}}</text>
     </view>
   </view>
 

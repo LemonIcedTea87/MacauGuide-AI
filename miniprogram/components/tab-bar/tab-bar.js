@@ -2,6 +2,10 @@ const {
   listFavorites
 } = require("../../services/favorites");
 
+const {
+  getTabItems
+} = require("../../services/i18n");
+
 const TAB_ROUTES = {
   home: "/pages/index/index",
   map: "/pages/map/map",
@@ -22,16 +26,15 @@ Component({
     theme: {
       type: String,
       value: ""
+    },
+    lang: {
+      type: String,
+      value: ""
     }
   },
 
   data: {
-    items: [
-      { id: "home", label: "首頁", icon: "⌂" },
-      { id: "map", label: "地圖", icon: "◎" },
-      { id: "assistant", label: "AI 助手", icon: "✦" },
-      { id: "favorites", label: "收藏", icon: "♡" }
-    ],
+    items: getTabItems("zh"),
     badgeCount: 0,
     resolvedTheme: "light"
   },
@@ -45,6 +48,11 @@ Component({
     theme(val) {
       if (val === "dark" || val === "light") {
         this.setData({ resolvedTheme: val });
+      }
+    },
+    lang(val) {
+      if (val === "zh" || val === "en" || val === "pt") {
+        this.setData({ items: getTabItems(val) });
       }
     }
   },
@@ -65,14 +73,22 @@ Component({
     syncState() {
       const app = getApp();
       const appTheme = app && typeof app.getTheme === "function" ? app.getTheme() : "light";
+      const appLang = app && typeof app.getLang === "function" ? app.getLang() : "zh";
       const resolvedTheme = (this.properties.theme === "dark" || this.properties.theme === "light")
         ? this.properties.theme
         : appTheme;
+      const resolvedLang = (this.properties.lang === "zh" || this.properties.lang === "en" || this.properties.lang === "pt")
+        ? this.properties.lang
+        : appLang;
       const badgeCount = this.properties.favoriteCount >= 0
         ? this.properties.favoriteCount
         : listFavorites().length;
 
-      this.setData({ badgeCount, resolvedTheme });
+      this.setData({
+        badgeCount,
+        resolvedTheme,
+        items: getTabItems(resolvedLang)
+      });
     },
 
     onTabTap(e) {
