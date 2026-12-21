@@ -1,3 +1,6 @@
 {
-  "navigationBarTitleText": "MacauGuide AI"
+  "navigationBarTitleText": "MacauGuide AI",
+  "navigationBarBackgroundColor": "#F4F6F3",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#F4F6F3"
 }
