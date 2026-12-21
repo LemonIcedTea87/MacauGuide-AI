@@ -1,0 +1,66 @@
+<view wx:if="{{hasPlace}}" class="page">
+
+  <view class="place-hero cover-{{place.coverTone}}">
+    <text class="hero-symbol">{{place.symbol}}</text>
+    <view class="demo-badge">示範資料</view>
+  </view>
+
+  <view class="content">
+    <view class="title-row">
+      <view class="title-content">
+        <text class="place-name">{{place.name}}</text>
+        <text class="place-category">{{place.categoryLabel}}</text>
+      </view>
+      <view class="district-badge">{{place.district}}</view>
+    </view>
+
+    <view class="section">
+      <text class="section-title">地點介紹</text>
+      <text class="description">{{place.description}}</text>
+    </view>
+
+    <view class="notice-card">
+      <view class="notice-heading">
+        <text class="notice-icon">i</text>
+        <text class="notice-title">資料狀態說明</text>
+      </view>
+      <text class="notice-text">
+        目前顯示的是開發階段示範資料，尚未完成官方來源核實。請勿將本頁內容作為實際開放時間、設施或服務狀況的依據。
+      </text>
+    </view>
+
+    <view class="section information-section">
+      <text class="section-title">資訊完整度</text>
+
+      <view class="info-row">
+        <text class="info-label">資料狀態</text>
+        <text class="info-value pending">尚待核實</text>
+      </view>
+
+      <view class="info-row">
+        <text class="info-label">地址</text>
+        <text class="info-value">尚未提供</text>
+      </view>
+
+      <view class="info-row">
+        <text class="info-label">開放時間</text>
+        <text class="info-value">尚未核實</text>
+      </view>
+
+      <view class="info-row">
+        <text class="info-label">設施資訊</text>
+        <text class="info-value">尚未核實</text>
+      </view>
+
+      <view class="info-row">
+        <text class="info-label">資料來源</text>
+        <text class="info-value">尚未連接官方資料</text>
+      </view>
+    </view>
+
+    <view class="footer-note">
+      <text>MacauGuide AI · 讓城市資訊更容易取得</text>
+    </view>
+  </view>
+
+</view>
