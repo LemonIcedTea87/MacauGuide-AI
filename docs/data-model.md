@@ -116,10 +116,15 @@ SQL 定義位於 `database/schema.sql`；目前首頁使用的分類可由 `data
 
 ## 9. 尚未在此版本實作
 
-- CloudBase PostgreSQL 實際建庫及遷移執行。
+- Neon PostgreSQL 實際建庫及遷移執行。
 - 真實澳門地點匯入與來源核實。
 - 使用者回報、收藏及管理後台資料表。
 - API 權限、資料快取及正式全文搜尋。
 - 資料更新排程與過時判定週期。
 
-此文件和 SQL 是待部署的初始資料結構，不代表已連接或部署到 CloudBase。
+此文件和 SQL 是待部署的初始資料結構，不代表已連接或部署到 Neon。
+
+
+## 後端部署備註
+
+本專案目前使用 Neon PostgreSQL 作為資料庫，並由 Cloudflare Workers API 存取。SQL 檔案需經 migration 流程套用到指定 Neon branch；此文件本身不代表資料庫已部署。
