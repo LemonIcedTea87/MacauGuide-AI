@@ -4,7 +4,10 @@ import { parsePlaceFilters } from "./filters.js";
 const JSON_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store",
-  "X-Content-Type-Options": "nosniff"
+  "X-Content-Type-Options": "nosniff",
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type"
 };
 
 function jsonResponse(payload, status = 200, extraHeaders = {}) {
@@ -38,30 +41,26 @@ async function listPlaces(databaseUrl, filters) {
     offset
   } = filters;
 
-  const sharedConditions = sql`
-    p.publication_status = 'published'
-    AND (p.audience = ${audience} OR p.audience = 'both')
-    AND (c.audience = ${audience} OR c.audience = 'both')
-    AND (${categoryId} = '' OR p.category_id = ${categoryId})
-    AND (${districtId} = '' OR p.district_id = ${districtId})
-    AND (
-      ${query} = ''
-      OR POSITION(LOWER(${query}) IN LOWER(COALESCE(p.name_zh, ''))) > 0
-      OR POSITION(LOWER(${query}) IN LOWER(COALESCE(p.name_pt, ''))) > 0
-      OR POSITION(LOWER(${query}) IN LOWER(COALESCE(p.name_en, ''))) > 0
-      OR POSITION(LOWER(${query}) IN LOWER(COALESCE(p.summary_zh, ''))) > 0
-      OR POSITION(LOWER(${query}) IN LOWER(COALESCE(p.description_zh, ''))) > 0
-      OR POSITION(LOWER(${query}) IN LOWER(COALESCE(p.address_zh, ''))) > 0
-    )
-  `;
-
   const [countRows, items] = await Promise.all([
     sql`
       SELECT COUNT(*)::INTEGER AS total
       FROM places p
       INNER JOIN categories c
         ON c.category_id = p.category_id
-      WHERE ${sharedConditions}
+      WHERE p.publication_status = 'published'
+        AND (p.audience = ${audience} OR p.audience = 'both')
+        AND (c.audience = ${audience} OR c.audience = 'both')
+        AND (${categoryId} = '' OR p.category_id = ${categoryId})
+        AND (${districtId} = '' OR p.district_id = ${districtId})
+        AND (
+          ${query} = ''
+          OR POSITION(LOWER(${query}) IN LOWER(COALESCE(p.name_zh, ''))) > 0
+          OR POSITION(LOWER(${query}) IN LOWER(COALESCE(p.name_pt, ''))) > 0
+          OR POSITION(LOWER(${query}) IN LOWER(COALESCE(p.name_en, ''))) > 0
+          OR POSITION(LOWER(${query}) IN LOWER(COALESCE(p.summary_zh, ''))) > 0
+          OR POSITION(LOWER(${query}) IN LOWER(COALESCE(p.description_zh, ''))) > 0
+          OR POSITION(LOWER(${query}) IN LOWER(COALESCE(p.address_zh, ''))) > 0
+        )
     `,
     sql`
       SELECT
@@ -97,7 +96,20 @@ async function listPlaces(databaseUrl, filters) {
         GROUP BY place_id
       ) evidence
         ON evidence.place_id = p.place_id
-      WHERE ${sharedConditions}
+      WHERE p.publication_status = 'published'
+        AND (p.audience = ${audience} OR p.audience = 'both')
+        AND (c.audience = ${audience} OR c.audience = 'both')
+        AND (${categoryId} = '' OR p.category_id = ${categoryId})
+        AND (${districtId} = '' OR p.district_id = ${districtId})
+        AND (
+          ${query} = ''
+          OR POSITION(LOWER(${query}) IN LOWER(COALESCE(p.name_zh, ''))) > 0
+          OR POSITION(LOWER(${query}) IN LOWER(COALESCE(p.name_pt, ''))) > 0
+          OR POSITION(LOWER(${query}) IN LOWER(COALESCE(p.name_en, ''))) > 0
+          OR POSITION(LOWER(${query}) IN LOWER(COALESCE(p.summary_zh, ''))) > 0
+          OR POSITION(LOWER(${query}) IN LOWER(COALESCE(p.description_zh, ''))) > 0
+          OR POSITION(LOWER(${query}) IN LOWER(COALESCE(p.address_zh, ''))) > 0
+        )
       ORDER BY p.name_zh ASC, p.place_id ASC
       LIMIT ${limit}
       OFFSET ${offset}
@@ -123,9 +135,7 @@ export default {
       return new Response(null, {
         status: 204,
         headers: {
-          "Access-Control-Allow-Origin": "*",
-          "Access-Control-Allow-Methods": "GET, OPTIONS",
-          "Access-Control-Allow-Headers": "Content-Type",
+          ...JSON_HEADERS,
           "Access-Control-Max-Age": "86400"
         }
       });
