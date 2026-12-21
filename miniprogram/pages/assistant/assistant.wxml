@@ -47,7 +47,7 @@
           <text>✦ GROUNDED AI</text>
         </view>
         <text class="welcome-title">澳門官方資料 AI 助手</text>
-        <text class="welcome-desc">嚴格依據本平台已核實的澳門政府來源資料作答，附帶來源引用；查無依據時誠實告知，絕不編造。</text>
+        <text class="welcome-desc">支援多輪追問與即時澳門時間查詢（例如「而家仲有邊啲地方開緊？」），嚴格依據已核實官方資料作答並附來源引用。</text>
 
         <view class="welcome-suggestions">
           <text class="suggestions-label">點選快速提問</text>
@@ -101,6 +101,7 @@
             </view>
 
             <text class="ai-answer-text">{{item.result.answer}}</text>
+            <text wx:if="{{item.result.macauTime}}" class="macau-time-tag">參考澳門時間：{{item.result.macauTime}} (UTC+8)</text>
 
             <!-- Clickable Related Places -->
             <view wx:if="{{item.result.matchedPlaces.length > 0}}" class="bubble-places">
@@ -128,16 +129,21 @@
               </view>
             </view>
 
-            <!-- Official Citations -->
+            <!-- Collapsible Official Citations -->
             <view wx:if="{{item.result.citations.length > 0}}" class="bubble-citations">
-              <text class="citations-heading">引用官方來源（{{item.result.citations.length}}）</text>
-              <view
-                wx:for="{{item.result.citations}}"
-                wx:for-item="cite"
-                wx:key="index"
-                class="citation-line"
-              >
-                <text>· {{cite.placeName}}（{{cite.fieldLabel}}）：{{cite.sourceName}}{{cite.checkedDate ? ' · ' + cite.checkedDate : ''}}</text>
+              <view class="citations-toggle" data-id="{{item.id}}" bindtap="onToggleCitations">
+                <text class="citations-heading">引用官方來源（{{item.result.citations.length}}）</text>
+                <text class="citations-arrow">{{item.citationsExpanded ? '收合 ▴' : '展開查看 ▾'}}</text>
+              </view>
+              <view wx:if="{{item.citationsExpanded}}" class="citations-body">
+                <view
+                  wx:for="{{item.result.citations}}"
+                  wx:for-item="cite"
+                  wx:key="index"
+                  class="citation-line"
+                >
+                  <text>· {{cite.placeName}}（{{cite.fieldLabel}}）：{{cite.sourceName}}{{cite.checkedDate ? ' · ' + cite.checkedDate : ''}}</text>
+                </view>
               </view>
             </view>
 

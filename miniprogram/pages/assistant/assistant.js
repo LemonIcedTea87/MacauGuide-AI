@@ -4,24 +4,45 @@ const {
 
 const SUGGESTIONS_BY_AUDIENCE = {
   all: [
+    "而家仲有邊啲地方開緊？",
     "大三巴星期二幾點休館？",
-    "政府綜合服務大樓搬去邊度？",
-    "中央圖書館晚上開到幾點？",
-    "澳門博物館邊日免費？"
+    "關閘同青茂口岸通關時間有咩分別？",
+    "政府綜合服務大樓搬去邊度？"
   ],
   tourist: [
+    "而家仲有邊啲景點開緊？",
     "大三巴星期二幾點休館？",
-    "澳門博物館邊日免費？",
-    "龍環葡韻幾點開放？",
-    "澳門有咩已核實景點推薦？"
+    "威尼斯人購物中心營業到幾點？",
+    "澳門旅遊塔觀光層幾點開？"
   ],
   resident: [
-    "政府綜合服務大樓搬去邊度？",
-    "氹仔圖書館地址同開放時間？",
-    "石排灣郊野公園大熊貓館幾點開？",
-    "盧廉若公園幾點開門？"
+    "而家仲有邊啲圖書館或口岸開緊？",
+    "青茂口岸係咪24小時通關？",
+    "澳門輕軌媽閣站尾班車幾點？",
+    "政府綜合服務大樓搬去邊度？"
   ]
 };
+
+function buildHistoryPayload(messages) {
+  const history = [];
+
+  (messages || []).forEach(msg => {
+    if (msg.role === "user" && msg.text) {
+      history.push({
+        role: "user",
+        content: msg.text
+      });
+    } else if (msg.role === "assistant" && msg.result && msg.result.answer) {
+      history.push({
+        role: "assistant",
+        content: msg.result.answer,
+        placeIds: (msg.result.matchedPlaces || []).map(p => p.id)
+      });
+    }
+  });
+
+  return history.slice(-6);
+}
 
 Page({
   data: {
@@ -142,6 +163,21 @@ Page({
     });
   },
 
+  onToggleCitations(e) {
+    const id = e.currentTarget.dataset.id;
+    if (!id) {
+      return;
+    }
+
+    this.setData({
+      messages: this.data.messages.map(msg =>
+        msg.id === id
+          ? { ...msg, citationsExpanded: !msg.citationsExpanded }
+          : msg
+      )
+    });
+  },
+
   async submitQuery() {
     const trimmed = String(this.data.query || "").trim();
 
@@ -155,6 +191,7 @@ Page({
 
     wx.hideKeyboard();
 
+    const history = buildHistoryPayload(this.data.messages);
     const userId = `msg_${++this._msgCounter}`;
     const aiId = `msg_${++this._msgCounter}`;
 
@@ -170,6 +207,7 @@ Page({
         role: "assistant",
         query: trimmed,
         loading: true,
+        citationsExpanded: false,
         errorMessage: "",
         result: null
       }
@@ -184,7 +222,8 @@ Page({
 
     const response = await askAiAssistant({
       query: trimmed,
-      audience: this.data.audience
+      audience: this.data.audience,
+      history
     });
 
     const updated = this.data.messages.map(msg => {

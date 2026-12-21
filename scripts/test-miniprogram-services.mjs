@@ -288,8 +288,12 @@ test("askAiAssistant sends POST request and normalizes grounded places and citat
   let capturedData = null;
 
   const res = await askAiAssistant({
-    query: "政府綜合服務大樓搬去邊度？",
+    query: "那它地址在哪？",
     audience: "resident",
+    history: [
+      { role: "user", content: "政府綜合服務大樓搬去邊度？" },
+      { role: "assistant", content: "已搬遷至慕拉士大馬路。", placeIds: ["public_services_centre"] }
+    ],
     requester: mockRequester(options => {
       capturedMethod = options.method;
       capturedData = options.data;
@@ -302,6 +306,7 @@ test("askAiAssistant sends POST request and normalizes grounded places and citat
               answer: "已搬遷至澳門慕拉士大馬路222號地下。",
               sufficientData: true,
               mode: "ai",
+              macauTime: "2026-12-21 星期一 23:50",
               matchedPlaces: [
                 {
                   id: "public_services_centre",
@@ -333,11 +338,12 @@ test("askAiAssistant sends POST request and normalizes grounded places and citat
   });
 
   assert.equal(capturedMethod, "POST");
-  assert.deepEqual(capturedData, {
-    query: "政府綜合服務大樓搬去邊度？",
-    audience: "resident"
-  });
+  assert.equal(capturedData.query, "那它地址在哪？");
+  assert.equal(capturedData.audience, "resident");
+  assert.equal(capturedData.history.length, 2);
+  assert.deepEqual(capturedData.history[1].placeIds, ["public_services_centre"]);
   assert.equal(res.ok, true);
+  assert.equal(res.result.macauTime, "2026-12-21 星期一 23:50");
   assert.equal(res.result.modeLabel, "AI 依據官方資料回答");
   assert.equal(res.result.matchedPlaces[0].symbol, "🏢");
   assert.equal(res.result.citations[0].fieldLabel, "地址");

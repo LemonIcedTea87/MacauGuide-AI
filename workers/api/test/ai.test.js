@@ -77,18 +77,29 @@ const SAMPLE_CATALOG = [
   }
 ];
 
-test("parseAiSearchBody validates query and audience", () => {
-  const valid = parseAiSearchBody({ query: "  大三巴星期二幾點休館？ ", audience: "tourist" });
+test("parseAiSearchBody validates query, audience, and optional history", () => {
+  const valid = parseAiSearchBody({
+    query: "  大三巴星期二幾點休館？ ",
+    audience: "tourist",
+    history: [
+      { role: "user", content: "大三巴在哪？" },
+      { role: "assistant", content: "在耶穌會紀念廣場。", placeIds: ["ruins_of_st_paul", "INVALID!!"] }
+    ]
+  });
   assert.equal(valid.ok, true);
-  assert.deepEqual(valid.request, { query: "大三巴星期二幾點休館？", audience: "tourist" });
+  assert.equal(valid.request.query, "大三巴星期二幾點休館？");
+  assert.equal(valid.request.history.length, 2);
+  assert.deepEqual(valid.request.history[1].placeIds, ["ruins_of_st_paul"]);
 
   const defaultAudience = parseAiSearchBody({ query: "政府綜合服務中心地址" });
   assert.equal(defaultAudience.ok, true);
   assert.equal(defaultAudience.request.audience, "all");
+  assert.deepEqual(defaultAudience.request.history, []);
 
   assert.equal(parseAiSearchBody({ query: "   " }).ok, false);
   assert.equal(parseAiSearchBody({ query: "a".repeat(201) }).ok, false);
   assert.equal(parseAiSearchBody({ query: "hello", audience: "admin" }).ok, false);
+  assert.equal(parseAiSearchBody({ query: "hello", history: "not-array" }).ok, false);
 });
 
 test("rankRelevantPlaces matches verified places and rejects uncatalogued places", () => {
@@ -166,4 +177,59 @@ test("generateGroundedAnswer falls back cleanly when AI binding fails", async ()
   assert.equal(result.mode, "grounded_fallback");
   assert.match(result.answer, /慕拉士大馬路222號地下/);
   assert.equal(result.citations[0].sourceId, "iam_csraem");
+});
+
+test("rankRelevantPlaces carries over previous place on follow-up without leaking to unrelated places", () => {
+  const history = [
+    { role: "user", content: "大三巴星期二幾點休館？" },
+    { role: "assistant", content: "逢星期二下午 14:00 後休館。", placeIds: ["ruins_of_st_paul"] }
+  ];
+
+  const followup = rankRelevantPlaces(SAMPLE_CATALOG, "那它地址在哪裡？", { history });
+  assert.equal(followup.matchType, "followup");
+  assert.equal(followup.matchedPlaces[0].id, "ruins_of_st_paul");
+
+  // Unrelated uncatalogued topic must NOT inherit previous turn's place!
+  const unrelated = rankRelevantPlaces(SAMPLE_CATALOG, "黑沙海灘幾點開門？", { history });
+  assert.equal(unrelated.matchType, "none");
+  assert.equal(unrelated.matchedPlaces.length, 0);
+});
+
+test("rankRelevantPlaces filters open places on live 'open right now' Macau time queries", () => {
+  // Tuesday 11:00 Macau (2026-12-22T03:00:00Z): ruins_of_st_paul is open (09:00-14:00), public_services_centre has no Tuesday row
+  const live = rankRelevantPlaces(SAMPLE_CATALOG, "而家仲有邊啲地方開緊？", {
+    nowDate: new Date("2026-12-22T03:00:00Z")
+  });
+  assert.equal(live.matchType, "live_open_discovery");
+  assert.equal(live.wantsLiveOpen, true);
+  assert.equal(live.matchedPlaces.length, 1);
+  assert.equal(live.matchedPlaces[0].id, "ruins_of_st_paul");
+  assert.equal(live.matchedPlaces[0].liveStatus.isOpen, true);
+});
+
+test("generateGroundedAnswer narrows matchedPlaces and citations to places mentioned in the AI answer", async () => {
+  const history = [
+    {
+      role: "assistant",
+      content: "目前開放的地點包括大三巴牌坊和政府綜合服務中心。",
+      placeIds: ["ruins_of_st_paul", "public_services_centre"]
+    }
+  ];
+
+  const result = await generateGroundedAnswer({
+    query: "位置在哪裡？",
+    catalogPlaces: SAMPLE_CATALOG,
+    history,
+    aiBinding: {
+      async run() {
+        return { response: "政府綜合服務中心位於澳門慕拉士大馬路222號地下。" };
+      }
+    }
+  });
+
+  assert.equal(result.mode, "ai");
+  assert.equal(result.matchedPlaces.length, 1);
+  assert.equal(result.matchedPlaces[0].id, "public_services_centre");
+  assert.equal(result.citations.length, 1);
+  assert.equal(result.citations[0].placeId, "public_services_centre");
 });
