@@ -7,7 +7,7 @@
         data-audience="all"
         bindtap="onAudienceChange"
       >
-        <text>全部 ({{mappedPlaces.length + unmappedPlaces.length}})</text>
+        <text>全部</text>
       </view>
       <view
         class="mode-option {{audience === 'tourist' ? 'active' : ''}}"

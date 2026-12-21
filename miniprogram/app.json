@@ -12,5 +12,10 @@
     "navigationBarBackgroundColor": "#F4F6F3",
     "navigationBarTextStyle": "black",
     "backgroundColor": "#F4F6F3"
+  },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "你的位置資訊將用於在澳門地圖上顯示你與附近地點的相對位置"
+    }
   }
 }
