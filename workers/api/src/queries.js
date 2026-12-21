@@ -200,3 +200,108 @@ export function buildPlaceDetailQueries(placeId) {
     fieldSources
   };
 }
+
+export function buildGroundedCatalogQueries(audience = "all") {
+  const values = [];
+  const conditions = [
+    "p.publication_status = 'published'",
+    "c.is_active = TRUE"
+  ];
+
+  if (audience === "tourist" || audience === "resident") {
+    values.push(audience);
+    conditions.push("(p.audience = $1 OR p.audience = 'both')");
+    conditions.push("(c.audience = $1 OR c.audience = 'both')");
+  }
+
+  const places = {
+    text: [
+      "SELECT",
+      "  p.place_id AS id,",
+      "  p.name_zh AS name,",
+      "  p.name_pt AS \"namePt\",",
+      "  p.name_en AS \"nameEn\",",
+      "  p.category_id AS \"categoryId\",",
+      "  c.name_zh AS \"categoryLabel\",",
+      "  COALESCE(d.district_id, '') AS \"districtId\",",
+      "  COALESCE(d.name_zh, '') AS district,",
+      "  COALESCE(p.summary_zh, '') AS summary,",
+      "  COALESCE(p.description_zh, '') AS description,",
+      "  COALESCE(p.address_zh, '') AS address,",
+      "  p.audience,",
+      "  p.latitude,",
+      "  p.longitude,",
+      "  p.coordinate_system AS \"coordinateSystem\",",
+      "  p.data_status AS \"dataStatus\",",
+      "  p.last_verified_at AS \"lastVerifiedAt\"",
+      "FROM places p",
+      "INNER JOIN categories c ON c.category_id = p.category_id",
+      "LEFT JOIN districts d ON d.district_id = p.district_id",
+      "WHERE " + conditions.join("\n  AND "),
+      "ORDER BY p.name_zh ASC, p.place_id ASC",
+      "LIMIT 50"
+    ].join("\n"),
+    values
+  };
+
+  return { places };
+}
+
+export function buildBatchChildrenQueries(placeIds) {
+  const openingHours = {
+    text: [
+      "SELECT",
+      "  place_id AS \"placeId\",",
+      "  day_of_week AS \"dayOfWeek\",",
+      "  TO_CHAR(specific_date, 'YYYY-MM-DD') AS \"specificDate\",",
+      "  is_closed AS \"isClosed\",",
+      "  TO_CHAR(open_time, 'HH24:MI') AS \"openTime\",",
+      "  TO_CHAR(close_time, 'HH24:MI') AS \"closeTime\",",
+      "  COALESCE(note, '') AS note",
+      "FROM place_opening_hours",
+      "WHERE place_id = ANY($1::text[])",
+      "ORDER BY place_id ASC, specific_date NULLS FIRST, day_of_week ASC, open_time ASC"
+    ].join("\n"),
+    values: [placeIds]
+  };
+
+  const facilities = {
+    text: [
+      "SELECT",
+      "  pf.place_id AS \"placeId\",",
+      "  pf.facility_type_id AS id,",
+      "  ft.name_zh AS name,",
+      "  pf.availability,",
+      "  COALESCE(pf.notes, '') AS notes",
+      "FROM place_facilities pf",
+      "INNER JOIN facility_types ft ON ft.facility_type_id = pf.facility_type_id",
+      "WHERE pf.place_id = ANY($1::text[])",
+      "  AND ft.is_active = TRUE",
+      "ORDER BY pf.place_id ASC, ft.name_zh ASC"
+    ].join("\n"),
+    values: [placeIds]
+  };
+
+  const fieldSources = {
+    text: [
+      "SELECT",
+      "  pfs.place_id AS \"placeId\",",
+      "  pfs.field_key AS \"fieldKey\",",
+      "  pfs.verification_status AS \"verificationStatus\",",
+      "  pfs.checked_at AS \"checkedAt\",",
+      "  COALESCE(pfs.evidence_url, ds.source_url, '') AS \"evidenceUrl\",",
+      "  COALESCE(pfs.notes, '') AS notes,",
+      "  ds.source_id AS \"sourceId\",",
+      "  ds.name AS \"sourceName\",",
+      "  COALESCE(ds.publisher, '') AS publisher,",
+      "  ds.source_type AS \"sourceType\"",
+      "FROM place_field_sources pfs",
+      "INNER JOIN data_sources ds ON ds.source_id = pfs.source_id",
+      "WHERE pfs.place_id = ANY($1::text[])",
+      "ORDER BY pfs.place_id ASC, pfs.field_key ASC, pfs.checked_at DESC NULLS LAST"
+    ].join("\n"),
+    values: [placeIds]
+  };
+
+  return { openingHours, facilities, fieldSources };
+}

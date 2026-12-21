@@ -244,9 +244,8 @@ Page({
   },
 
   onAiTap() {
-    wx.showToast({
-      title: "AI 助手將於後續階段接入",
-      icon: "none"
+    wx.navigateTo({
+      url: `/pages/assistant/assistant?mode=${encodeURIComponent(this.data.mode)}`
     });
   },
 
@@ -257,9 +256,15 @@ Page({
       return;
     }
 
+    if (tab === "assistant") {
+      wx.navigateTo({
+        url: `/pages/assistant/assistant?mode=${encodeURIComponent(this.data.mode)}`
+      });
+      return;
+    }
+
     const messages = {
       map: "地圖頁面正在開發",
-      assistant: "AI 助手正在開發",
       favorites: "收藏功能正在開發"
     };
 

@@ -69,6 +69,56 @@ export function parsePlaceId(rawId) {
   };
 }
 
+const ALLOWED_AI_AUDIENCES = new Set(["tourist", "resident", "all"]);
+
+export function parseAiSearchBody(body) {
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return {
+      ok: false,
+      status: 400,
+      message: "Request body must be a JSON object."
+    };
+  }
+
+  const query = typeof body.query === "string" ? body.query.trim() : "";
+
+  if (!query) {
+    return {
+      ok: false,
+      status: 400,
+      message: "請輸入想查詢的問題或關鍵字。"
+    };
+  }
+
+  if (query.length > 200) {
+    return {
+      ok: false,
+      status: 400,
+      message: "查詢內容不可超過 200 個字元。"
+    };
+  }
+
+  const rawAudience = body.audience === undefined || body.audience === null || body.audience === ""
+    ? "all"
+    : String(body.audience).trim();
+
+  if (!ALLOWED_AI_AUDIENCES.has(rawAudience)) {
+    return {
+      ok: false,
+      status: 400,
+      message: "audience must be 'tourist', 'resident', or 'all'."
+    };
+  }
+
+  return {
+    ok: true,
+    request: {
+      query,
+      audience: rawAudience
+    }
+  };
+}
+
 export function parsePlaceFilters(searchParams) {
   const audience = searchParams.get("audience");
 
