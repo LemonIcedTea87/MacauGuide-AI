@@ -1,0 +1,112 @@
+<view class="map-page">
+
+  <view class="top-bar">
+    <view class="mode-switch">
+      <view
+        class="mode-option {{audience === 'all' ? 'active' : ''}}"
+        data-audience="all"
+        bindtap="onAudienceChange"
+      >
+        <text>全部 ({{mappedPlaces.length + unmappedPlaces.length}})</text>
+      </view>
+      <view
+        class="mode-option {{audience === 'tourist' ? 'active' : ''}}"
+        data-audience="tourist"
+        bindtap="onAudienceChange"
+      >
+        <text>旅客</text>
+      </view>
+      <view
+        class="mode-option {{audience === 'resident' ? 'active' : ''}}"
+        data-audience="resident"
+        bindtap="onAudienceChange"
+      >
+        <text>居民</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="state-wrapper">
+    <view class="state-card">
+      <text class="state-title">正在載入地圖標記...</text>
+      <text class="state-description">正在從雲端取得澳門已核實地點與座標資訊。</text>
+    </view>
+  </view>
+
+  <view wx:elif="{{errorMessage}}" class="state-wrapper">
+    <view class="state-card error-card">
+      <text class="state-title">地圖載入失敗</text>
+      <text class="state-description">{{errorMessage}}</text>
+      <view class="primary-btn" bindtap="onRetryTap">
+        <text>重新載入</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:else class="map-body">
+    <map
+      id="macau-map"
+      class="map-canvas"
+      latitude="{{centerLat}}"
+      longitude="{{centerLng}}"
+      scale="{{scale}}"
+      markers="{{markers}}"
+      show-location
+      bindmarkertap="onMarkerTap"
+      bindcallouttap="onCalloutTap"
+    />
+
+    <scroll-view scroll-x class="place-strip">
+      <view class="strip-list">
+        <view
+          wx:for="{{mappedPlaces}}"
+          wx:key="id"
+          class="strip-chip {{selectedPlace && selectedPlace.id === item.id ? 'strip-chip-active' : ''}}"
+          data-marker-id="{{item.markerId}}"
+          bindtap="onChipTap"
+        >
+          <text>{{item.symbol}} {{item.name}}</text>
+        </view>
+      </view>
+    </scroll-view>
+
+    <view wx:if="{{selectedPlace}}" class="preview-card">
+      <view class="preview-header">
+        <view class="preview-title-wrap">
+          <text class="preview-name">{{selectedPlace.name}}</text>
+          <text class="preview-meta">{{selectedPlace.categoryLabel}} · {{selectedPlace.district}} · {{selectedPlace.badgeLabel}}</text>
+        </view>
+        <text class="preview-symbol">{{selectedPlace.symbol}}</text>
+      </view>
+      <text class="preview-summary">{{selectedPlace.summary}}</text>
+      <view class="preview-actions">
+        <view class="secondary-btn" data-id="{{selectedPlace.id}}" bindtap="onOpenDetailTap">
+          <text>查看詳情</text>
+        </view>
+        <view class="primary-btn" bindtap="onNavigateTap">
+          <text>開啟導航</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{unmappedPlaces.length > 0}}" class="unmapped-card">
+      <text class="unmapped-title">以下已核實地點尚待補充官方精確座標（未顯示於地圖標記）：</text>
+      <view class="unmapped-list">
+        <view
+          wx:for="{{unmappedPlaces}}"
+          wx:key="id"
+          class="unmapped-chip"
+          data-id="{{item.id}}"
+          bindtap="onOpenDetailTap"
+        >
+          <text>{{item.symbol}} {{item.name}} ›</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="geo-note">
+      <text>資料庫以 WGS84 儲存已核實座標，微信小程序地圖顯示時自動轉換為 GCJ-02。</text>
+    </view>
+  </view>
+
+</view>

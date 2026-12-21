@@ -1,4 +1,4 @@
-const ALLOWED_AUDIENCES = new Set(["tourist", "resident"]);
+const ALLOWED_AUDIENCES = new Set(["tourist", "resident", "all"]);
 const ID_PATTERN = /^[a-z0-9_-]{1,64}$/;
 
 function readBoundedInteger(value, fallback, min, max, name) {
@@ -126,7 +126,7 @@ export function parsePlaceFilters(searchParams) {
     return {
       ok: false,
       status: 400,
-      message: "audience must be either 'tourist' or 'resident'."
+      message: "audience must be 'tourist', 'resident', or 'all'."
     };
   }
 

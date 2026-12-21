@@ -8,13 +8,18 @@ const SEARCH_FIELDS = [
 ];
 
 function buildWhereClause(filters) {
-  const values = [filters.audience];
+  const values = [];
   const conditions = [
     "p.publication_status = 'published'",
-    "(p.audience = $1 OR p.audience = 'both')",
-    "c.is_active = TRUE",
-    "(c.audience = $1 OR c.audience = 'both')"
+    "c.is_active = TRUE"
   ];
+
+  if (filters.audience === "tourist" || filters.audience === "resident") {
+    values.push(filters.audience);
+    const audienceParam = "$" + values.length;
+    conditions.push(`(p.audience = ${audienceParam} OR p.audience = 'both')`);
+    conditions.push(`(c.audience = ${audienceParam} OR c.audience = 'both')`);
+  }
 
   if (filters.categoryId) {
     values.push(filters.categoryId);

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.0",
+  "schemaVersion": "1.1",
   "districts": [
     {
       "districtId": "macau_peninsula",
@@ -106,7 +106,7 @@
       "sourceType": "official_website",
       "sourceUrl": "https://www.macaotourism.gov.mo/",
       "licenseInfo": "澳門特別行政區政府公開資訊，引用請註明官方來源並遵守原網站使用條款。",
-      "notes": "用於交叉核對主要旅遊景點與公園的地址及開放時間。"
+      "notes": "用於交叉核對主要旅遊景點、龍環葡韻、公園與大熊貓館之地址及開放時間。"
     },
     {
       "sourceId": "icm_public_library",
@@ -118,6 +118,15 @@
       "notes": "用於核查澳門公共圖書館各分館地址、開放時間及延長開放安排。"
     },
     {
+      "sourceId": "iam_nature",
+      "name": "澳門自然網／市政署官方網站",
+      "publisher": "澳門特別行政區政府市政署",
+      "sourceType": "official_website",
+      "sourceUrl": "https://www.iam.gov.mo/",
+      "licenseInfo": "澳門特別行政區政府公開資訊，引用請註明官方來源並遵守原網站使用條款。",
+      "notes": "用於核查市政署轄下郊野公園與澳門大熊貓館地址及開放時間。"
+    },
+    {
       "sourceId": "iam_csraem",
       "name": "政府綜合服務中心官方網站",
       "publisher": "澳門特別行政區政府市政署",
@@ -125,6 +134,15 @@
       "sourceUrl": "https://www.csraem.gov.mo/",
       "licenseInfo": "澳門特別行政區政府公開資訊，引用請註明官方來源並遵守原網站使用條款。",
       "notes": "用於核查政府綜合服務中心搬遷後名稱、新址與辦公時間。"
+    },
+    {
+      "sourceId": "open_geo_osm_wikidata",
+      "name": "OpenStreetMap / Wikimedia 公開地理座標（WGS84）",
+      "publisher": "OpenStreetMap Contributors & Wikimedia",
+      "sourceType": "open_data",
+      "sourceUrl": "https://www.openstreetmap.org/",
+      "licenseInfo": "ODbL 1.0 / CC BY-SA 4.0（公開地理參考座標）。",
+      "notes": "提供 WGS84 標準經緯度座標，供地圖標記使用（前端微信小程序地圖層統一由 WGS84 轉為 GCJ-02 顯示）。"
     }
   ],
   "places": [
@@ -139,9 +157,9 @@
       "summaryZh": "「澳門歷史城區」核心世界遺產文物，前地及石階全日免費開放，後方設有遺址與天主教藝術博物館及墓室。",
       "descriptionZh": "大三巴牌坊官方登記名稱為「聖保祿學院天主之母教堂遺址、前地及石階」，屬世界文化遺產「澳門歷史城區」重要組成部分。前地及石階全日免費開放；後方大三巴遺址及天主教藝術博物館和墓室於日間對外開放（17:30 停止入場，逢星期二下午 14:00 後休館，公眾假期照常開放）。",
       "addressZh": "澳門耶穌會紀念廣場（炮台山下）",
-      "latitude": null,
-      "longitude": null,
-      "coordinateSystem": null,
+      "latitude": 22.1975,
+      "longitude": 113.54056,
+      "coordinateSystem": "WGS84",
       "dataStatus": "verified",
       "publicationStatus": "published",
       "lastVerifiedAt": "2026-12-21T13:58:00Z",
@@ -179,6 +197,14 @@
           "verificationStatus": "verified",
           "checkedAt": "2026-12-21T13:58:00Z",
           "notes": "前地全日開放；大三巴遺址及天主教藝術博物館和墓室 09:00-18:00（17:30 停止入場），逢星期二下午 14:00 後休館。"
+        },
+        {
+          "fieldKey": "coordinates",
+          "sourceId": "open_geo_osm_wikidata",
+          "evidenceUrl": "https://www.openstreetmap.org/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T14:30:00Z",
+          "notes": "WGS84 座標 22.19750, 113.54056。"
         }
       ]
     },
@@ -193,9 +219,9 @@
       "summaryZh": "位於大炮台內的綜合性歷史文化博物館，星期二至星期日 10:00–18:00 開放，逢星期一休館（公眾假期照常開館）。",
       "descriptionZh": "澳門博物館坐落於大炮台內、鄰近大三巴牌坊，由澳門特別行政區政府文化局管理。常規開放時間為上午 10:00 至下午 18:00（17:30 停止售票及進場），逢星期一休館（若逢公眾假期照常開館）；逢星期二及每月 15 號對公眾免費開放。",
       "addressZh": "澳門博物館前地112號（大炮台內）",
-      "latitude": null,
-      "longitude": null,
-      "coordinateSystem": null,
+      "latitude": 22.19794,
+      "longitude": 113.54081,
+      "coordinateSystem": "WGS84",
       "dataStatus": "verified",
       "publicationStatus": "published",
       "lastVerifiedAt": "2026-12-21T13:58:00Z",
@@ -233,6 +259,14 @@
           "verificationStatus": "verified",
           "checkedAt": "2026-12-21T13:58:00Z",
           "notes": "10:00-18:00（17:30 停止售票及進場），逢星期一休館（公眾假期照常開館），逢星期二及每月15號免費開放。"
+        },
+        {
+          "fieldKey": "coordinates",
+          "sourceId": "open_geo_osm_wikidata",
+          "evidenceUrl": "https://www.openstreetmap.org/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T14:30:00Z",
+          "notes": "WGS84 座標 22.19794, 113.54081。"
         }
       ]
     },
@@ -247,9 +281,9 @@
       "summaryZh": "澳門半島中區核心歷史廣場，屬世界遺產「澳門歷史城區」一部分，全日開放。",
       "descriptionZh": "議事亭前地（葡文：Largo do Senado，俗稱「噴水池」）位於澳門半島中區、鄰近亞美打利庇盧大馬路（新馬路），是世界文化遺產「澳門歷史城區」的重要廣場與城市地標，公共廣場空間全日對外開放。",
       "addressZh": "澳門議事亭前地（鄰近亞美打利庇盧大馬路／新馬路）",
-      "latitude": null,
-      "longitude": null,
-      "coordinateSystem": null,
+      "latitude": 22.19368,
+      "longitude": 113.53994,
+      "coordinateSystem": "WGS84",
       "dataStatus": "verified",
       "publicationStatus": "published",
       "lastVerifiedAt": "2026-12-21T13:58:00Z",
@@ -279,6 +313,68 @@
           "verificationStatus": "verified",
           "checkedAt": "2026-12-21T13:58:00Z",
           "notes": "核對文化局澳門世界遺產網站：議事亭前地全日開放。"
+        },
+        {
+          "fieldKey": "coordinates",
+          "sourceId": "open_geo_osm_wikidata",
+          "evidenceUrl": "https://www.openstreetmap.org/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T14:30:00Z",
+          "notes": "WGS84 座標 22.19368, 113.53994。"
+        }
+      ]
+    },
+    {
+      "placeId": "taipa_houses",
+      "nameZh": "龍環葡韻",
+      "namePt": "Casas da Taipa",
+      "nameEn": "The Taipa Houses",
+      "categoryId": "museum",
+      "districtId": "taipa",
+      "audience": "tourist",
+      "summaryZh": "位於氹仔海邊馬路的五幢葡式住宅建築群，免費入場，星期二至日 10:00–19:00 開放，逢星期一休館。",
+      "descriptionZh": "龍環葡韻位於澳門氹仔海邊馬路，由文化局管理，建築群展現昔日土生葡人生活與建築特色。展館（含創薈館）開放時間為上午 10:00 至下午 19:00（18:30 停止入場），逢星期一休息（迎賓館不對外開放），免費入場。",
+      "addressZh": "澳門氹仔海邊馬路",
+      "latitude": 22.15389,
+      "longitude": 113.55961,
+      "coordinateSystem": "WGS84",
+      "dataStatus": "verified",
+      "publicationStatus": "published",
+      "lastVerifiedAt": "2026-12-21T14:30:00Z",
+      "openingHours": [
+        { "dayOfWeek": 0, "specificDate": null, "isClosed": false, "openTime": "10:00", "closeTime": "19:00", "note": "18:30 停止入場；免費入場（迎賓館不對外開放）" },
+        { "dayOfWeek": 1, "specificDate": null, "isClosed": true, "openTime": null, "closeTime": null, "note": "逢星期一休息（公眾假期照常開放或另行公告）" },
+        { "dayOfWeek": 2, "specificDate": null, "isClosed": false, "openTime": "10:00", "closeTime": "19:00", "note": "18:30 停止入場；免費入場（迎賓館不對外開放）" },
+        { "dayOfWeek": 3, "specificDate": null, "isClosed": false, "openTime": "10:00", "closeTime": "19:00", "note": "18:30 停止入場；免費入場（迎賓館不對外開放）" },
+        { "dayOfWeek": 4, "specificDate": null, "isClosed": false, "openTime": "10:00", "closeTime": "19:00", "note": "18:30 停止入場；免費入場（迎賓館不對外開放）" },
+        { "dayOfWeek": 5, "specificDate": null, "isClosed": false, "openTime": "10:00", "closeTime": "19:00", "note": "18:30 停止入場；免費入場（迎賓館不對外開放）" },
+        { "dayOfWeek": 6, "specificDate": null, "isClosed": false, "openTime": "10:00", "closeTime": "19:00", "note": "18:30 停止入場；免費入場（迎賓館不對外開放）" }
+      ],
+      "facilities": [],
+      "fieldSources": [
+        {
+          "fieldKey": "address_zh",
+          "sourceId": "mgto_official",
+          "evidenceUrl": "https://www.macaotourism.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T14:30:00Z",
+          "notes": "核對官方旅遊資訊：澳門氹仔海邊馬路。"
+        },
+        {
+          "fieldKey": "opening_hours",
+          "sourceId": "mgto_official",
+          "evidenceUrl": "https://www.macaotourism.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T14:30:00Z",
+          "notes": "10:00-19:00（18:30 停止入場），逢星期一休息，免費入場。"
+        },
+        {
+          "fieldKey": "coordinates",
+          "sourceId": "open_geo_osm_wikidata",
+          "evidenceUrl": "https://www.openstreetmap.org/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T14:30:00Z",
+          "notes": "WGS84 座標 22.15389, 113.55961。"
         }
       ]
     },
@@ -293,9 +389,9 @@
       "summaryZh": "文化局轄下主要公共圖書館，位於荷蘭園大馬路，星期一 14:00–24:00、星期二至日 08:00–24:00 開放。",
       "descriptionZh": "澳門中央圖書館由澳門特別行政區政府文化局管理，位於荷蘭園大馬路 89 號 A-B。星期一開放時間為 14:00 至 24:00，星期二至星期日為 08:00 至 24:00，公眾假期照常開館（農曆年除夕下午二時後、正月初一至初三休館）。晚上 20:00 後及公眾假期全日屬延長開放時段，提供自助化設備及閱覽服務，不設館員服務，且兒童閱覽區、影音資料室及澳門資料室暫停開放。",
       "addressZh": "澳門荷蘭園大馬路89號A-B",
-      "latitude": null,
-      "longitude": null,
-      "coordinateSystem": null,
+      "latitude": 22.19851,
+      "longitude": 113.54675,
+      "coordinateSystem": "WGS84",
       "dataStatus": "verified",
       "publicationStatus": "published",
       "lastVerifiedAt": "2026-12-21T13:58:00Z",
@@ -339,6 +435,82 @@
           "verificationStatus": "verified",
           "checkedAt": "2026-12-21T13:58:00Z",
           "notes": "澳門公共圖書館官方頁面說明提供閱覽服務及自助化設備。"
+        },
+        {
+          "fieldKey": "coordinates",
+          "sourceId": "open_geo_osm_wikidata",
+          "evidenceUrl": "https://www.openstreetmap.org/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T14:30:00Z",
+          "notes": "WGS84 座標 22.19851, 113.54675。"
+        }
+      ]
+    },
+    {
+      "placeId": "taipa_library",
+      "nameZh": "氹仔圖書館",
+      "namePt": "Biblioteca da Taipa",
+      "nameEn": "Taipa Library",
+      "categoryId": "library",
+      "districtId": "taipa",
+      "audience": "resident",
+      "summaryZh": "位於氹仔中央公園地庫一層的公共圖書館，星期一 14:00–24:00、星期二至日 08:00–24:00 開放。",
+      "descriptionZh": "氹仔圖書館位於澳門氹仔成都街中央公園地庫 1 層，由文化局管理。星期一開放時間為 14:00 至 24:00，星期二至星期日為 08:00 至 24:00（農曆年除夕下午二時後及正月初一至初三休館，其他公眾假期照常開館）。晚上 20:00 後及公眾假期全日屬無館員服務延長開放時段，提供閱覽與自助設備（兒童閱覽區、影音資料室及澳門資料室暫停開放）。",
+      "addressZh": "澳門氹仔成都街中央公園地庫1層",
+      "latitude": 22.159,
+      "longitude": 113.5545,
+      "coordinateSystem": "WGS84",
+      "dataStatus": "verified",
+      "publicationStatus": "published",
+      "lastVerifiedAt": "2026-12-21T14:30:00Z",
+      "openingHours": [
+        { "dayOfWeek": 0, "specificDate": null, "isClosed": false, "openTime": "08:00", "closeTime": "24:00", "note": "20:00 後為延長開放自助閱覽時段（不設館員服務）" },
+        { "dayOfWeek": 1, "specificDate": null, "isClosed": false, "openTime": "14:00", "closeTime": "24:00", "note": "20:00 後為延長開放自助閱覽時段（不設館員服務）" },
+        { "dayOfWeek": 2, "specificDate": null, "isClosed": false, "openTime": "08:00", "closeTime": "24:00", "note": "20:00 後為延長開放自助閱覽時段（不設館員服務）" },
+        { "dayOfWeek": 3, "specificDate": null, "isClosed": false, "openTime": "08:00", "closeTime": "24:00", "note": "20:00 後為延長開放自助閱覽時段（不設館員服務）" },
+        { "dayOfWeek": 4, "specificDate": null, "isClosed": false, "openTime": "08:00", "closeTime": "24:00", "note": "20:00 後為延長開放自助閱覽時段（不設館員服務）" },
+        { "dayOfWeek": 5, "specificDate": null, "isClosed": false, "openTime": "08:00", "closeTime": "24:00", "note": "20:00 後為延長開放自助閱覽時段（不設館員服務）" },
+        { "dayOfWeek": 6, "specificDate": null, "isClosed": false, "openTime": "08:00", "closeTime": "24:00", "note": "20:00 後為延長開放自助閱覽時段（不設館員服務）" }
+      ],
+      "facilities": [
+        {
+          "facilityTypeId": "reading_area",
+          "availability": "available",
+          "notes": "官方頁面說明提供公眾閱覽和各項自助化設備服務。"
+        }
+      ],
+      "fieldSources": [
+        {
+          "fieldKey": "address_zh",
+          "sourceId": "icm_public_library",
+          "evidenceUrl": "https://www.library.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T14:30:00Z",
+          "notes": "核對澳門公共圖書館官方網站：澳門氹仔成都街中央公園地庫1層。"
+        },
+        {
+          "fieldKey": "opening_hours",
+          "sourceId": "icm_public_library",
+          "evidenceUrl": "https://www.library.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T14:30:00Z",
+          "notes": "星期一 14:00-24:00，星期二至日 08:00-24:00，20:00 後提供自助閱覽。"
+        },
+        {
+          "fieldKey": "facility:reading_area",
+          "sourceId": "icm_public_library",
+          "evidenceUrl": "https://www.library.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T14:30:00Z",
+          "notes": "官方頁面說明提供閱覽與自助化設備服務。"
+        },
+        {
+          "fieldKey": "coordinates",
+          "sourceId": "open_geo_osm_wikidata",
+          "evidenceUrl": "https://www.openstreetmap.org/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T14:30:00Z",
+          "notes": "氹仔中央公園 WGS84 座標 22.1590, 113.5545。"
         }
       ]
     },
@@ -353,9 +525,9 @@
       "summaryZh": "位於羅利老馬路的蘇州園林風格公共公園，每日 06:00–24:00 免費開放。",
       "descriptionZh": "盧廉若公園位於澳門半島羅利老馬路 10 號，為澳門具代表性的江南園林風格公共公園，每日上午 06:00 至午夜 24:00 對公眾免費開放，適合居民日常休憩散步。",
       "addressZh": "澳門羅利老馬路10號",
-      "latitude": null,
-      "longitude": null,
-      "coordinateSystem": null,
+      "latitude": 22.20049,
+      "longitude": 113.54792,
+      "coordinateSystem": "WGS84",
       "dataStatus": "verified",
       "publicationStatus": "published",
       "lastVerifiedAt": "2026-12-21T13:58:00Z",
@@ -385,6 +557,68 @@
           "verificationStatus": "verified",
           "checkedAt": "2026-12-21T13:58:00Z",
           "notes": "核對官方網站：上午6時至午夜12時開放。"
+        },
+        {
+          "fieldKey": "coordinates",
+          "sourceId": "open_geo_osm_wikidata",
+          "evidenceUrl": "https://www.openstreetmap.org/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T14:30:00Z",
+          "notes": "WGS84 座標 22.20049, 113.54792。"
+        }
+      ]
+    },
+    {
+      "placeId": "seac_pai_van_park",
+      "nameZh": "石排灣郊野公園",
+      "namePt": "Parque de Seac Pai Van",
+      "nameEn": "Seac Pai Van Park",
+      "categoryId": "park",
+      "districtId": "coloane",
+      "audience": "resident",
+      "summaryZh": "位於路環石排灣馬路的市政署大型郊野公園，每日 06:00–22:00 開放，園內設有免費參觀的澳門大熊貓館。",
+      "descriptionZh": "石排灣郊野公園位於澳門路環石排灣馬路，由市政署管理，每日 06:00 至 22:00 開放。園內設有澳門大熊貓館（星期二至日 10:00–13:00 及 14:00–17:00，16:45 停止進館；逢星期一休館，如遇公眾假期順延至翌日休館，免費入場）及大熊貓資訊中心、珍稀動物館等設施。",
+      "addressZh": "澳門路環石排灣馬路",
+      "latitude": 22.12679,
+      "longitude": 113.55797,
+      "coordinateSystem": "WGS84",
+      "dataStatus": "verified",
+      "publicationStatus": "published",
+      "lastVerifiedAt": "2026-12-21T14:30:00Z",
+      "openingHours": [
+        { "dayOfWeek": 0, "specificDate": null, "isClosed": false, "openTime": "06:00", "closeTime": "22:00", "note": "園內大熊貓館 10:00-13:00 及 14:00-17:00（16:45 停止進館）" },
+        { "dayOfWeek": 1, "specificDate": null, "isClosed": false, "openTime": "06:00", "closeTime": "22:00", "note": "公園照常開放；園內大熊貓館逢星期一休館（遇公眾假期順延翌日）" },
+        { "dayOfWeek": 2, "specificDate": null, "isClosed": false, "openTime": "06:00", "closeTime": "22:00", "note": "園內大熊貓館 10:00-13:00 及 14:00-17:00（16:45 停止進館）" },
+        { "dayOfWeek": 3, "specificDate": null, "isClosed": false, "openTime": "06:00", "closeTime": "22:00", "note": "園內大熊貓館 10:00-13:00 及 14:00-17:00（16:45 停止進館）" },
+        { "dayOfWeek": 4, "specificDate": null, "isClosed": false, "openTime": "06:00", "closeTime": "22:00", "note": "園內大熊貓館 10:00-13:00 及 14:00-17:00（16:45 停止進館）" },
+        { "dayOfWeek": 5, "specificDate": null, "isClosed": false, "openTime": "06:00", "closeTime": "22:00", "note": "園內大熊貓館 10:00-13:00 及 14:00-17:00（16:45 停止進館）" },
+        { "dayOfWeek": 6, "specificDate": null, "isClosed": false, "openTime": "06:00", "closeTime": "22:00", "note": "園內大熊貓館 10:00-13:00 及 14:00-17:00（16:45 停止進館）" }
+      ],
+      "facilities": [],
+      "fieldSources": [
+        {
+          "fieldKey": "address_zh",
+          "sourceId": "iam_nature",
+          "evidenceUrl": "https://www.iam.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T14:30:00Z",
+          "notes": "核對市政署官方資訊：澳門路環石排灣馬路。"
+        },
+        {
+          "fieldKey": "opening_hours",
+          "sourceId": "iam_nature",
+          "evidenceUrl": "https://www.iam.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T14:30:00Z",
+          "notes": "郊野公園每日 06:00-22:00；大熊貓館 10:00-13:00 及 14:00-17:00，逢星期一休館。"
+        },
+        {
+          "fieldKey": "coordinates",
+          "sourceId": "open_geo_osm_wikidata",
+          "evidenceUrl": "https://www.openstreetmap.org/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T14:30:00Z",
+          "notes": "WGS84 座標 22.12679, 113.55797。"
         }
       ]
     },

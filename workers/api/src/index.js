@@ -7,8 +7,13 @@ import {
   buildPlaceQueries
 } from "./queries.js";
 import { generateGroundedAnswer } from "./ai.js";
+import { createRateLimiter, getClientIdentifier } from "./ratelimit.js";
 
 const { Client } = pg;
+const rateLimiter = createRateLimiter();
+
+const AI_RATE_LIMIT = { limit: 20, windowMs: 60_000 };
+const PLACES_RATE_LIMIT = { limit: 120, windowMs: 60_000 };
 
 const JSON_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
@@ -229,6 +234,25 @@ export default {
         }, 405, { Allow: "POST, OPTIONS" });
       }
 
+      const aiLimit = rateLimiter.check(
+        `ai:${getClientIdentifier(request)}`,
+        AI_RATE_LIMIT
+      );
+
+      if (!aiLimit.allowed) {
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "TOO_MANY_REQUESTS",
+            message: "查詢過於頻繁，請稍候再試。"
+          }
+        }, 429, {
+          "Retry-After": String(aiLimit.retryAfterSeconds),
+          "X-RateLimit-Limit": String(aiLimit.limit),
+          "X-RateLimit-Remaining": "0"
+        });
+      }
+
       let body = null;
       try {
         body = await request.json();
@@ -329,6 +353,27 @@ export default {
     }
 
     const detailPathId = extractPlaceIdPath(url.pathname);
+
+    if (url.pathname === "/api/v1/places" || detailPathId !== null) {
+      const placesLimit = rateLimiter.check(
+        `places:${getClientIdentifier(request)}`,
+        PLACES_RATE_LIMIT
+      );
+
+      if (!placesLimit.allowed) {
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "TOO_MANY_REQUESTS",
+            message: "請求過於頻繁，請稍候再試。"
+          }
+        }, 429, {
+          "Retry-After": String(placesLimit.retryAfterSeconds),
+          "X-RateLimit-Limit": String(placesLimit.limit),
+          "X-RateLimit-Remaining": "0"
+        });
+      }
+    }
 
     if (detailPathId !== null) {
       const parsedId = parsePlaceId(detailPathId);

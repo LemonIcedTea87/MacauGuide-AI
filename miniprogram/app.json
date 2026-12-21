@@ -3,7 +3,9 @@
     "pages/index/index",
     "pages/search/search",
     "pages/detail/detail",
-    "pages/assistant/assistant"
+    "pages/assistant/assistant",
+    "pages/map/map",
+    "pages/favorites/favorites"
   ],
   "window": {
     "navigationBarTitleText": "MacauGuide AI",

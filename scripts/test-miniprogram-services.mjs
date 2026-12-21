@@ -11,6 +11,13 @@ const {
   fetchPlaces,
   resetCatalogState
 } = require("../miniprogram/services/places.js");
+const { toWeChatMapCoords } = require("../miniprogram/services/geo.js");
+const {
+  isFavorite,
+  listFavorites,
+  removeFavorite,
+  toggleFavorite
+} = require("../miniprogram/services/favorites.js");
 
 function mockRequester(handler) {
   return options => {
@@ -334,4 +341,58 @@ test("askAiAssistant sends POST request and normalizes grounded places and citat
   assert.equal(res.result.matchedPlaces[0].symbol, "🏢");
   assert.equal(res.result.citations[0].fieldLabel, "地址");
   assert.equal(res.result.citations[0].checkedDate, "2026-12-21");
+});
+
+test("toWeChatMapCoords converts WGS84 once and never double-converts GCJ-02", () => {
+  const fromWgs = toWeChatMapCoords({
+    latitude: "22.1975000",
+    longitude: "113.5405600",
+    coordinateSystem: "WGS84"
+  });
+  assert.ok(fromWgs);
+  assert.equal(fromWgs.coordinateSystem, "GCJ-02");
+  assert.equal(fromWgs.convertedFrom, "WGS84");
+  assert.notEqual(fromWgs.latitude, 22.1975);
+  assert.ok(Math.abs(fromWgs.latitude - 22.1975) < 0.01);
+
+  const fromGcj = toWeChatMapCoords({
+    latitude: 22.195,
+    longitude: 113.545,
+    coordinateSystem: "GCJ-02"
+  });
+  assert.deepEqual(fromGcj, {
+    latitude: 22.195,
+    longitude: 113.545,
+    coordinateSystem: "GCJ-02",
+    convertedFrom: null
+  });
+
+  // Missing coordinateSystem or null coords must return null instead of guessing.
+  assert.equal(toWeChatMapCoords({ latitude: 22.19, longitude: 113.54, coordinateSystem: null }), null);
+  assert.equal(toWeChatMapCoords({ latitude: null, longitude: null, coordinateSystem: null }), null);
+});
+
+test("favorites service toggles, lists, and removes places cleanly", () => {
+  const mem = new Map();
+  const storage = {
+    get: k => mem.get(k),
+    set: (k, v) => mem.set(k, v)
+  };
+
+  assert.deepEqual(listFavorites(storage), []);
+  assert.equal(isFavorite("ruins_of_st_paul", storage), false);
+
+  const added = toggleFavorite({
+    id: "ruins_of_st_paul",
+    name: "大三巴牌坊",
+    categoryLabel: "歷史文化",
+    district: "澳門半島"
+  }, storage);
+  assert.equal(added.saved, true);
+  assert.equal(isFavorite("ruins_of_st_paul", storage), true);
+  assert.equal(listFavorites(storage).length, 1);
+
+  const removed = removeFavorite("ruins_of_st_paul", storage);
+  assert.equal(removed.length, 0);
+  assert.equal(isFavorite("ruins_of_st_paul", storage), false);
 });

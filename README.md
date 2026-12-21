@@ -13,9 +13,10 @@ An AI-powered information platform for Macau residents and visitors.
 
 - Tourist and resident modes
 - Cloud API client (`miniprogram/config/api.js`, `miniprogram/services/api.js`, `miniprogram/services/places.js`) connected to the deployed Cloudflare Worker API
-- Home, search results, place detail, and grounded AI assistant pages with loading, empty, network-error/retry, and clearly labeled demo-fallback states
+- Home, search results, place detail, grounded AI assistant, map exploration (WGS84 → GCJ-02 conversion for WeChat `<map>`), and local favorites pages with loading, empty, network-error/retry, and clearly labeled demo-fallback states
 - Grounded AI smart search (`POST /api/v1/ai/search`) powered by Cloudflare Workers AI (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`) strictly grounded in verified Neon records, returning official source citations and refusing to fabricate when data is insufficient
-- Keyword, category, and area filtering with result count and reset filters
+- Per-IP sliding-window rate limiting on API endpoints (`120/min` places, `20/min` AI search)
+- Keyword, category, and area filtering across Macao Peninsula, Taipa, and Coloane with result count and reset filters
 
 > All published place records in Neon are backed by verifiable Macau SAR official sources (`data/verified-places.json`), with per-field verification status and check dates. Unverified fields (such as unconfirmed facilities or coordinates) remain empty/unknown rather than being fabricated. Demo fallback is retained strictly for offline/empty-database preview and is explicitly labeled.
 
@@ -32,8 +33,8 @@ An AI-powered information platform for Macau residents and visitors.
 - Cloudflare Worker API: `workers/api/`
 - Neon + Cloudflare setup guide: `docs/neon-cloudflare-setup.md`
 
-The Neon PostgreSQL schema (`database/schema.sql`), seeds, and initial 6 officially verified Macau places (`data/verified-places.json`: 3 tourist, 3 resident, 5 official Macau SAR government sources, 16 field-level source citations) are live on the `production` branch. The Cloudflare Worker API is deployed to Cloudflare Workers (`https://macauguide-api.oitmewpro87yt.workers.dev`), connected to Neon via Cloudflare Hyperdrive, and verified end-to-end on `/health`, `/api/v1/places`, and `/api/v1/places/:placeId`.
+The Neon PostgreSQL schema (`database/schema.sql`), seeds, and 9 officially verified Macau places (`data/verified-places.json`: across Macao Peninsula, Taipa, and Coloane, with 7 official/open-data sources, 31 field-level source citations, and WGS84 coordinates for 8 mapped places) are live on the `production` branch. The Cloudflare Worker API is deployed to Cloudflare Workers (`https://macauguide-api.oitmewpro87yt.workers.dev`), connected to Neon via Cloudflare Hyperdrive, and verified end-to-end on `/health`, `/api/v1/places`, `/api/v1/places/:placeId`, and `/api/v1/ai/search`.
 
 ## Project Status
 
-Development — Neon PostgreSQL live with initial verified Macau places, Cloudflare Worker API (list + detail + grounded AI search endpoints) deployed via Hyperdrive & Workers AI, and WeChat Mini Program connected end-to-end (next: expand verified official dataset, map/favorites features, WeChat MP request domain allowlisting, and production rate limiting).
+Active Development — Full end-to-end MVP live across WeChat Mini Program (Home, Search, Detail, Grounded AI Assistant, Map, Favorites), Cloudflare Workers + Hyperdrive + Workers AI, and Neon PostgreSQL with verified official Macau records (next: expand official dataset, WeChat MP production domain allowlisting, custom domain + Cloudflare WAF rules).
