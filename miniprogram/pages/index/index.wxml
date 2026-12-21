@@ -1,217 +1,212 @@
-<view class="page-shell">
+<view class="page-root">
 
-<!-- Header -->
-<view class="brand-row">
-  <view class="brand">
-    <view class="brand-logo">M</view>
-    <view class="brand-name">
-      <text>MacauGuide</text>
-      <text class="brand-ai"> AI</text>
-    </view>
-  </view>
-  <view class="location-badge">
-    <text>MACAU</text>
-  </view>
-</view>
-
-<!-- Hero -->
-<view class="hero">
-  <text class="hero-title">探索澳門，</text>
-  <text class="hero-title">發現更多可能。</text>
-  <text class="hero-subtitle">
-    Discover Macau, Your Way.
-  </text>
-</view>
-
-<!-- Mode Switch -->
-<view class="mode-switch">
-  <view
-    class="mode-option {{mode === 'tourist' ? 'active' : ''}}"
-    data-mode="tourist"
-    bindtap="onModeChange"
-  >
-    <text>旅客模式</text>
-  </view>
-
-  <view
-    class="mode-option {{mode === 'resident' ? 'active' : ''}}"
-    data-mode="resident"
-    bindtap="onModeChange"
-  >
-    <text>居民模式</text>
-  </view>
-</view>
-
-<!-- Search -->
-<view class="search-box">
-  <text class="search-icon">⌕</text>
-
-  <input
-    class="search-input"
-    placeholder="搜尋景點、設施或服務..."
-    placeholder-class="search-placeholder"
-    value="{{query}}"
-    bindinput="onQueryInput"
-    bindconfirm="onSearchConfirm"
-    confirm-type="search"
-  />
-
-  <text
-    wx:if="{{query}}"
-    class="clear-button"
-    bindtap="onClearSearch"
-  >×</text>
-
-  <view class="search-submit" bindtap="onOpenSearch">
-    <text>搜尋</text>
-  </view>
-</view>
-
-<!-- AI Entry -->
-<view class="ai-card" bindtap="onAiTap">
-  <view class="ai-icon">✦</view>
-
-  <view class="ai-content">
-    <text class="ai-title">AI 智慧搜尋</text>
-    <text class="ai-description">
-      用一句話描述你的需求，讓 AI 幫你探索澳門。
-    </text>
-  </view>
-
-  <text class="ai-arrow">›</text>
-</view>
-
-<!-- Categories -->
-<view class="section-header">
-  <text class="section-title">探索分類</text>
-</view>
-
-<scroll-view scroll-x class="category-scroll">
-  <view class="category-list">
-    <view
-      wx:for="{{categories}}"
-      wx:key="id"
-      class="category-chip {{selectedCategory === item.id ? 'category-active' : ''}}"
-      data-category="{{item.id}}"
-      bindtap="onCategoryTap"
-    >
-      <text>{{item.label}}</text>
-    </view>
-  </view>
-</scroll-view>
-
-<!-- Recommendations -->
-<view class="section-header results-header">
-  <view>
-    <text class="section-title">
-      {{mode === 'tourist' ? '推薦探索' : '生活資訊'}}
-    </text>
-    <text class="results-count" wx:if="{{loading}}">
-      正在載入地點資料...
-    </text>
-    <text class="results-count" wx:elif="{{errorMessage}}">
-      暫時無法載入雲端資料
-    </text>
-    <text class="results-count" wx:else>
-      {{resultCount}} 個{{isDemoData ? '示範地點' : '地點'}}
-    </text>
-  </view>
-  <view class="view-all" bindtap="onViewAllTap">
-    <text>查看全部 ›</text>
-  </view>
-</view>
-
-<!-- Demo / Offline Banner -->
-<view wx:if="{{!loading && !errorMessage && isDemoData}}" class="status-banner">
-  <text class="status-banner-text">{{dataNotice}}</text>
-  <view wx:if="{{offlineDemoMode}}" class="status-banner-action" bindtap="onRetryTap">
-    <text>重新連線雲端</text>
-  </view>
-</view>
-
-<!-- Loading State -->
-<view wx:if="{{loading}}" class="state-card">
-  <text class="state-title">載入中...</text>
-  <text class="state-description">正在從雲端 API 取得最新澳門地點資訊。</text>
-</view>
-
-<!-- Error State -->
-<view wx:elif="{{errorMessage}}" class="state-card error-card">
-  <text class="state-title">連線失敗</text>
-  <text class="state-description">{{errorMessage}}</text>
-  <view class="state-actions">
-    <view class="action-primary" bindtap="onRetryTap">
-      <text>重新載入</text>
-    </view>
-    <view class="action-secondary" bindtap="onUseDemoFallbackTap">
-      <text>檢視示範資料</text>
-    </view>
-  </view>
-</view>
-
-<!-- Place Cards -->
-<view wx:elif="{{visiblePlaces.length > 0}}" class="place-list">
-
-  <view
-    wx:for="{{visiblePlaces}}"
-    wx:key="id"
-    class="place-card"
-    data-id="{{item.id}}"
-    data-demo="{{item.isDemo ? '1' : '0'}}"
-    bindtap="onPlaceTap"
-  >
-    <view class="place-cover cover-{{item.coverTone}}">
-      <text class="place-symbol">{{item.symbol}}</text>
-      <text class="sample-label status-{{item.statusTone}}">{{item.badgeLabel}}</text>
+  <!-- Azulejo Cobalt Header Band -->
+  <view class="azulejo-hero azulejo-surface">
+    <view class="hero-top">
+      <view class="brand">
+        <view class="brand-tile">M</view>
+        <view class="brand-meta">
+          <view class="brand-title-row">
+            <text class="brand-name">MacauGuide</text>
+            <text class="brand-ai">AI</text>
+          </view>
+          <text class="brand-tagline">澳門葡韻 · 可追溯官方城市指南</text>
+        </view>
+      </view>
+      <view class="edition-pill">
+        <text>MACAU</text>
+      </view>
     </view>
 
-    <view class="place-info">
-      <text class="place-name">{{item.name}}</text>
-
-      <text class="place-category">
-        {{item.categoryLabel}}
-      </text>
-
-      <text class="place-district">
-        {{item.district}}
-      </text>
-
-      <text class="place-description">
-        {{item.summary}}
-      </text>
+    <!-- Mode Switch inside Hero -->
+    <view class="mode-switch">
+      <view
+        class="mode-option {{mode === 'tourist' ? 'active' : ''}}"
+        data-mode="tourist"
+        bindtap="onModeChange"
+      >
+        <text>旅客探索</text>
+      </view>
+      <view
+        class="mode-option {{mode === 'resident' ? 'active' : ''}}"
+        data-mode="resident"
+        bindtap="onModeChange"
+      >
+        <text>居民生活</text>
+      </view>
     </view>
-
-    <text class="place-arrow">›</text>
   </view>
 
-</view>
+  <!-- Main Content -->
+  <view class="page-shell">
 
-<!-- Empty State -->
-<view wx:else class="empty-state">
-  <text class="empty-icon">⌕</text>
-  <text class="empty-title">找不到相關地點</text>
-  <text class="empty-description">
-    試試其他關鍵字或分類。
-  </text>
-</view>
+    <!-- Floating Search Pill -->
+    <view class="search-box">
+      <text class="search-icon">⌕</text>
+      <input
+        class="search-input"
+        placeholder="搜尋景點、圖書館、公園或服務..."
+        placeholder-class="search-placeholder"
+        value="{{query}}"
+        bindinput="onQueryInput"
+        bindconfirm="onSearchConfirm"
+        confirm-type="search"
+      />
+      <text
+        wx:if="{{query}}"
+        class="clear-button"
+        bindtap="onClearSearch"
+      >×</text>
+      <view class="search-submit" bindtap="onOpenSearch">
+        <text>搜尋</text>
+      </view>
+    </view>
 
-<!-- Data Notice -->
-<view class="data-notice">
-  <text>{{dataNotice}}</text>
-</view>
+    <!-- Grounded AI Entry Card with Quick Prompts -->
+    <view class="ai-card">
+      <view class="ai-main" bindtap="onAiTap">
+        <view class="ai-icon">✦</view>
+        <view class="ai-content">
+          <view class="ai-title-row">
+            <text class="ai-title">AI 智慧搜尋</text>
+            <text class="ai-tag">官方資料接地</text>
+          </view>
+          <text class="ai-description">直接提問開放時間、地址或搬遷資訊，附來源依據</text>
+        </view>
+        <text class="ai-arrow">›</text>
+      </view>
+      <view class="ai-quick-row">
+        <view
+          wx:for="{{quickAiPrompts}}"
+          wx:key="label"
+          class="ai-quick-chip"
+          data-query="{{item.query}}"
+          bindtap="onQuickAiPromptTap"
+        >
+          <text>「{{item.label}}」</text>
+        </view>
+      </view>
+    </view>
 
-</view>
+    <!-- Categories -->
+    <scroll-view scroll-x class="category-scroll">
+      <view class="category-list">
+        <view
+          wx:for="{{categories}}"
+          wx:key="id"
+          class="category-chip {{selectedCategory === item.id ? 'category-active' : ''}}"
+          data-category="{{item.id}}"
+          bindtap="onCategoryTap"
+        >
+          <text>{{item.label}}</text>
+        </view>
+      </view>
+    </scroll-view>
 
-<!-- Bottom Navigation -->
-<view class="bottom-nav">
-<view
-  wx:for="{{navItems}}"
-  wx:key="id"
-  class="nav-item {{item.id === 'home' ? 'nav-active' : ''}}"
-  data-tab="{{item.id}}"
-  bindtap="onNavTap"
->
-  <text class="nav-icon">{{item.icon}}</text>
-  <text class="nav-label">{{item.label}}</text>
-</view>
+    <!-- Section Header -->
+    <view class="results-header">
+      <view>
+        <text class="section-title">
+          {{mode === 'tourist' ? '精選澳門探索' : '社區生活與服務'}}
+        </text>
+        <text class="results-count" wx:if="{{loading}}">正在載入最新地點...</text>
+        <text class="results-count" wx:elif="{{errorMessage}}">暫時無法連接雲端</text>
+        <text class="results-count" wx:else>{{resultCount}} 個{{isDemoData ? '示範地點' : '已核實地點'}}</text>
+      </view>
+      <view class="view-all" bindtap="onViewAllTap">
+        <text>進階篩選 ›</text>
+      </view>
+    </view>
+
+    <!-- Demo / Offline Banner -->
+    <view wx:if="{{!loading && !errorMessage && isDemoData}}" class="status-banner">
+      <text class="status-banner-text">{{dataNotice}}</text>
+      <view wx:if="{{offlineDemoMode}}" class="status-banner-action" bindtap="onRetryTap">
+        <text>重新連線雲端</text>
+      </view>
+    </view>
+
+    <!-- Loading State -->
+    <view wx:if="{{loading}}" class="state-card">
+      <text class="state-title">載入中...</text>
+      <text class="state-description">正在從雲端 API 取得最新澳門地點資訊。</text>
+    </view>
+
+    <!-- Error State -->
+    <view wx:elif="{{errorMessage}}" class="state-card error-card">
+      <text class="state-title">連線失敗</text>
+      <text class="state-description">{{errorMessage}}</text>
+      <view class="state-actions">
+        <view class="action-primary" bindtap="onRetryTap">
+          <text>重新載入</text>
+        </view>
+        <view class="action-secondary" bindtap="onUseDemoFallbackTap">
+          <text>檢視示範資料</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- Place Cards -->
+    <view wx:elif="{{visiblePlaces.length > 0}}" class="place-list">
+      <view
+        wx:for="{{visiblePlaces}}"
+        wx:key="id"
+        class="place-card"
+        data-id="{{item.id}}"
+        data-demo="{{item.isDemo ? '1' : '0'}}"
+        bindtap="onPlaceTap"
+      >
+        <view class="place-cover cover-{{item.coverTone}}">
+          <image
+            wx:if="{{item.imageUrl}}"
+            class="place-photo"
+            src="{{item.imageUrl}}"
+            mode="aspectFill"
+            lazy-load
+            data-id="{{item.id}}"
+            binderror="onImageError"
+          />
+          <text wx:else class="place-symbol">{{item.symbol}}</text>
+          <text class="sample-label {{item.imageUrl ? 'photo-badge' : ''}} status-{{item.statusTone}}">{{item.badgeLabel}}</text>
+        </view>
+
+        <view class="place-info">
+          <view class="place-name-row">
+            <text class="place-name">{{item.name}}</text>
+            <view
+              class="card-fav-btn {{item.isFavorited ? 'card-fav-active' : ''}}"
+              data-id="{{item.id}}"
+              catchtap="onToggleCardFavorite"
+            >
+              <text>{{item.isFavorited ? '♥' : '♡'}}</text>
+            </view>
+          </view>
+
+          <view class="place-meta-row">
+            <text class="place-category">{{item.categoryLabel}}</text>
+            <text class="meta-dot">·</text>
+            <text class="place-district">{{item.district}}</text>
+          </view>
+
+          <text class="place-description">{{item.summary}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- Empty State -->
+    <view wx:else class="empty-state">
+      <text class="empty-icon">⌕</text>
+      <text class="empty-title">找不到相關地點</text>
+      <text class="empty-description">試試其他關鍵字、切換分類，或交給 AI 助手幫你查。</text>
+    </view>
+
+    <!-- Data Notice -->
+    <view class="data-notice">
+      <text>{{dataNotice}}</text>
+    </view>
+
+  </view>
+
+  <tab-bar active="home" favoriteCount="{{favoriteCount}}" />
+
 </view>

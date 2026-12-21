@@ -54,6 +54,8 @@ CREATE TABLE IF NOT EXISTS places (
   summary_zh TEXT,
   description_zh TEXT,
   address_zh TEXT,
+  image_url TEXT,
+  image_credit TEXT,
   latitude NUMERIC(10, 7),
   longitude NUMERIC(10, 7),
   coordinate_system TEXT

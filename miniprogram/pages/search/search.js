@@ -9,10 +9,26 @@ const {
   filterDemoPlaces
 } = require("../../services/places");
 
+const {
+  listFavorites,
+  toggleFavorite
+} = require("../../services/favorites");
+
+function attachFavoriteFlags(places, favorites) {
+  const favSet = {};
+  (favorites || []).forEach(item => {
+    favSet[item.id] = true;
+  });
+
+  return (places || []).map(place => ({
+    ...place,
+    isFavorited: Boolean(favSet[place.id])
+  }));
+}
+
 Page({
   data: {
     mode: "tourist",
-    modeLabel: "旅客模式",
     query: "",
     selectedCategory: "all",
     selectedDistrict: "all",
@@ -31,26 +47,32 @@ Page({
     this._requestSeq = 0;
     this._searchTimer = null;
 
-    const mode = options.mode === "resident" ? "resident" : "tourist";
-    const categories = mode === "tourist"
-      ? TOURIST_CATEGORIES
-      : RESIDENT_CATEGORIES;
+    const app = getApp();
+    const fallbackMode = app && typeof app.getMode === "function" ? app.getMode() : "tourist";
+    const mode = options.mode === "resident"
+      ? "resident"
+      : (options.mode === "tourist" ? "tourist" : fallbackMode);
 
+    const categories = mode === "tourist" ? TOURIST_CATEGORIES : RESIDENT_CATEGORIES;
     const requestedCategory = options.category || "all";
-    const validCategory = categories.some(
-      item => item.id === requestedCategory
-    );
+    const validCategory = categories.some(item => item.id === requestedCategory);
 
     this.setData({
       mode,
-      modeLabel: mode === "tourist" ? "旅客模式" : "居民模式",
-      query: options.query || "",
+      query: options.query ? decodeURIComponent(options.query) : "",
       selectedCategory: validCategory ? requestedCategory : "all",
       selectedDistrict: "all",
       categories,
       districts: [{ id: "all", label: "全部地區" }]
     }, () => {
       this.loadPlaces({ refreshDistricts: true });
+    });
+  },
+
+  onShow() {
+    const favorites = listFavorites();
+    this.setData({
+      results: attachFavoriteFlags(this.data.results, favorites)
     });
   },
 
@@ -64,20 +86,19 @@ Page({
   onModeChange(e) {
     const mode = e.currentTarget.dataset.mode;
 
-    if (
-      (mode !== "tourist" && mode !== "resident") ||
-      mode === this.data.mode
-    ) {
+    if ((mode !== "tourist" && mode !== "resident") || mode === this.data.mode) {
       return;
     }
 
-    const categories = mode === "tourist"
-      ? TOURIST_CATEGORIES
-      : RESIDENT_CATEGORIES;
+    const app = getApp();
+    if (app && typeof app.setMode === "function") {
+      app.setMode(mode);
+    }
+
+    const categories = mode === "tourist" ? TOURIST_CATEGORIES : RESIDENT_CATEGORIES;
 
     this.setData({
       mode,
-      modeLabel: mode === "tourist" ? "旅客模式" : "居民模式",
       selectedCategory: "all",
       selectedDistrict: "all",
       categories,
@@ -190,15 +211,19 @@ Page({
 
     const seq = (this._requestSeq || 0) + 1;
     this._requestSeq = seq;
+    const favorites = listFavorites();
 
     if (offlineDemoMode) {
       const demoAll = filterDemoPlaces({ audience: mode });
-      const demoFiltered = filterDemoPlaces({
-        audience: mode,
-        query,
-        categoryId: selectedCategory,
-        districtId: selectedDistrict
-      });
+      const demoFiltered = attachFavoriteFlags(
+        filterDemoPlaces({
+          audience: mode,
+          query,
+          categoryId: selectedCategory,
+          districtId: selectedDistrict
+        }),
+        favorites
+      );
 
       this.setData({
         results: demoFiltered,
@@ -243,12 +268,12 @@ Page({
     const nextData = {
       loading: false,
       errorMessage: "",
-      results: result.items,
+      results: attachFavoriteFlags(result.items, favorites),
       resultCount: result.total,
       isDemoData: result.isDemo,
       dataNotice: result.isDemo
         ? result.notice
-        : "資料來自雲端 API，請留意各欄位的核實狀態與來源日期。"
+        : "資料來自澳門官方核實資料庫，請留意各欄位的核實狀態與來源日期。"
     };
 
     if (result.isDemo) {
@@ -259,6 +284,38 @@ Page({
     }
 
     this.setData(nextData);
+  },
+
+  onToggleCardFavorite(e) {
+    const id = e.currentTarget.dataset.id;
+    const place = this.data.results.find(item => item.id === id);
+
+    if (!place) {
+      return;
+    }
+
+    const res = toggleFavorite(place);
+    this.setData({
+      results: attachFavoriteFlags(this.data.results, res.items)
+    });
+
+    wx.showToast({
+      title: res.saved ? "已加入收藏" : "已取消收藏",
+      icon: "none"
+    });
+  },
+
+  onImageError(e) {
+    const id = e.currentTarget.dataset.id;
+    if (!id) {
+      return;
+    }
+
+    this.setData({
+      results: this.data.results.map(item =>
+        item.id === id ? { ...item, imageUrl: "" } : item
+      )
+    });
   },
 
   onPlaceTap(e) {

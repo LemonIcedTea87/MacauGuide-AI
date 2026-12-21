@@ -1,141 +1,171 @@
-<view class="page-shell">
+<view class="assistant-page">
 
-  <view class="page-heading">
-    <view class="heading-badge">
-      <text class="heading-badge-icon">✦</text>
-      <text>GROUNDED AI</text>
+  <!-- Top Controls -->
+  <view class="top-controls">
+    <view class="top-row">
+      <view class="scope-switch">
+        <view
+          class="scope-option {{audience === 'all' ? 'active' : ''}}"
+          data-audience="all"
+          bindtap="onAudienceChange"
+        >
+          <text>全部範圍</text>
+        </view>
+        <view
+          class="scope-option {{audience === 'tourist' ? 'active' : ''}}"
+          data-audience="tourist"
+          bindtap="onAudienceChange"
+        >
+          <text>旅客</text>
+        </view>
+        <view
+          class="scope-option {{audience === 'resident' ? 'active' : ''}}"
+          data-audience="resident"
+          bindtap="onAudienceChange"
+        >
+          <text>居民</text>
+        </view>
+      </view>
+      <view wx:if="{{messages.length > 0}}" class="reset-chat-btn" bindtap="onClearConversation">
+        <text>清空</text>
+      </view>
     </view>
-    <text class="page-title">AI 智慧搜尋</text>
-    <text class="page-subtitle">只根據已核實的澳門官方地點資料作答，並附上來源出處；找不到依據時不會自行編造。</text>
   </view>
 
-  <view class="mode-switch">
-    <view
-      class="mode-option {{audience === 'all' ? 'active' : ''}}"
-      data-audience="all"
-      bindtap="onAudienceChange"
-    >
-      <text>全部範圍</text>
-    </view>
-    <view
-      class="mode-option {{audience === 'tourist' ? 'active' : ''}}"
-      data-audience="tourist"
-      bindtap="onAudienceChange"
-    >
-      <text>旅客模式</text>
-    </view>
-    <view
-      class="mode-option {{audience === 'resident' ? 'active' : ''}}"
-      data-audience="resident"
-      bindtap="onAudienceChange"
-    >
-      <text>居民模式</text>
-    </view>
-  </view>
+  <!-- Scrollable Chat Stream -->
+  <scroll-view
+    scroll-y
+    class="chat-scroll"
+    scroll-into-view="{{scrollTarget}}"
+    scroll-with-animation
+  >
+    <view class="chat-inner">
 
-  <view class="composer-card">
-    <textarea
-      class="composer-input"
-      placeholder="例如：大三巴星期二幾點休館？政府綜合服務大樓搬去邊度？"
-      placeholder-class="composer-placeholder"
+      <!-- Welcome Empty State -->
+      <view wx:if="{{messages.length === 0}}" class="welcome-card">
+        <view class="welcome-badge">
+          <text>✦ GROUNDED AI</text>
+        </view>
+        <text class="welcome-title">澳門官方資料 AI 助手</text>
+        <text class="welcome-desc">嚴格依據本平台已核實的澳門政府來源資料作答，附帶來源引用；查無依據時誠實告知，絕不編造。</text>
+
+        <view class="welcome-suggestions">
+          <text class="suggestions-label">點選快速提問</text>
+          <view class="suggestion-list">
+            <view
+              wx:for="{{suggestions}}"
+              wx:key="*this"
+              class="suggestion-chip"
+              data-query="{{item}}"
+              bindtap="onSuggestionTap"
+            >
+              <text>{{item}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- Conversation Thread -->
+      <view
+        wx:for="{{messages}}"
+        wx:key="id"
+        id="{{item.id}}"
+        class="msg-row {{item.role === 'user' ? 'msg-row-user' : 'msg-row-ai'}}"
+      >
+        <!-- User Bubble -->
+        <view wx:if="{{item.role === 'user'}}" class="user-bubble">
+          <text>{{item.text}}</text>
+        </view>
+
+        <!-- AI Response Bubble -->
+        <view wx:else class="ai-bubble-wrap">
+          <view wx:if="{{item.loading}}" class="ai-bubble ai-loading">
+            <text class="ai-loading-title">正在檢索官方地點資料...</text>
+            <text class="ai-loading-sub">比對已核實資料庫並整理來源依據</text>
+          </view>
+
+          <view wx:elif="{{item.errorMessage}}" class="ai-bubble ai-error">
+            <text class="ai-error-title">查詢失敗</text>
+            <text class="ai-error-desc">{{item.errorMessage}}</text>
+            <view class="ai-retry-btn" data-query="{{item.query}}" bindtap="onRetryMessageTap">
+              <text>重新查詢</text>
+            </view>
+          </view>
+
+          <view wx:elif="{{item.result}}" class="ai-bubble {{item.result.sufficientData ? 'ai-verified' : 'ai-insufficient'}}">
+            <view class="ai-bubble-head">
+              <text class="mode-pill pill-{{item.result.modeTone}}">{{item.result.modeLabel}}</text>
+              <view class="copy-answer-btn" data-text="{{item.result.answer}}" bindtap="onCopyAnswerTap">
+                <text>複製回答</text>
+              </view>
+            </view>
+
+            <text class="ai-answer-text">{{item.result.answer}}</text>
+
+            <!-- Clickable Related Places -->
+            <view wx:if="{{item.result.matchedPlaces.length > 0}}" class="bubble-places">
+              <view
+                wx:for="{{item.result.matchedPlaces}}"
+                wx:for-item="place"
+                wx:key="id"
+                class="mini-place-card"
+                data-id="{{place.id}}"
+                bindtap="onPlaceTap"
+              >
+                <image
+                  wx:if="{{place.imageUrl}}"
+                  class="mini-place-photo"
+                  src="{{place.imageUrl}}"
+                  mode="aspectFill"
+                  lazy-load
+                />
+                <text wx:else class="mini-place-symbol">{{place.symbol}}</text>
+                <view class="mini-place-info">
+                  <text class="mini-place-name">{{place.name}}</text>
+                  <text class="mini-place-meta">{{place.categoryLabel}} · {{place.district}}</text>
+                </view>
+                <text class="mini-place-arrow">›</text>
+              </view>
+            </view>
+
+            <!-- Official Citations -->
+            <view wx:if="{{item.result.citations.length > 0}}" class="bubble-citations">
+              <text class="citations-heading">引用官方來源（{{item.result.citations.length}}）</text>
+              <view
+                wx:for="{{item.result.citations}}"
+                wx:for-item="cite"
+                wx:key="index"
+                class="citation-line"
+              >
+                <text>· {{cite.placeName}}（{{cite.fieldLabel}}）：{{cite.sourceName}}{{cite.checkedDate ? ' · ' + cite.checkedDate : ''}}</text>
+              </view>
+            </view>
+
+            <text class="ai-disclaimer">{{item.result.disclaimer}}</text>
+          </view>
+        </view>
+      </view>
+
+    </view>
+  </scroll-view>
+
+  <!-- Fixed Input Dock above Tab Bar -->
+  <view class="input-dock">
+    <input
+      class="dock-input"
+      placeholder="輸入想查詢的澳門景點、時間或地址..."
+      placeholder-class="dock-placeholder"
       value="{{query}}"
       maxlength="200"
-      auto-height
+      confirm-type="send"
       bindinput="onQueryInput"
       bindconfirm="onSubmitTap"
     />
-    <view class="composer-footer">
-      <text class="char-count">{{query.length}}/200</text>
-      <view class="composer-actions">
-        <view wx:if="{{query}}" class="clear-btn" bindtap="onClearQuery">
-          <text>清除</text>
-        </view>
-        <view class="submit-btn {{loading ? 'submit-disabled' : ''}}" bindtap="onSubmitTap">
-          <text>{{loading ? '查詢中...' : '送出提問'}}</text>
-        </view>
-      </view>
+    <view class="dock-send {{loading ? 'dock-send-disabled' : ''}}" bindtap="onSubmitTap">
+      <text>{{loading ? '...' : '送出'}}</text>
     </view>
   </view>
 
-  <view class="suggestions-section">
-    <text class="section-caption">試試這樣問</text>
-    <view class="suggestion-list">
-      <view
-        wx:for="{{suggestions}}"
-        wx:key="*this"
-        class="suggestion-chip"
-        data-query="{{item}}"
-        bindtap="onSuggestionTap"
-      >
-        <text>{{item}}</text>
-      </view>
-    </view>
-  </view>
-
-  <view wx:if="{{loading}}" class="state-card">
-    <text class="state-title">正在檢索澳門官方地點資料...</text>
-    <text class="state-description">系統正比對已核實資料庫並整理附來源的回答。</text>
-  </view>
-
-  <view wx:elif="{{errorMessage}}" class="state-card error-card">
-    <text class="state-title">查詢失敗</text>
-    <text class="state-description">{{errorMessage}}</text>
-    <view class="retry-btn" bindtap="onRetryTap">
-      <text>重新查詢</text>
-    </view>
-  </view>
-
-  <view wx:elif="{{result}}" class="result-wrapper">
-
-    <view class="answer-card {{result.sufficientData ? 'answer-verified' : 'answer-pending'}}">
-      <view class="answer-header">
-        <text class="answer-badge badge-{{result.modeTone}}">{{result.modeLabel}}</text>
-        <text class="answer-query-echo">「{{lastSubmittedQuery}}」</text>
-      </view>
-      <text class="answer-body">{{result.answer}}</text>
-      <text class="answer-disclaimer">{{result.disclaimer}}</text>
-    </view>
-
-    <view wx:if="{{result.matchedPlaces.length > 0}}" class="result-section">
-      <text class="section-title">相關地點（點擊查看詳情）</text>
-      <view class="place-list">
-        <view
-          wx:for="{{result.matchedPlaces}}"
-          wx:key="id"
-          class="place-card"
-          data-id="{{item.id}}"
-          bindtap="onPlaceTap"
-        >
-          <view class="place-cover cover-{{item.coverTone}}">
-            <text class="place-symbol">{{item.symbol}}</text>
-            <text class="sample-label status-{{item.statusTone}}">{{item.badgeLabel}}</text>
-          </view>
-          <view class="place-info">
-            <text class="place-name">{{item.name}}</text>
-            <text class="place-category">{{item.categoryLabel}} · {{item.district}}</text>
-            <text class="place-description">{{item.summary}}</text>
-          </view>
-          <text class="place-arrow">›</text>
-        </view>
-      </view>
-    </view>
-
-    <view wx:if="{{result.citations.length > 0}}" class="result-section">
-      <text class="section-title">引用官方來源</text>
-      <view class="citation-card">
-        <view
-          wx:for="{{result.citations}}"
-          wx:key="index"
-          class="citation-row"
-        >
-          <text class="citation-main">{{item.placeName}} · {{item.fieldLabel}}</text>
-          <text class="citation-meta">
-            {{item.sourceName}}{{item.publisher ? '（' + item.publisher + '）' : ''}}{{item.checkedDate ? ' · 核實日期 ' + item.checkedDate : ''}}
-          </text>
-        </view>
-      </view>
-    </view>
-
-  </view>
+  <tab-bar active="assistant" />
 
 </view>

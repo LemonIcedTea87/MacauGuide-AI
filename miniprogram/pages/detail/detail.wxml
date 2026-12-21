@@ -1,7 +1,7 @@
 <view wx:if="{{loading}}" class="state-page">
   <view class="state-card">
     <text class="state-title">正在載入地點詳情...</text>
-    <text class="state-description">正在從雲端取得最新地點介紹、開放時間與來源紀錄。</text>
+    <text class="state-description">正在從雲端取得最新地點介紹、開放時間與官方來源紀錄。</text>
   </view>
 </view>
 
@@ -22,9 +22,29 @@
 
 <view wx:elif="{{hasPlace}}" class="page">
 
-  <view class="place-hero cover-{{place.coverTone}}">
-    <text class="hero-symbol">{{place.symbol}}</text>
-    <view class="demo-badge badge-{{place.statusTone}}">{{place.heroBadgeLabel}}</view>
+  <!-- Azulejo Hero Banner / Real On-Site Photo -->
+  <view class="place-hero {{place.imageUrl ? 'place-hero-photo' : 'cover-' + place.coverTone}}">
+    <image
+      wx:if="{{place.imageUrl}}"
+      class="hero-photo"
+      src="{{place.imageUrl}}"
+      mode="aspectFill"
+      bindtap="onPreviewImage"
+      binderror="onHeroImageError"
+    />
+    <view wx:if="{{place.imageUrl}}" class="hero-scrim"></view>
+    <text wx:else class="hero-symbol">{{place.symbol}}</text>
+    <view class="hero-badges">
+      <view wx:if="{{place.openingStatus}}" class="live-status-pill live-{{place.openingStatus.tone}}">
+        <text class="live-dot">●</text>
+        <text>{{place.openingStatus.badgeText}}</text>
+      </view>
+      <view class="demo-badge badge-{{place.statusTone}}">{{place.heroBadgeLabel}}</view>
+    </view>
+  </view>
+
+  <view wx:if="{{place.imageUrl && place.imageCredit}}" class="photo-credit-bar">
+    <text>實地相片來源：{{place.imageCredit}}（點擊圖片可放大檢視）</text>
   </view>
 
   <view class="content">
@@ -34,29 +54,34 @@
         <text wx:if="{{place.nameEn || place.namePt}}" class="place-alt-name">
           {{place.nameEn}}{{place.nameEn && place.namePt ? ' · ' : ''}}{{place.namePt}}
         </text>
-        <text class="place-category">{{place.categoryLabel}}</text>
+        <text class="place-category">{{place.categoryLabel}} · {{place.district}}</text>
       </view>
-      <view class="district-badge">{{place.district}}</view>
     </view>
 
+    <!-- Quick Action Bar -->
     <view class="quick-actions">
       <view class="quick-action-btn {{isFavorited ? 'quick-action-active' : ''}}" bindtap="onToggleFavorite">
-        <text>{{isFavorited ? '♥ 已收藏' : '♡ 收藏地點'}}</text>
+        <text>{{isFavorited ? '♥ 已收藏' : '♡ 收藏'}}</text>
       </view>
       <view wx:if="{{hasMapCoords}}" class="quick-action-btn quick-action-map" bindtap="onOpenMapLocation">
-        <text>◎ 地圖導航</text>
+        <text>◎ 導航</text>
+      </view>
+      <view wx:if="{{!place.isDemo}}" class="quick-action-btn quick-action-ai" bindtap="onAskAiAboutPlace">
+        <text>✦ 問 AI</text>
       </view>
     </view>
 
+    <!-- Description -->
     <view class="section">
       <text class="section-title">地點介紹</text>
       <text class="description">{{place.description || place.summary || '尚未提供地點介紹。'}}</text>
     </view>
 
+    <!-- Verification Card -->
     <view wx:if="{{!place.isDemo && place.dataStatus === 'verified'}}" class="notice-card verified-card">
       <view class="notice-heading">
         <text class="notice-icon verified-icon">✓</text>
-        <text class="notice-title verified-title">資料已核實</text>
+        <text class="notice-title verified-title">官方來源已核實</text>
       </view>
       <text class="notice-text verified-text">
         此地點已有 {{place.verifiedFieldCount}} 項已核實欄位{{place.lastVerifiedDate ? '，最近核實日期：' + place.lastVerifiedDate : ''}}。出發前仍建議留意最新官方公告。
@@ -79,60 +104,95 @@
       </text>
     </view>
 
+    <!-- Structured Info & Traceability Card -->
     <view class="section information-section">
-      <text class="section-title">資訊完整度</text>
+      <text class="section-title">實用資訊與核實紀錄</text>
 
-      <view class="info-row">
-        <text class="info-label">資料狀態</text>
-        <text class="info-value {{place.statusTone}}">{{place.statusLabel}}</text>
+      <!-- Address with One-Tap Copy -->
+      <view class="info-block">
+        <view class="info-row-head">
+          <text class="info-label">地址</text>
+          <view wx:if="{{place.address}}" class="copy-pill" bindtap="onCopyAddress">
+            <text>複製地址</text>
+          </view>
+        </view>
+        <text class="info-block-value">{{place.address || '尚未提供'}}</text>
       </view>
 
-      <view wx:if="{{place.lastVerifiedDate}}" class="info-row">
-        <text class="info-label">最近核實日期</text>
-        <text class="info-value">{{place.lastVerifiedDate}}</text>
+      <!-- Today's Hours + Collapsible Full Week -->
+      <view class="info-block">
+        <view class="info-row-head">
+          <text class="info-label">開放時間</text>
+          <view wx:if="{{place.openingHours.length > 0}}" class="copy-pill" bindtap="onToggleHours">
+            <text>{{hoursExpanded ? '收合每週時間 ▴' : '展開每週時間 ▾'}}</text>
+          </view>
+        </view>
+
+        <text wx:if="{{place.openingHours.length === 0}}" class="info-block-value muted">尚未核實</text>
+
+        <view wx:else>
+          <view class="today-hours-box">
+            <text class="today-hours-main">{{place.openingStatus.todayLabel}}：{{place.openingStatus.todayHoursText}}</text>
+            <text wx:if="{{place.openingStatus.todayNote}}" class="today-hours-note">{{place.openingStatus.todayNote}}</text>
+          </view>
+
+          <view wx:if="{{hoursExpanded}}" class="weekly-list">
+            <view
+              wx:for="{{place.openingHours}}"
+              wx:key="index"
+              class="weekly-row {{item.isToday ? 'weekly-today' : ''}}"
+            >
+              <view class="weekly-top">
+                <text class="weekly-day">{{item.dayLabel}}{{item.isToday ? '（今日）' : ''}}</text>
+                <text class="weekly-time">{{item.timeLabel}}</text>
+              </view>
+              <text wx:if="{{item.note}}" class="weekly-note">{{item.note}}</text>
+            </view>
+          </view>
+        </view>
       </view>
 
-      <view class="info-row">
-        <text class="info-label">地址</text>
-        <text class="info-value">{{place.address || '尚未提供'}}</text>
-      </view>
-
+      <!-- Coordinates -->
       <view class="info-row">
         <text class="info-label">座標定位</text>
         <text wx:if="{{hasMapCoords}}" class="info-value verified">已核實（{{place.coordinateSystem}}）</text>
-        <text wx:else class="info-value">尚未核實</text>
+        <text wx:else class="info-value muted">尚未核實</text>
       </view>
 
-      <view class="info-row">
-        <text class="info-label">開放時間</text>
-        <text wx:if="{{place.openingHours.length === 0}}" class="info-value">尚未核實</text>
-        <view wx:else class="info-list">
-          <view wx:for="{{place.openingHours}}" wx:key="index" class="info-list-item">
-            <text class="info-list-main">{{item.dayLabel}}：{{item.timeLabel}}</text>
-            <text wx:if="{{item.note}}" class="info-list-note">{{item.note}}</text>
-          </view>
-        </view>
-      </view>
-
-      <view class="info-row">
+      <!-- Facilities -->
+      <view class="info-block">
         <text class="info-label">設施資訊</text>
-        <text wx:if="{{place.facilities.length === 0}}" class="info-value">尚未核實</text>
-        <view wx:else class="info-list">
+        <text wx:if="{{place.facilities.length === 0}}" class="info-block-value muted">尚未核實</text>
+        <view wx:else class="facility-list">
           <view wx:for="{{place.facilities}}" wx:key="id" class="facility-item">
-            <text class="facility-name">{{item.name}}</text>
-            <text class="facility-badge facility-{{item.availabilityTone}}">{{item.availabilityLabel}}</text>
+            <view class="facility-head">
+              <text class="facility-name">{{item.name}}</text>
+              <text class="facility-badge facility-{{item.availabilityTone}}">{{item.availabilityLabel}}</text>
+            </view>
+            <text wx:if="{{item.notes}}" class="facility-notes">{{item.notes}}</text>
           </view>
         </view>
       </view>
 
-      <view class="info-row">
-        <text class="info-label">資料來源</text>
-        <text wx:if="{{place.fieldSources.length === 0}}" class="info-value">尚未連接官方資料</text>
-        <view wx:else class="info-list">
+      <!-- Official Sources with One-Tap Copy URL -->
+      <view class="info-block last-block">
+        <text class="info-label">官方來源引用</text>
+        <text wx:if="{{place.fieldSources.length === 0}}" class="info-block-value muted">尚未連接官方資料</text>
+        <view wx:else class="source-list">
           <view wx:for="{{place.fieldSources}}" wx:key="index" class="source-item">
-            <text class="source-main">{{item.fieldLabel}} · {{item.sourceName}}</text>
+            <view class="source-top">
+              <text class="source-main">{{item.fieldLabel}} · {{item.sourceName}}</text>
+              <view
+                wx:if="{{item.evidenceUrl}}"
+                class="copy-pill"
+                data-url="{{item.evidenceUrl}}"
+                bindtap="onCopySourceUrl"
+              >
+                <text>複製網址</text>
+              </view>
+            </view>
             <text class="source-meta">
-              {{item.verificationLabel}}{{item.publisher ? ' · ' + item.publisher : ''}}{{item.checkedDate ? ' · ' + item.checkedDate : ''}}
+              {{item.verificationLabel}}{{item.publisher ? ' · ' + item.publisher : ''}}{{item.checkedDate ? ' · 核實 ' + item.checkedDate : ''}}
             </text>
           </view>
         </view>
@@ -140,7 +200,7 @@
     </view>
 
     <view class="footer-note">
-      <text>MacauGuide AI · 讓城市資訊更容易取得</text>
+      <text>MacauGuide AI · 澳門葡韻可追溯城市指南</text>
     </view>
   </view>
 

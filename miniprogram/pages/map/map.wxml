@@ -1,7 +1,21 @@
-<view class="map-page">
+<view class="map-fullscreen">
 
-  <view class="top-bar">
-    <view class="mode-switch">
+  <!-- Full-Viewport Interactive Map -->
+  <map
+    id="macau-map"
+    class="map-canvas"
+    latitude="{{centerLat}}"
+    longitude="{{centerLng}}"
+    scale="{{scale}}"
+    markers="{{markers}}"
+    show-location
+    bindmarkertap="onMarkerTap"
+    bindcallouttap="onCalloutTap"
+  />
+
+  <!-- Floating Frosted Top Filter Pill -->
+  <view class="floating-top">
+    <view class="floating-switch">
       <view
         class="mode-option {{audience === 'all' ? 'active' : ''}}"
         data-audience="all"
@@ -24,38 +38,46 @@
         <text>居民</text>
       </view>
     </view>
-  </view>
 
-  <view wx:if="{{loading}}" class="state-wrapper">
-    <view class="state-card">
-      <text class="state-title">正在載入地圖標記...</text>
-      <text class="state-description">正在從雲端取得澳門已核實地點與座標資訊。</text>
+    <view class="floating-meta-row">
+      <view class="count-pill">
+        <text>{{loading ? '載入地圖中...' : '地圖顯示 ' + mappedPlaces.length + ' 個已核實地點'}}</text>
+      </view>
+      <view
+        wx:if="{{!loading && unmappedPlaces.length > 0}}"
+        class="unmapped-pill"
+        bindtap="onToggleUnmapped"
+      >
+        <text>{{unmappedPlaces.length}} 個待補座標 {{showUnmappedList ? '▴' : '▾'}}</text>
+      </view>
     </view>
-  </view>
 
-  <view wx:elif="{{errorMessage}}" class="state-wrapper">
-    <view class="state-card error-card">
-      <text class="state-title">地圖載入失敗</text>
-      <text class="state-description">{{errorMessage}}</text>
-      <view class="primary-btn" bindtap="onRetryTap">
-        <text>重新載入</text>
+    <!-- Expandable Unmapped Places Drawer -->
+    <view wx:if="{{showUnmappedList && unmappedPlaces.length > 0}}" class="unmapped-dropdown">
+      <view
+        wx:for="{{unmappedPlaces}}"
+        wx:key="id"
+        class="unmapped-item"
+        data-id="{{item.id}}"
+        bindtap="onOpenDetailTap"
+      >
+        <text>{{item.symbol}} {{item.name}}（{{item.district}}）</text>
+        <text class="unmapped-arrow">詳情 ›</text>
       </view>
     </view>
   </view>
 
-  <view wx:else class="map-body">
-    <map
-      id="macau-map"
-      class="map-canvas"
-      latitude="{{centerLat}}"
-      longitude="{{centerLng}}"
-      scale="{{scale}}"
-      markers="{{markers}}"
-      show-location
-      bindmarkertap="onMarkerTap"
-      bindcallouttap="onCalloutTap"
-    />
+  <!-- Floating Error Overlay -->
+  <view wx:if="{{errorMessage}}" class="floating-error">
+    <text class="error-title">地圖資料載入失敗</text>
+    <text class="error-desc">{{errorMessage}}</text>
+    <view class="retry-btn" bindtap="onRetryTap">
+      <text>重新載入</text>
+    </view>
+  </view>
 
+  <!-- Floating Bottom Sheet above Tab Bar -->
+  <view wx:elif="{{!loading && mappedPlaces.length > 0}}" class="floating-bottom">
     <scroll-view scroll-x class="place-strip">
       <view class="strip-list">
         <view
@@ -70,43 +92,40 @@
       </view>
     </scroll-view>
 
-    <view wx:if="{{selectedPlace}}" class="preview-card">
-      <view class="preview-header">
-        <view class="preview-title-wrap">
-          <text class="preview-name">{{selectedPlace.name}}</text>
-          <text class="preview-meta">{{selectedPlace.categoryLabel}} · {{selectedPlace.district}} · {{selectedPlace.badgeLabel}}</text>
+    <view wx:if="{{selectedPlace}}" class="sheet-card">
+      <view class="sheet-handle"></view>
+      <view class="sheet-header">
+        <image
+          wx:if="{{selectedPlace.imageUrl}}"
+          class="sheet-thumb"
+          src="{{selectedPlace.imageUrl}}"
+          mode="aspectFill"
+          data-id="{{selectedPlace.id}}"
+          bindtap="onOpenDetailTap"
+        />
+        <view class="sheet-title-wrap">
+          <text class="sheet-name">{{selectedPlace.name}}</text>
+          <text class="sheet-meta">{{selectedPlace.categoryLabel}} · {{selectedPlace.district}} · {{selectedPlace.badgeLabel}}</text>
         </view>
-        <text class="preview-symbol">{{selectedPlace.symbol}}</text>
+        <view
+          class="sheet-fav-btn {{selectedIsFavorited ? 'sheet-fav-active' : ''}}"
+          bindtap="onToggleSelectedFavorite"
+        >
+          <text>{{selectedIsFavorited ? '♥' : '♡'}}</text>
+        </view>
       </view>
-      <text class="preview-summary">{{selectedPlace.summary}}</text>
-      <view class="preview-actions">
+      <text class="sheet-summary">{{selectedPlace.summary}}</text>
+      <view class="sheet-actions">
         <view class="secondary-btn" data-id="{{selectedPlace.id}}" bindtap="onOpenDetailTap">
           <text>查看詳情</text>
         </view>
         <view class="primary-btn" bindtap="onNavigateTap">
-          <text>開啟導航</text>
+          <text>◎ 開啟導航</text>
         </view>
       </view>
-    </view>
-
-    <view wx:if="{{unmappedPlaces.length > 0}}" class="unmapped-card">
-      <text class="unmapped-title">以下已核實地點尚待補充官方精確座標（未顯示於地圖標記）：</text>
-      <view class="unmapped-list">
-        <view
-          wx:for="{{unmappedPlaces}}"
-          wx:key="id"
-          class="unmapped-chip"
-          data-id="{{item.id}}"
-          bindtap="onOpenDetailTap"
-        >
-          <text>{{item.symbol}} {{item.name}} ›</text>
-        </view>
-      </view>
-    </view>
-
-    <view class="geo-note">
-      <text>資料庫以 WGS84 儲存已核實座標，微信小程序地圖顯示時自動轉換為 GCJ-02。</text>
     </view>
   </view>
+
+  <tab-bar active="map" favoriteCount="{{favoriteCount}}" />
 
 </view>

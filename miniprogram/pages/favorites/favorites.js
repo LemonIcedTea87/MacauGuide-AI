@@ -49,13 +49,7 @@ Page({
   },
 
   onExploreTap() {
-    const pages = getCurrentPages();
-    if (pages.length > 1) {
-      wx.navigateBack();
-      return;
-    }
-
-    wx.reLaunch({
+    wx.redirectTo({
       url: "/pages/index/index"
     });
   }
