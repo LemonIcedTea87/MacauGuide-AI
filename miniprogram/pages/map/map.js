@@ -41,6 +41,7 @@ Page({
     this._requestSeq = 0;
     this._lastMarkerSelectAt = 0;
     this._animTimer = null;
+    this._animSeq = 0;
     this._isAnimating = false;
     this._mapCtx = null;
     this._camera = {
@@ -212,6 +213,7 @@ Page({
   },
 
   stopCameraAnimation() {
+    this._animSeq = (this._animSeq || 0) + 1;
     if (this._animTimer) {
       clearTimeout(this._animTimer);
       this._animTimer = null;
@@ -219,8 +221,69 @@ Page({
     this._isAnimating = false;
   },
 
+  readLiveCamera() {
+    return new Promise(resolve => {
+      if (!this._mapCtx) {
+        resolve({ ...this._camera });
+        return;
+      }
+
+      const result = { ...this._camera };
+      let pending = 0;
+      let settled = false;
+
+      const finish = () => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(fallbackTimer);
+          resolve(result);
+        }
+      };
+
+      const doneOne = () => {
+        pending -= 1;
+        if (pending <= 0) {
+          finish();
+        }
+      };
+
+      const fallbackTimer = setTimeout(finish, 120);
+
+      if (typeof this._mapCtx.getCenterLocation === "function") {
+        pending += 1;
+        this._mapCtx.getCenterLocation({
+          success: res => {
+            if (typeof res.latitude === "number" && typeof res.longitude === "number") {
+              result.latitude = res.latitude;
+              result.longitude = res.longitude;
+            }
+          },
+          complete: doneOne
+        });
+      }
+
+      if (typeof this._mapCtx.getScale === "function") {
+        pending += 1;
+        this._mapCtx.getScale({
+          success: res => {
+            if (typeof res.scale === "number" && res.scale >= 3 && res.scale <= 20) {
+              result.scale = res.scale;
+            }
+          },
+          complete: doneOne
+        });
+      }
+
+      if (pending === 0) {
+        finish();
+      }
+    });
+  },
+
   onRegionChange(e) {
-    if (!e || e.causedBy !== "gesture") {
+    const causedBy = e && e.causedBy;
+    const isUserGesture = causedBy === "drag" || causedBy === "scale";
+    if (!isUserGesture) {
       return;
     }
 
@@ -229,42 +292,40 @@ Page({
       return;
     }
 
-    if (e.type === "end" && this._mapCtx) {
-      if (typeof this._mapCtx.getCenterLocation === "function") {
-        this._mapCtx.getCenterLocation({
-          success: res => {
-            if (!this._isAnimating && typeof res.latitude === "number" && typeof res.longitude === "number") {
-              this._camera.latitude = res.latitude;
-              this._camera.longitude = res.longitude;
-            }
-          }
-        });
+    if (e.type === "end" && !this._isAnimating) {
+      const detail = e.detail || {};
+      if (detail.centerLocation && typeof detail.centerLocation.latitude === "number" && typeof detail.centerLocation.longitude === "number") {
+        this._camera.latitude = detail.centerLocation.latitude;
+        this._camera.longitude = detail.centerLocation.longitude;
       }
-      if (typeof this._mapCtx.getScale === "function") {
-        this._mapCtx.getScale({
-          success: res => {
-            if (!this._isAnimating && typeof res.scale === "number") {
-              this._camera.scale = res.scale;
-            }
-          }
-        });
+      if (typeof detail.scale === "number" && detail.scale >= 3 && detail.scale <= 20) {
+        this._camera.scale = detail.scale;
       }
+
+      this.readLiveCamera().then(cam => {
+        if (!this._isAnimating) {
+          this._camera = cam;
+        }
+      });
     }
   },
 
-  runJsCameraGlide(targetLat, targetLng, targetScale) {
-    this.stopCameraAnimation();
+  runJsCameraGlide(targetLat, targetLng, targetScale, animId) {
     this._isAnimating = true;
 
     const startLat = this._camera.latitude;
     const startLng = this._camera.longitude;
     const startScale = this._camera.scale;
-    const shouldAnimateScale = Math.abs(targetScale - startScale) > 0.01;
+    const shouldAnimateScale = Math.abs(targetScale - startScale) > 0.02;
     const totalSteps = 28;
     const stepMs = 25;
     let step = 0;
 
     const tick = () => {
+      if (animId !== this._animSeq) {
+        return;
+      }
+
       step += 1;
       const t = Math.min(1, step / totalSteps);
       // Ease-in-out cubic: accelerate first, then smoothly decelerate.
@@ -272,17 +333,19 @@ Page({
         ? 4 * t * t * t
         : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
-      const nextLat = startLat + (targetLat - startLat) * eased;
-      const nextLng = startLng + (targetLng - startLng) * eased;
+      const nextLat = step === totalSteps ? targetLat : startLat + (targetLat - startLat) * eased;
+      const nextLng = step === totalSteps ? targetLng : startLng + (targetLng - startLng) * eased;
       const payload = {
         centerLat: nextLat,
         centerLng: nextLng
       };
 
       if (shouldAnimateScale) {
-        const nextScale = startScale + (targetScale - startScale) * eased;
+        const nextScale = step === totalSteps
+          ? targetScale
+          : Math.round((startScale + (targetScale - startScale) * eased) * 100) / 100;
         this._camera.scale = nextScale;
-        payload.scale = Math.round(nextScale * 100) / 100;
+        payload.scale = nextScale;
       }
 
       this._camera.latitude = nextLat;
@@ -300,8 +363,20 @@ Page({
     this._animTimer = setTimeout(tick, 16);
   },
 
-  animateMapTo(targetLat, targetLng, targetScale) {
-    this.runJsCameraGlide(targetLat, targetLng, targetScale);
+  async animateMapTo(targetLat, targetLng, targetScale) {
+    const wasAnimating = this._isAnimating;
+    this.stopCameraAnimation();
+    const animId = this._animSeq;
+
+    if (!wasAnimating) {
+      const liveCam = await this.readLiveCamera();
+      if (animId !== this._animSeq) {
+        return;
+      }
+      this._camera = liveCam;
+    }
+
+    this.runJsCameraGlide(targetLat, targetLng, targetScale, animId);
   },
 
   buildMarkers(mappedPlaces, activeMarkerId) {
