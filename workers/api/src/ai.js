@@ -238,11 +238,21 @@ export function rankRelevantPlaces(places, query, options = {}) {
     return { place, score };
   });
 
-  const matched = scored
+  const positive = scored
     .filter(item => item.score >= 8)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 6)
-    .map(item => item.place);
+    .sort((a, b) => b.score - a.score);
+
+  let matched = [];
+  if (positive.length > 0) {
+    const topScore = positive[0].score;
+    // If the query directly names one or more specific places (score >= 50),
+    // exclude bystander places that only matched a broad category keyword.
+    const cutoff = topScore >= 50 ? 45 : 8;
+    matched = positive
+      .filter(item => item.score >= cutoff)
+      .slice(0, 6)
+      .map(item => item.place);
+  }
 
   if (matched.length > 0) {
     return {
@@ -479,6 +489,46 @@ function extractAiText(aiResult) {
   return "";
 }
 
+function filterPlacesMentionedInAnswer(places, answerText) {
+  if (!Array.isArray(places) || places.length <= 1 || !answerText) {
+    return places;
+  }
+
+  const normalizedAnswer = String(answerText).toLowerCase();
+  const mentioned = [];
+
+  for (const place of places) {
+    const candidates = [place.name, place.nameEn, place.namePt]
+      .filter(Boolean)
+      .map(s => String(s).toLowerCase());
+
+    // Also match common short forms (e.g., "大三巴" for "大三巴牌坊", "關閘" for "關閘邊檢大樓")
+    if (place.name && place.name.length >= 4) {
+      candidates.push(place.name.slice(0, 3).toLowerCase());
+    }
+
+    let firstIndex = -1;
+    for (const term of candidates) {
+      const idx = normalizedAnswer.indexOf(term);
+      if (idx !== -1 && (firstIndex === -1 || idx < firstIndex)) {
+        firstIndex = idx;
+      }
+    }
+
+    if (firstIndex !== -1) {
+      mentioned.push({ place, firstIndex });
+    }
+  }
+
+  if (mentioned.length === 0) {
+    return places;
+  }
+
+  return mentioned
+    .sort((a, b) => a.firstIndex - b.firstIndex)
+    .map(item => item.place);
+}
+
 export async function generateGroundedAnswer({ query, catalogPlaces, history = [], nowDate, aiBinding }) {
   const macauNow = getMacauNow(nowDate);
   const { matchedPlaces, wantsLiveOpen } = rankRelevantPlaces(catalogPlaces, query, {
@@ -552,13 +602,14 @@ export async function generateGroundedAnswer({ query, catalogPlaces, history = [
     const text = extractAiText(aiResult);
 
     if (text) {
+      const relevantPlaces = filterPlacesMentionedInAnswer(matchedPlaces, text);
       return {
         answer: text,
         sufficientData: true,
         mode: "ai",
         macauTime: macauNow.displayText,
-        matchedPlaces: matchedSummaries,
-        citations,
+        matchedPlaces: relevantPlaces.map(toPlaceCardSummary),
+        citations: buildCitations(relevantPlaces),
         disclaimer: DISCLAIMER_TEXT
       };
     }

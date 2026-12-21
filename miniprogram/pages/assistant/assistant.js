@@ -163,6 +163,21 @@ Page({
     });
   },
 
+  onToggleCitations(e) {
+    const id = e.currentTarget.dataset.id;
+    if (!id) {
+      return;
+    }
+
+    this.setData({
+      messages: this.data.messages.map(msg =>
+        msg.id === id
+          ? { ...msg, citationsExpanded: !msg.citationsExpanded }
+          : msg
+      )
+    });
+  },
+
   async submitQuery() {
     const trimmed = String(this.data.query || "").trim();
 
@@ -192,6 +207,7 @@ Page({
         role: "assistant",
         query: trimmed,
         loading: true,
+        citationsExpanded: false,
         errorMessage: "",
         result: null
       }

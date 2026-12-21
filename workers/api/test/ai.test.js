@@ -206,3 +206,30 @@ test("rankRelevantPlaces filters open places on live 'open right now' Macau time
   assert.equal(live.matchedPlaces[0].id, "ruins_of_st_paul");
   assert.equal(live.matchedPlaces[0].liveStatus.isOpen, true);
 });
+
+test("generateGroundedAnswer narrows matchedPlaces and citations to places mentioned in the AI answer", async () => {
+  const history = [
+    {
+      role: "assistant",
+      content: "目前開放的地點包括大三巴牌坊和政府綜合服務中心。",
+      placeIds: ["ruins_of_st_paul", "public_services_centre"]
+    }
+  ];
+
+  const result = await generateGroundedAnswer({
+    query: "位置在哪裡？",
+    catalogPlaces: SAMPLE_CATALOG,
+    history,
+    aiBinding: {
+      async run() {
+        return { response: "政府綜合服務中心位於澳門慕拉士大馬路222號地下。" };
+      }
+    }
+  });
+
+  assert.equal(result.mode, "ai");
+  assert.equal(result.matchedPlaces.length, 1);
+  assert.equal(result.matchedPlaces[0].id, "public_services_centre");
+  assert.equal(result.citations.length, 1);
+  assert.equal(result.citations[0].placeId, "public_services_centre");
+});
