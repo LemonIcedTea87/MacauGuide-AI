@@ -125,12 +125,11 @@ npx.cmd wrangler whoami
 - 已在本機 repository root 完成 Neon CLI `init` / `deploy`（連結既有專案並拉取本機 `.env.local`）。
 - `database/schema.sql`（8 張資料表）與 `database/seed-categories.sql`（8 個分類）已套用至 Neon `production` branch 並驗證。
 - 已建立唯讀資料庫角色 `macauguide_api_reader` 並驗證權限。
-- 已建立 Cloudflare Hyperdrive configuration（`b34a697670d24ff098e22d4aacff793a`），並在 `workers/api/wrangler.jsonc` 設定 `remote: true`。
-- 已完成 `workers/api` 單元測試、dry-run build，以及本機 `wrangler dev` + remote Hyperdrive 的 `/health` 與 `/api/v1/places` 端到端驗證。
+- 已建立並驗證 Cloudflare Hyperdrive configuration（`b34a697670d24ff098e22d4aacff793a`，使用 `macauguide_api_reader` 與 Neon direct / unpooled endpoint），並在 `workers/api/wrangler.jsonc` 設定 `remote: true`。
+- 已完成 `workers/api` 單元測試、dry-run build，並部署至 Cloudflare Workers（`https://macauguide-api.oitmewpro87yt.workers.dev`），已通過公開 HTTPS `/health` 與 `/api/v1/places` 端到端實測。
 
 ## 尚未完成
 
-- 正式部署前在 Cloudflare Dashboard 再次核對 Hyperdrive 使用 `macauguide_api_reader` 與 direct / unpooled endpoint。
-- Worker 尚未正式部署至 Cloudflare（部署前需先取得專案負責人確認）。
+- 公開上線前補強 rate limiting、自訂網域與 CORS 策略。
 - 真實澳門地點資料尚未匯入（目前 `places` 為 0 筆）。
 - 微信小程序尚未接入 Worker API，目前繼續使用本地示範資料。

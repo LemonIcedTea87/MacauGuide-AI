@@ -31,8 +31,8 @@ An AI-powered information platform for Macau residents and visitors.
 - Cloudflare Worker API: `workers/api/`
 - Neon + Cloudflare setup guide: `docs/neon-cloudflare-setup.md`
 
-The Neon PostgreSQL schema (`database/schema.sql`) and initial category seed (`database/seed-categories.sql`) have been applied and verified on the `production` branch (0 real place records imported so far). The Cloudflare Worker API is connected to Neon via a remote Cloudflare Hyperdrive binding and has passed unit tests, dry-run build, and local end-to-end checks (`/health` and `/api/v1/places`). The Worker has not yet been deployed to Cloudflare production, and the Mini Program continues to use local demo data until production deployment and frontend API integration are completed.
+The Neon PostgreSQL schema (`database/schema.sql`) and initial category seed (`database/seed-categories.sql`) have been applied and verified on the `production` branch (0 real place records imported so far). The Cloudflare Worker API is deployed to Cloudflare Workers (`https://macauguide-api.oitmewpro87yt.workers.dev`), connected to Neon via Cloudflare Hyperdrive, and verified end-to-end on `/health` and `/api/v1/places`. The Mini Program continues to use local demo data until frontend API integration and real place data import are completed.
 
 ## Project Status
 
-Development — frontend prototype (local demo data), Neon PostgreSQL schema & category seed applied, and Worker API verified locally via Hyperdrive (pending production deployment and real place data import).
+Development — frontend prototype (local demo data), Neon PostgreSQL schema & category seed applied, and Cloudflare Worker API deployed and verified via Hyperdrive (pending frontend API integration and real place data import).

@@ -58,13 +58,16 @@ When connected to the current Neon `production` schema (8 categories seeded, 0 p
 
 ## Hyperdrive and deployment
 
-`wrangler.jsonc` already configures the `HYPERDRIVE` binding (`b34a697670d24ff098e22d4aacff793a`). Before deploying to production:
+`wrangler.jsonc` configures the `HYPERDRIVE` binding (`b34a697670d24ff098e22d4aacff793a`, verified to use the read-only `macauguide_api_reader` role and Neon's direct / unpooled endpoint).
 
-1. Verify in the Cloudflare Dashboard that the Hyperdrive configuration uses the least-privilege read-only role (`macauguide_api_reader`) and the **direct / unpooled** Neon connection string (`DATABASE_URL_UNPOOLED`). Hyperdrive manages pooling itself.
-2. Confirm your Cloudflare account with `npx.cmd wrangler whoami`.
-3. Run `npm.cmd run cf-typegen`, `npm.cmd test`, and `npm.cmd run build`.
-4. Deploy with `npm.cmd run deploy` once ready.
-5. Verify the deployed `/health` and `/api/v1/places` endpoints.
+Current deployed Worker URL: `https://macauguide-api.oitmewpro87yt.workers.dev`
+
+To redeploy after changes:
+
+1. Confirm your Cloudflare account with `npx.cmd wrangler whoami`.
+2. Run `npm.cmd run cf-typegen`, `npm.cmd test`, and `npm.cmd run build`.
+3. Deploy with `npm.cmd run deploy`.
+4. Verify the deployed `/health` and `/api/v1/places` endpoints.
 
 The Neon CLI provisions Neon services only; it does not create Cloudflare Hyperdrive or deploy this Worker.
 
