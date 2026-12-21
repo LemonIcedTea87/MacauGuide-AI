@@ -1,0 +1,9 @@
+<view class="container">
+  <view class="title">
+    {{title}}
+  </view>
+
+  <view class="subtitle">
+    {{subtitle}}
+  </view>
+</view>
