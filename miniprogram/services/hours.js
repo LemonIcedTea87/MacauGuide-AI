@@ -137,6 +137,51 @@ function evaluateOpeningStatus(rawOpeningHours, nowDate) {
   }
 
   const nowMin = macau.minutesOfDay;
+  const isOvernight = closeMinutes < openMinutes;
+
+  if (isOvernight) {
+    const overnightText = `${todayRow.openTime} - 次日 ${todayRow.closeTime}`;
+    const isOpenNow = nowMin >= openMinutes || nowMin < closeMinutes;
+
+    if (isOpenNow) {
+      const remaining = nowMin < closeMinutes
+        ? closeMinutes - nowMin
+        : (1440 - nowMin) + closeMinutes;
+
+      if (remaining <= 45) {
+        return {
+          state: "closing_soon",
+          tone: "warning",
+          badgeText: `即將關閉 · 至次日 ${todayRow.closeTime}`,
+          todayLabel: macau.dayLabel,
+          todayHoursText: overnightText,
+          todayNote: todayRow.note || "",
+          todayDayOfWeek: macau.dayOfWeek
+        };
+      }
+
+      return {
+        state: "open",
+        tone: "open",
+        badgeText: `開放中 · ${overnightText}`,
+        todayLabel: macau.dayLabel,
+        todayHoursText: overnightText,
+        todayNote: todayRow.note || "",
+        todayDayOfWeek: macau.dayOfWeek
+      };
+    }
+
+    return {
+      state: "closed_now",
+      tone: "closed",
+      badgeText: `尚未開放 · 今日 ${overnightText}`,
+      todayLabel: macau.dayLabel,
+      todayHoursText: overnightText,
+      todayNote: todayRow.note || "",
+      todayDayOfWeek: macau.dayOfWeek
+    };
+  }
+
   if (nowMin >= openMinutes && nowMin < closeMinutes) {
     const remaining = closeMinutes - nowMin;
     if (remaining <= 45) {

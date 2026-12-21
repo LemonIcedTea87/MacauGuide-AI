@@ -143,6 +143,51 @@
       "sourceUrl": "https://www.openstreetmap.org/",
       "licenseInfo": "ODbL 1.0 / CC BY-SA 4.0（公開地理參考座標）。",
       "notes": "提供 WGS84 標準經緯度座標，供地圖標記使用（前端微信小程序地圖層統一由 WGS84 轉為 GCJ-02 顯示）。"
+    },
+    {
+      "sourceId": "fsm_psp",
+      "name": "澳門治安警察局官方網站",
+      "publisher": "澳門特別行政區政府治安警察局",
+      "sourceType": "official_website",
+      "sourceUrl": "https://www.fsm.gov.mo/psp/",
+      "licenseInfo": "澳門特別行政區政府公開資訊，引用請註明官方來源並遵守原網站使用條款。",
+      "notes": "用於核查關閘口岸、青茂口岸通關時間與通關對象規定。"
+    },
+    {
+      "sourceId": "dsama_marine",
+      "name": "澳門海事及水務局官方網站",
+      "publisher": "澳門特別行政區政府海事及水務局",
+      "sourceType": "official_website",
+      "sourceUrl": "https://www.marine.gov.mo/",
+      "licenseInfo": "澳門特別行政區政府公開資訊，引用請註明官方來源並遵守原網站使用條款。",
+      "notes": "用於核查氹仔客運碼頭地址及服務時間。"
+    },
+    {
+      "sourceId": "mlm_lrt",
+      "name": "澳門輕軌股份有限公司官方網站",
+      "publisher": "澳門輕軌股份有限公司",
+      "sourceType": "public_organization",
+      "sourceUrl": "https://www.mlm.com.mo/",
+      "licenseInfo": "澳門輕軌公開營運資訊，引用請註明官方來源。",
+      "notes": "用於核查澳門輕軌氹仔線（含媽閣站）首末班車及營運時間。"
+    },
+    {
+      "sourceId": "macautower_official",
+      "name": "澳門旅遊塔官方網站",
+      "publisher": "澳門旅遊塔會展娛樂中心",
+      "sourceType": "official_website",
+      "sourceUrl": "https://www.macautower.com.mo/",
+      "licenseInfo": "場地官方公開參觀資訊。",
+      "notes": "用於核查澳門旅遊塔觀光層開放時間。"
+    },
+    {
+      "sourceId": "venetian_official",
+      "name": "澳門威尼斯人購物中心官方網站",
+      "publisher": "澳門威尼斯人",
+      "sourceType": "official_website",
+      "sourceUrl": "https://hk.venetianmacao.com/shopping.html",
+      "licenseInfo": "場地官方公開營業資訊。",
+      "notes": "用於核查威尼斯人購物中心地址與營業時間。"
     }
   ],
   "places": [
@@ -691,6 +736,478 @@
           "verificationStatus": "verified",
           "checkedAt": "2026-12-21T13:58:00Z",
           "notes": "核對政府綜合服務中心網站：週一至週五 09:00-18:00（中午照常辦公），週六、日及公眾假期休息。"
+        }
+      ]
+    },
+    {
+      "placeId": "rua_do_cunha",
+      "nameZh": "官也街",
+      "namePt": "Rua do Cunha",
+      "nameEn": "Cunha Street",
+      "categoryId": "shopping",
+      "districtId": "taipa",
+      "audience": "tourist",
+      "summaryZh": "氹仔舊城區著名行人手信及美食街，街道空間全日開放，匯聚澳門特色餅店、葡國餐廳及地道小吃。",
+      "descriptionZh": "官也街位於澳門氹仔舊城區（介乎施督憲正街與告利雅施利華街之間至消防局前地），是澳門著名的步行購物與美食手信街。公共街道全日開放，沿街商舖及食肆各自設有獨立營業時間。",
+      "addressZh": "澳門氹仔舊城區官也街（施督憲正街至消防局前地一帶）",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Rua_do_Cunha.jpg/960px-Rua_do_Cunha.jpg",
+      "imageCredit": "Wikimedia Commons (CC BY-SA 3.0)",
+      "latitude": 22.15368,
+      "longitude": 113.55692,
+      "coordinateSystem": "WGS84",
+      "dataStatus": "verified",
+      "publicationStatus": "published",
+      "lastVerifiedAt": "2026-12-21T15:36:00Z",
+      "openingHours": [
+        { "dayOfWeek": 0, "specificDate": null, "isClosed": false, "openTime": "00:00", "closeTime": "24:00", "note": "公共行人街全日開放；各商舖營業時間不一" },
+        { "dayOfWeek": 1, "specificDate": null, "isClosed": false, "openTime": "00:00", "closeTime": "24:00", "note": "公共行人街全日開放；各商舖營業時間不一" },
+        { "dayOfWeek": 2, "specificDate": null, "isClosed": false, "openTime": "00:00", "closeTime": "24:00", "note": "公共行人街全日開放；各商舖營業時間不一" },
+        { "dayOfWeek": 3, "specificDate": null, "isClosed": false, "openTime": "00:00", "closeTime": "24:00", "note": "公共行人街全日開放；各商舖營業時間不一" },
+        { "dayOfWeek": 4, "specificDate": null, "isClosed": false, "openTime": "00:00", "closeTime": "24:00", "note": "公共行人街全日開放；各商舖營業時間不一" },
+        { "dayOfWeek": 5, "specificDate": null, "isClosed": false, "openTime": "00:00", "closeTime": "24:00", "note": "公共行人街全日開放；各商舖營業時間不一" },
+        { "dayOfWeek": 6, "specificDate": null, "isClosed": false, "openTime": "00:00", "closeTime": "24:00", "note": "公共行人街全日開放；各商舖營業時間不一" }
+      ],
+      "facilities": [],
+      "fieldSources": [
+        {
+          "fieldKey": "address_zh",
+          "sourceId": "mgto_official",
+          "evidenceUrl": "https://www.macaotourism.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T15:36:00Z",
+          "notes": "核對澳門旅遊局官方網站對官也街（氹仔舊城區）之位置記載。"
+        },
+        {
+          "fieldKey": "opening_hours",
+          "sourceId": "mgto_official",
+          "evidenceUrl": "https://www.macaotourism.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T15:36:00Z",
+          "notes": "核對澳門旅遊局：官也街街道空間全日開放。"
+        },
+        {
+          "fieldKey": "coordinates",
+          "sourceId": "open_geo_osm_wikidata",
+          "evidenceUrl": "https://www.openstreetmap.org/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T15:36:00Z",
+          "notes": "WGS84 座標 22.15368, 113.55692。"
+        }
+      ]
+    },
+    {
+      "placeId": "shoppes_at_venetian",
+      "nameZh": "威尼斯人購物中心",
+      "namePt": "Shoppes at Venetian",
+      "nameEn": "Shoppes at Venetian",
+      "categoryId": "shopping",
+      "districtId": "cotai",
+      "audience": "tourist",
+      "summaryZh": "位於路氹城金光大道的大型室內運河主題商場，週日至週四 10:00–23:00，週五及週六 10:00–24:00 營業。",
+      "descriptionZh": "威尼斯人購物中心（又稱大運河購物中心）位於路氹城望德聖母灣大馬路澳門威尼斯人度假村酒店內，為路氹城具代表性的室內購物與餐飲商場。星期日至星期四營業時間為 10:00 至 23:00，星期五及星期六延長至 24:00（個別商舖或餐廳營業時間可能略有差異）。",
+      "addressZh": "澳門路氹城望德聖母灣大馬路（澳門威尼斯人度假村酒店內）",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/MC_%E6%BE%B3%E9%96%80_Macau_%E8%B7%AF%E6%B0%B9_Taipa_%E9%87%91%E5%85%89%E5%A4%A7%E9%81%93_Cotai_hotel_shuttle_view_November_2019_SS2_07_The_Venetian_Macao_bridge.jpg/960px-MC_%E6%BE%B3%E9%96%80_Macau_%E8%B7%AF%E6%B0%B9_Taipa_%E9%87%91%E5%85%89%E5%A4%A7%E9%81%93_Cotai_hotel_shuttle_view_November_2019_SS2_07_The_Venetian_Macao_bridge.jpg",
+      "imageCredit": "Wikimedia Commons (CC BY-SA 4.0)",
+      "latitude": 22.14861,
+      "longitude": 113.56056,
+      "coordinateSystem": "WGS84",
+      "dataStatus": "verified",
+      "publicationStatus": "published",
+      "lastVerifiedAt": "2026-12-21T15:36:00Z",
+      "openingHours": [
+        { "dayOfWeek": 0, "specificDate": null, "isClosed": false, "openTime": "10:00", "closeTime": "23:00", "note": "個別商舖及餐廳營業時間可能略有差異" },
+        { "dayOfWeek": 1, "specificDate": null, "isClosed": false, "openTime": "10:00", "closeTime": "23:00", "note": "個別商舖及餐廳營業時間可能略有差異" },
+        { "dayOfWeek": 2, "specificDate": null, "isClosed": false, "openTime": "10:00", "closeTime": "23:00", "note": "個別商舖及餐廳營業時間可能略有差異" },
+        { "dayOfWeek": 3, "specificDate": null, "isClosed": false, "openTime": "10:00", "closeTime": "23:00", "note": "個別商舖及餐廳營業時間可能略有差異" },
+        { "dayOfWeek": 4, "specificDate": null, "isClosed": false, "openTime": "10:00", "closeTime": "23:00", "note": "個別商舖及餐廳營業時間可能略有差異" },
+        { "dayOfWeek": 5, "specificDate": null, "isClosed": false, "openTime": "10:00", "closeTime": "24:00", "note": "星期五及星期六營業至午夜 24:00" },
+        { "dayOfWeek": 6, "specificDate": null, "isClosed": false, "openTime": "10:00", "closeTime": "24:00", "note": "星期五及星期六營業至午夜 24:00" }
+      ],
+      "facilities": [],
+      "fieldSources": [
+        {
+          "fieldKey": "address_zh",
+          "sourceId": "mgto_official",
+          "evidenceUrl": "https://www.macaotourism.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T15:36:00Z",
+          "notes": "核對澳門旅遊局所載地址：澳門路氹城望德聖母灣大馬路。"
+        },
+        {
+          "fieldKey": "opening_hours",
+          "sourceId": "venetian_official",
+          "evidenceUrl": "https://hk.venetianmacao.com/shopping.html",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T15:36:00Z",
+          "notes": "核對官方網站與旅遊局：星期日至四 10:00-23:00，星期五及六 10:00-24:00。"
+        },
+        {
+          "fieldKey": "coordinates",
+          "sourceId": "open_geo_osm_wikidata",
+          "evidenceUrl": "https://www.openstreetmap.org/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T15:36:00Z",
+          "notes": "WGS84 座標 22.14861, 113.56056。"
+        }
+      ]
+    },
+    {
+      "placeId": "macau_tower",
+      "nameZh": "澳門旅遊塔",
+      "namePt": "Torre de Macau",
+      "nameEn": "Macau Tower",
+      "categoryId": "landmark",
+      "districtId": "macau_peninsula",
+      "audience": "tourist",
+      "summaryZh": "澳門半島南灣湖畔地標性高空觀光塔，觀光層（58 及 61 樓）平日 10:00–19:00、週末及公眾假期 10:00–20:00 開放。",
+      "descriptionZh": "澳門旅遊塔（澳門旅遊塔會展娛樂中心）位於澳門觀光塔前地，設有 58 樓室內觀光主層及 61 樓室外冒險活動層。觀光層常規開放時間為星期一至星期五 10:00 至 19:00，星期六、星期日及公眾假期為 10:00 至 20:00（塔內各餐廳及冒險體驗項目各有獨立營業時段）。",
+      "addressZh": "澳門觀光塔前地",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Macau_Tower_CE_Centre.jpg/960px-Macau_Tower_CE_Centre.jpg",
+      "imageCredit": "Wikimedia Commons (CC BY-SA 3.0)",
+      "latitude": 22.17972,
+      "longitude": 113.53667,
+      "coordinateSystem": "WGS84",
+      "dataStatus": "verified",
+      "publicationStatus": "published",
+      "lastVerifiedAt": "2026-12-21T15:36:00Z",
+      "openingHours": [
+        { "dayOfWeek": 0, "specificDate": null, "isClosed": false, "openTime": "10:00", "closeTime": "20:00", "note": "觀光層（58樓及61樓）週末及公眾假期開放至 20:00" },
+        { "dayOfWeek": 1, "specificDate": null, "isClosed": false, "openTime": "10:00", "closeTime": "19:00", "note": "觀光層（58樓及61樓）平日開放時間" },
+        { "dayOfWeek": 2, "specificDate": null, "isClosed": false, "openTime": "10:00", "closeTime": "19:00", "note": "觀光層（58樓及61樓）平日開放時間" },
+        { "dayOfWeek": 3, "specificDate": null, "isClosed": false, "openTime": "10:00", "closeTime": "19:00", "note": "觀光層（58樓及61樓）平日開放時間" },
+        { "dayOfWeek": 4, "specificDate": null, "isClosed": false, "openTime": "10:00", "closeTime": "19:00", "note": "觀光層（58樓及61樓）平日開放時間" },
+        { "dayOfWeek": 5, "specificDate": null, "isClosed": false, "openTime": "10:00", "closeTime": "19:00", "note": "觀光層（58樓及61樓）平日開放時間" },
+        { "dayOfWeek": 6, "specificDate": null, "isClosed": false, "openTime": "10:00", "closeTime": "20:00", "note": "觀光層（58樓及61樓）週末及公眾假期開放至 20:00" }
+      ],
+      "facilities": [],
+      "fieldSources": [
+        {
+          "fieldKey": "address_zh",
+          "sourceId": "mgto_official",
+          "evidenceUrl": "https://www.macaotourism.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T15:36:00Z",
+          "notes": "核對澳門旅遊局所載地址：澳門觀光塔前地。"
+        },
+        {
+          "fieldKey": "opening_hours",
+          "sourceId": "macautower_official",
+          "evidenceUrl": "https://www.macautower.com.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T15:36:00Z",
+          "notes": "核對澳門旅遊塔官方網站：觀光層星期一至五 10:00-19:00，星期六、日及公眾假期 10:00-20:00。"
+        },
+        {
+          "fieldKey": "coordinates",
+          "sourceId": "open_geo_osm_wikidata",
+          "evidenceUrl": "https://www.openstreetmap.org/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T15:36:00Z",
+          "notes": "WGS84 座標 22.17972, 113.53667。"
+        }
+      ]
+    },
+    {
+      "placeId": "chapel_of_st_francis_xavier",
+      "nameZh": "路環聖方濟各聖堂",
+      "namePt": "Capela de São Francisco Xavier",
+      "nameEn": "Chapel of St. Francis Xavier",
+      "categoryId": "heritage",
+      "districtId": "coloane",
+      "audience": "tourist",
+      "summaryZh": "位於路環市區馬忌士前地的巴洛克風格鵝黃色小聖堂，每日 09:30–17:30 開放參觀。",
+      "descriptionZh": "路環聖方濟各聖堂位於澳門路環計單奴街／馬忌士前地，建於 1928 年，以鵝黃色配白色橢圓窗框的外立面聞名，是路環海濱具代表性的歷史宗教建築。常規開放時間為每日 09:30 至 17:30。",
+      "addressZh": "澳門路環計單奴街／馬忌士前地",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/20260710_Igreja_de_S%C3%A3o_Francisco_Xavier.jpg/960px-20260710_Igreja_de_S%C3%A3o_Francisco_Xavier.jpg",
+      "imageCredit": "Wikimedia Commons (CC BY-SA 4.0)",
+      "latitude": 22.11692,
+      "longitude": 113.55144,
+      "coordinateSystem": "WGS84",
+      "dataStatus": "verified",
+      "publicationStatus": "published",
+      "lastVerifiedAt": "2026-12-21T15:36:00Z",
+      "openingHours": [
+        { "dayOfWeek": 0, "specificDate": null, "isClosed": false, "openTime": "09:30", "closeTime": "17:30", "note": "宗教儀式進行時請保持安靜" },
+        { "dayOfWeek": 1, "specificDate": null, "isClosed": false, "openTime": "09:30", "closeTime": "17:30", "note": "宗教儀式進行時請保持安靜" },
+        { "dayOfWeek": 2, "specificDate": null, "isClosed": false, "openTime": "09:30", "closeTime": "17:30", "note": "宗教儀式進行時請保持安靜" },
+        { "dayOfWeek": 3, "specificDate": null, "isClosed": false, "openTime": "09:30", "closeTime": "17:30", "note": "宗教儀式進行時請保持安靜" },
+        { "dayOfWeek": 4, "specificDate": null, "isClosed": false, "openTime": "09:30", "closeTime": "17:30", "note": "宗教儀式進行時請保持安靜" },
+        { "dayOfWeek": 5, "specificDate": null, "isClosed": false, "openTime": "09:30", "closeTime": "17:30", "note": "宗教儀式進行時請保持安靜" },
+        { "dayOfWeek": 6, "specificDate": null, "isClosed": false, "openTime": "09:30", "closeTime": "17:30", "note": "宗教儀式進行時請保持安靜" }
+      ],
+      "facilities": [],
+      "fieldSources": [
+        {
+          "fieldKey": "address_zh",
+          "sourceId": "mgto_official",
+          "evidenceUrl": "https://www.macaotourism.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T15:36:00Z",
+          "notes": "核對澳門旅遊局所載地址：澳門路環計單奴街／馬忌士前地。"
+        },
+        {
+          "fieldKey": "opening_hours",
+          "sourceId": "mgto_official",
+          "evidenceUrl": "https://www.macaotourism.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T15:36:00Z",
+          "notes": "核對澳門旅遊局官方網站：每日 09:30 至 17:30 開放。"
+        },
+        {
+          "fieldKey": "coordinates",
+          "sourceId": "open_geo_osm_wikidata",
+          "evidenceUrl": "https://www.openstreetmap.org/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T15:36:00Z",
+          "notes": "WGS84 座標 22.11692, 113.55144。"
+        }
+      ]
+    },
+    {
+      "placeId": "islands_services_centre",
+      "nameZh": "離島政府綜合服務中心",
+      "namePt": "Centro de Serviços da RAEM das Ilhas",
+      "nameEn": "Macao Government Services Centre in Islands",
+      "categoryId": "public_service",
+      "districtId": "taipa",
+      "audience": "resident",
+      "summaryZh": "位於氹仔哥英布拉街 225 號濠珀 3 樓的一站式政府公共服務中心，週一至週五 09:00–18:00 辦公。",
+      "descriptionZh": "離島政府綜合服務中心由市政署管理，位於澳門氹仔哥英布拉街 225 號 3 樓（濠珀 3 樓），為離島居民提供多部門一站式公共行政服務。辦公時間為星期一至星期五上午 09:00 至下午 18:00（中午照常辦公），星期六、星期日及公眾假期休息。",
+      "addressZh": "澳門氹仔哥英布拉街225號3樓（濠珀3樓）",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Centro_de_Servi%C3%A7os_da_RAEM_das_Ilhas.jpg/960px-Centro_de_Servi%C3%A7os_da_RAEM_das_Ilhas.jpg",
+      "imageCredit": "Wikimedia Commons (CC BY-SA 4.0)",
+      "latitude": null,
+      "longitude": null,
+      "coordinateSystem": null,
+      "dataStatus": "verified",
+      "publicationStatus": "published",
+      "lastVerifiedAt": "2026-12-21T15:36:00Z",
+      "openingHours": [
+        { "dayOfWeek": 0, "specificDate": null, "isClosed": true, "openTime": null, "closeTime": null, "note": "星期日休息" },
+        { "dayOfWeek": 1, "specificDate": null, "isClosed": false, "openTime": "09:00", "closeTime": "18:00", "note": "中午照常辦公（公眾假期休息）" },
+        { "dayOfWeek": 2, "specificDate": null, "isClosed": false, "openTime": "09:00", "closeTime": "18:00", "note": "中午照常辦公（公眾假期休息）" },
+        { "dayOfWeek": 3, "specificDate": null, "isClosed": false, "openTime": "09:00", "closeTime": "18:00", "note": "中午照常辦公（公眾假期休息）" },
+        { "dayOfWeek": 4, "specificDate": null, "isClosed": false, "openTime": "09:00", "closeTime": "18:00", "note": "中午照常辦公（公眾假期休息）" },
+        { "dayOfWeek": 5, "specificDate": null, "isClosed": false, "openTime": "09:00", "closeTime": "18:00", "note": "中午照常辦公（公眾假期休息）" },
+        { "dayOfWeek": 6, "specificDate": null, "isClosed": true, "openTime": null, "closeTime": null, "note": "星期六休息" }
+      ],
+      "facilities": [],
+      "fieldSources": [
+        {
+          "fieldKey": "address_zh",
+          "sourceId": "iam_nature",
+          "evidenceUrl": "https://www.iam.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T15:36:00Z",
+          "notes": "核對市政署官方資訊：澳門氹仔哥英布拉街225號3樓（濠珀3樓）。"
+        },
+        {
+          "fieldKey": "opening_hours",
+          "sourceId": "iam_csraem",
+          "evidenceUrl": "https://www.csraem.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T15:36:00Z",
+          "notes": "核對政府綜合服務中心網站：星期一至星期五 09:00-18:00（中午照常辦公），星期六、日及公眾假期休息。"
+        }
+      ]
+    },
+    {
+      "placeId": "border_gate",
+      "nameZh": "關閘邊檢大樓",
+      "namePt": "Posto Fronteiriço das Portas do Cerco",
+      "nameEn": "Border Gate",
+      "categoryId": "transport",
+      "districtId": "macau_peninsula",
+      "audience": "resident",
+      "summaryZh": "澳門最主要連接珠海拱北的陸路出入境口岸，每日通關時間為 06:00 至次日 01:00。",
+      "descriptionZh": "關閘邊檢大樓（關閘出入境事務站）位於澳門半島北端關閘廣場，是澳門最主要連接珠海拱北口岸的陸路出入境樞紐，提供傳統人工查驗及自助通關通道。常規通關時間為每日上午 06:00 至次日凌晨 01:00（惡劣天氣或民防情況下可能調整）。",
+      "addressZh": "澳門關閘廣場",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Br%C3%A1na_oble%C5%BEen%C3%AD%2C_Macao.jpg/960px-Br%C3%A1na_oble%C5%BEen%C3%AD%2C_Macao.jpg",
+      "imageCredit": "Wikimedia Commons (CC BY 2.5)",
+      "latitude": 22.2147,
+      "longitude": 113.5488,
+      "coordinateSystem": "WGS84",
+      "dataStatus": "verified",
+      "publicationStatus": "published",
+      "lastVerifiedAt": "2026-12-21T15:36:00Z",
+      "openingHours": [
+        { "dayOfWeek": 0, "specificDate": null, "isClosed": false, "openTime": "06:00", "closeTime": "01:00", "note": "跨日至次日凌晨 01:00" },
+        { "dayOfWeek": 1, "specificDate": null, "isClosed": false, "openTime": "06:00", "closeTime": "01:00", "note": "跨日至次日凌晨 01:00" },
+        { "dayOfWeek": 2, "specificDate": null, "isClosed": false, "openTime": "06:00", "closeTime": "01:00", "note": "跨日至次日凌晨 01:00" },
+        { "dayOfWeek": 3, "specificDate": null, "isClosed": false, "openTime": "06:00", "closeTime": "01:00", "note": "跨日至次日凌晨 01:00" },
+        { "dayOfWeek": 4, "specificDate": null, "isClosed": false, "openTime": "06:00", "closeTime": "01:00", "note": "跨日至次日凌晨 01:00" },
+        { "dayOfWeek": 5, "specificDate": null, "isClosed": false, "openTime": "06:00", "closeTime": "01:00", "note": "跨日至次日凌晨 01:00" },
+        { "dayOfWeek": 6, "specificDate": null, "isClosed": false, "openTime": "06:00", "closeTime": "01:00", "note": "跨日至次日凌晨 01:00" }
+      ],
+      "facilities": [],
+      "fieldSources": [
+        {
+          "fieldKey": "opening_hours",
+          "sourceId": "mgto_official",
+          "evidenceUrl": "https://www.macaotourism.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T15:36:00Z",
+          "notes": "核對官方口岸通關時間：每日 06:00 至次日 01:00。"
+        },
+        {
+          "fieldKey": "coordinates",
+          "sourceId": "open_geo_osm_wikidata",
+          "evidenceUrl": "https://www.openstreetmap.org/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T15:36:00Z",
+          "notes": "WGS84 座標 22.21470, 113.54880。"
+        }
+      ]
+    },
+    {
+      "placeId": "qingmao_port",
+      "nameZh": "青茂口岸",
+      "namePt": "Posto Fronteiriço Qingmao",
+      "nameEn": "Qingmao Port",
+      "categoryId": "transport",
+      "districtId": "macau_peninsula",
+      "audience": "resident",
+      "summaryZh": "24 小時全天候開放的粵澳新通道步行口岸，採「合作查驗，一次放行」，僅限合資格內地及港澳居民通行。",
+      "descriptionZh": "青茂口岸（青茂出入境事務站）位於澳門半島西北部何賢紳士大馬路與鴨涌河交界處，緊鄰廣珠城軌珠海站，24 小時全天候通關。口岸採用「合作查驗，一次放行」自助通關模式，僅限符合條件的內地和港澳居民通行（未具條件使用自助通關人士建議優先使用關閘等其他口岸）。",
+      "addressZh": "澳門青洲何賢紳士大馬路（青茂出入境事務站）",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/QingMaoPort2021.jpg/960px-QingMaoPort2021.jpg",
+      "imageCredit": "Wikimedia Commons (CC BY-SA 4.0)",
+      "latitude": null,
+      "longitude": null,
+      "coordinateSystem": null,
+      "dataStatus": "verified",
+      "publicationStatus": "published",
+      "lastVerifiedAt": "2026-12-21T15:36:00Z",
+      "openingHours": [
+        { "dayOfWeek": 0, "specificDate": null, "isClosed": false, "openTime": "00:00", "closeTime": "24:00", "note": "24 小時通關（僅限合資格內地及港澳居民）" },
+        { "dayOfWeek": 1, "specificDate": null, "isClosed": false, "openTime": "00:00", "closeTime": "24:00", "note": "24 小時通關（僅限合資格內地及港澳居民）" },
+        { "dayOfWeek": 2, "specificDate": null, "isClosed": false, "openTime": "00:00", "closeTime": "24:00", "note": "24 小時通關（僅限合資格內地及港澳居民）" },
+        { "dayOfWeek": 3, "specificDate": null, "isClosed": false, "openTime": "00:00", "closeTime": "24:00", "note": "24 小時通關（僅限合資格內地及港澳居民）" },
+        { "dayOfWeek": 4, "specificDate": null, "isClosed": false, "openTime": "00:00", "closeTime": "24:00", "note": "24 小時通關（僅限合資格內地及港澳居民）" },
+        { "dayOfWeek": 5, "specificDate": null, "isClosed": false, "openTime": "00:00", "closeTime": "24:00", "note": "24 小時通關（僅限合資格內地及港澳居民）" },
+        { "dayOfWeek": 6, "specificDate": null, "isClosed": false, "openTime": "00:00", "closeTime": "24:00", "note": "24 小時通關（僅限合資格內地及港澳居民）" }
+      ],
+      "facilities": [],
+      "fieldSources": [
+        {
+          "fieldKey": "opening_hours",
+          "sourceId": "fsm_psp",
+          "evidenceUrl": "https://www.fsm.gov.mo/psp/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T15:36:00Z",
+          "notes": "核對治安警察局官方資訊：青茂口岸 24 小時全天候開放，僅限符合條件之內地和港澳居民通行。"
+        },
+        {
+          "fieldKey": "address_zh",
+          "sourceId": "mgto_official",
+          "evidenceUrl": "https://www.macaotourism.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T15:36:00Z",
+          "notes": "核對官方旅遊及口岸位置：鄰近何賢紳士大馬路與鴨涌河交界處。"
+        }
+      ]
+    },
+    {
+      "placeId": "taipa_ferry_terminal",
+      "nameZh": "氹仔客運碼頭",
+      "namePt": "Terminal Marítimo de Passageiros da Taipa",
+      "nameEn": "Taipa Ferry Terminal",
+      "categoryId": "transport",
+      "districtId": "taipa",
+      "audience": "resident",
+      "summaryZh": "位於氹仔北安大馬路的海上客運樞紐（俗稱北安碼頭），服務時間為每日 06:30 至次日 01:30。",
+      "descriptionZh": "氹仔客運碼頭（俗稱北安碼頭）位於澳門氹仔北安大馬路，由海事及水務局管理，連接香港、深圳蛇口等多條海上客運航線並接駁澳門輕軌氹仔碼頭站。碼頭服務時間為每日 06:30 至次日 01:30（各航線航班時刻請以船公司最新公佈為準）。",
+      "addressZh": "澳門氹仔北安大馬路",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Taipa_Ferry_Terminal_201608.jpg/960px-Taipa_Ferry_Terminal_201608.jpg",
+      "imageCredit": "Wikimedia Commons (CC BY-SA 3.0)",
+      "latitude": 22.1625,
+      "longitude": 113.57778,
+      "coordinateSystem": "WGS84",
+      "dataStatus": "verified",
+      "publicationStatus": "published",
+      "lastVerifiedAt": "2026-12-21T15:36:00Z",
+      "openingHours": [
+        { "dayOfWeek": 0, "specificDate": null, "isClosed": false, "openTime": "06:30", "closeTime": "01:30", "note": "跨日至次日凌晨 01:30（具體航班以船公司公佈為準）" },
+        { "dayOfWeek": 1, "specificDate": null, "isClosed": false, "openTime": "06:30", "closeTime": "01:30", "note": "跨日至次日凌晨 01:30（具體航班以船公司公佈為準）" },
+        { "dayOfWeek": 2, "specificDate": null, "isClosed": false, "openTime": "06:30", "closeTime": "01:30", "note": "跨日至次日凌晨 01:30（具體航班以船公司公佈為準）" },
+        { "dayOfWeek": 3, "specificDate": null, "isClosed": false, "openTime": "06:30", "closeTime": "01:30", "note": "跨日至次日凌晨 01:30（具體航班以船公司公佈為準）" },
+        { "dayOfWeek": 4, "specificDate": null, "isClosed": false, "openTime": "06:30", "closeTime": "01:30", "note": "跨日至次日凌晨 01:30（具體航班以船公司公佈為準）" },
+        { "dayOfWeek": 5, "specificDate": null, "isClosed": false, "openTime": "06:30", "closeTime": "01:30", "note": "跨日至次日凌晨 01:30（具體航班以船公司公佈為準）" },
+        { "dayOfWeek": 6, "specificDate": null, "isClosed": false, "openTime": "06:30", "closeTime": "01:30", "note": "跨日至次日凌晨 01:30（具體航班以船公司公佈為準）" }
+      ],
+      "facilities": [],
+      "fieldSources": [
+        {
+          "fieldKey": "address_zh",
+          "sourceId": "dsama_marine",
+          "evidenceUrl": "https://www.marine.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T15:36:00Z",
+          "notes": "核對海事及水務局官方網站：澳門氹仔北安大馬路。"
+        },
+        {
+          "fieldKey": "opening_hours",
+          "sourceId": "dsama_marine",
+          "evidenceUrl": "https://www.marine.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T15:36:00Z",
+          "notes": "核對海事及水務局官方資訊：碼頭服務時間 06:30 - 01:30。"
+        },
+        {
+          "fieldKey": "coordinates",
+          "sourceId": "open_geo_osm_wikidata",
+          "evidenceUrl": "https://www.openstreetmap.org/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T15:36:00Z",
+          "notes": "WGS84 座標 22.16250, 113.57778。"
+        }
+      ]
+    },
+    {
+      "placeId": "lrt_barra_station",
+      "nameZh": "澳門輕軌媽閣站",
+      "namePt": "Estação da Barra (Metro Ligeiro)",
+      "nameEn": "Barra Station (Macao LRT)",
+      "categoryId": "transport",
+      "districtId": "macau_peninsula",
+      "audience": "resident",
+      "summaryZh": "澳門輕軌氹仔線澳門半島端點站，週一至四 06:30–23:15、週五至日及公眾假期 06:30–23:59 營運。",
+      "descriptionZh": "澳門輕軌媽閣站位於澳門半島媽閣交通樞紐，為輕軌氹仔線跨越西灣大橋往返澳門半島與氹仔、路氹城的核心端點站。營運時間為星期一至星期四 06:30 至 23:15，星期五、六、日及公眾假期為 06:30 至 23:59，班次約 5 至 10.5 分鐘一班。",
+      "addressZh": "澳門西灣湖景大馬路（媽閣交通樞紐）",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Barra_Station_platform_2_08-12-2023%284%29.jpg/960px-Barra_Station_platform_2_08-12-2023%284%29.jpg",
+      "imageCredit": "Wikimedia Commons (CC BY-SA 4.0)",
+      "latitude": 22.18343,
+      "longitude": 113.52983,
+      "coordinateSystem": "WGS84",
+      "dataStatus": "verified",
+      "publicationStatus": "published",
+      "lastVerifiedAt": "2026-12-21T15:36:00Z",
+      "openingHours": [
+        { "dayOfWeek": 0, "specificDate": null, "isClosed": false, "openTime": "06:30", "closeTime": "23:59", "note": "首班車 06:30，尾班車 23:59（班次約 5-10.5 分鐘）" },
+        { "dayOfWeek": 1, "specificDate": null, "isClosed": false, "openTime": "06:30", "closeTime": "23:15", "note": "首班車 06:30，尾班車 23:15（班次約 5-10.5 分鐘）" },
+        { "dayOfWeek": 2, "specificDate": null, "isClosed": false, "openTime": "06:30", "closeTime": "23:15", "note": "首班車 06:30，尾班車 23:15（班次約 5-10.5 分鐘）" },
+        { "dayOfWeek": 3, "specificDate": null, "isClosed": false, "openTime": "06:30", "closeTime": "23:15", "note": "首班車 06:30，尾班車 23:15（班次約 5-10.5 分鐘）" },
+        { "dayOfWeek": 4, "specificDate": null, "isClosed": false, "openTime": "06:30", "closeTime": "23:15", "note": "首班車 06:30，尾班車 23:15（班次約 5-10.5 分鐘）" },
+        { "dayOfWeek": 5, "specificDate": null, "isClosed": false, "openTime": "06:30", "closeTime": "23:59", "note": "首班車 06:30，尾班車 23:59（班次約 5-10.5 分鐘）" },
+        { "dayOfWeek": 6, "specificDate": null, "isClosed": false, "openTime": "06:30", "closeTime": "23:59", "note": "首班車 06:30，尾班車 23:59（班次約 5-10.5 分鐘）" }
+      ],
+      "facilities": [],
+      "fieldSources": [
+        {
+          "fieldKey": "opening_hours",
+          "sourceId": "mlm_lrt",
+          "evidenceUrl": "https://www.mlm.com.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T15:36:00Z",
+          "notes": "核對澳門輕軌官方網站：週一至四 06:30-23:15，週五至日及公眾假期 06:30-23:59。"
+        },
+        {
+          "fieldKey": "coordinates",
+          "sourceId": "open_geo_osm_wikidata",
+          "evidenceUrl": "https://www.openstreetmap.org/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-21T15:36:00Z",
+          "notes": "WGS84 座標 22.18343, 113.52983。"
         }
       ]
     }

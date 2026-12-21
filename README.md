@@ -34,7 +34,7 @@ An AI-powered information platform for Macau residents and visitors.
 - Cloudflare Worker API: `workers/api/`
 - Neon + Cloudflare setup guide: `docs/neon-cloudflare-setup.md`
 
-The Neon PostgreSQL schema (`database/schema.sql`), seeds, and 9 officially verified Macau places (`data/verified-places.json`: across Macao Peninsula, Taipa, and Coloane, with 7 official/open-data sources, 31 field-level source citations, and WGS84 coordinates for 8 mapped places) are live on the `production` branch. The Cloudflare Worker API is deployed to Cloudflare Workers (`https://macauguide-api.oitmewpro87yt.workers.dev`), connected to Neon via Cloudflare Hyperdrive, and verified end-to-end on `/health`, `/api/v1/places`, `/api/v1/places/:placeId`, and `/api/v1/ai/search`.
+The Neon PostgreSQL schema (`database/schema.sql`), migrations, seeds, and **18 officially verified Macau places** (`data/verified-places.json`: covering all **8 categories** and all **4 districts** — Macao Peninsula, Taipa, Cotai, and Coloane — with 12 official/open-data sources, 54 field-level source citations, 18 CC/public-domain Wikimedia on-site photos, and WGS84 coordinates for 15 mapped places) are live on the `production` branch. The Cloudflare Worker API is deployed to Cloudflare Workers (`https://macauguide-api.oitmewpro87yt.workers.dev`), connected to Neon via Cloudflare Hyperdrive, and verified end-to-end on `/health`, `/api/v1/places`, `/api/v1/places/:placeId`, and `/api/v1/ai/search`.
 
 ## Project Status
 

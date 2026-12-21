@@ -18,7 +18,12 @@ test("data/verified-places.json passes all verification and integrity rules", ()
 
   assert.equal(result.ok, true, result.errors.join("\n"));
   assert.equal(result.summary.districts, 4);
-  assert.equal(result.summary.places, 9);
+  assert.equal(result.summary.places, 18);
+
+  const coveredCategories = new Set(dataset.places.map(p => p.categoryId));
+  const coveredDistricts = new Set(dataset.places.map(p => p.districtId));
+  assert.equal(coveredCategories.size, 8, "All 8 categories must have verified places");
+  assert.equal(coveredDistricts.size, 4, "All 4 Macau districts must have verified places");
 });
 
 test("rejects unverified places marked as published", () => {
