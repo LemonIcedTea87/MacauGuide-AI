@@ -4,12 +4,11 @@ An AI-powered information platform for Macau residents and visitors.
 
 ## Technology Stack
 
-- WeChat Mini Program
-- JavaScript
-- Node.js
-- CloudBase
-- PostgreSQL
-- LLM API
+- WeChat Mini Program (native JavaScript / WXML / WXSS)
+- Cloudflare Workers (API)
+- Neon PostgreSQL (database)
+- Node.js tooling
+- LLM API (planned)
 
 ## Current Features
 
@@ -27,8 +26,13 @@ An AI-powered information platform for Macau residents and visitors.
 - Initial category seed: `database/seed-categories.sql`
 - Data model and source-verification rules: `docs/data-model.md`
 
-The schema files are prepared for review. They have not yet been applied to a CloudBase database.
+## Backend Foundation
+
+- Cloudflare Worker API: `workers/api/`
+- Neon + Cloudflare setup guide: `docs/neon-cloudflare-setup.md`
+
+The Worker code and SQL are prepared for review. They have not yet been deployed or connected to a live Neon database. The Mini Program continues to use local demo data until the cloud API passes end-to-end testing.
 
 ## Project Status
 
-Development — frontend prototype and initial data model.
+Development — frontend prototype, PostgreSQL data model, and first Worker API prototype.
