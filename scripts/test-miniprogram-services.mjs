@@ -27,6 +27,12 @@ const {
   parseNfcPlaceId,
   triggerDeviceLocate
 } = require("../miniprogram/services/hardware.js");
+const {
+  getCategories,
+  getMessages,
+  getTabItems,
+  normalizeLang
+} = require("../miniprogram/services/i18n.js");
 
 function mockRequester(handler) {
   return options => {
@@ -595,4 +601,41 @@ test("hardware service formats telemetry and calls /api/v1/devices and locate en
   });
   assert.equal(locateRes.ok, true);
   assert.equal(locateMethod, "POST");
+});
+
+test("i18n service provides complete trilingual UI strings, tabs, hours, and hardware labels", () => {
+  assert.equal(normalizeLang("en"), "en");
+  assert.equal(normalizeLang("pt"), "pt");
+  assert.equal(normalizeLang("invalid"), "zh");
+
+  const zhMsg = getMessages("zh");
+  const enMsg = getMessages("en");
+  const ptMsg = getMessages("pt");
+  assert.deepEqual(Object.keys(enMsg).sort(), Object.keys(zhMsg).sort());
+  assert.deepEqual(Object.keys(ptMsg).sort(), Object.keys(zhMsg).sort());
+
+  assert.equal(getTabItems("en")[0].label, "Home");
+  assert.equal(getTabItems("pt")[0].label, "Início");
+  assert.equal(getCategories("tourist", "en").some(c => c.id === "transport" && c.label === "Transport"), true);
+  assert.equal(getCategories("tourist", "pt").some(c => c.id === "transport" && c.label === "Transportes"), true);
+
+  const enHours = evaluateOpeningStatus(
+    [{ dayOfWeek: 2, specificDate: null, isClosed: false, openTime: "00:00", closeTime: "24:00", note: "" }],
+    new Date("2026-12-22T03:00:00Z"),
+    "en"
+  );
+  assert.equal(enHours.badgeText, "Open 24h");
+
+  const ptTelemetry = formatTelemetry({
+    deviceId: "esp32_ruins_01",
+    hasTelemetry: true,
+    isOnline: true,
+    ageMinutes: 0,
+    temperatureC: 24.0,
+    humidityPct: 70,
+    crowdLevel: "comfortable",
+    sourceMode: "hardware"
+  }, "pt");
+  assert.equal(ptTelemetry.crowdLabel, "Confortável");
+  assert.equal(ptTelemetry.statusBadge, "Em linha");
 });

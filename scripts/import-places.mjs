@@ -107,14 +107,15 @@ async function importDataset(dataset, { apply }) {
 
     for (const ft of dataset.facilityTypes || []) {
       await client.query(
-        `INSERT INTO facility_types (facility_type_id, name_zh, name_en, description, is_active)
-         VALUES ($1, $2, $3, $4, TRUE)
+        `INSERT INTO facility_types (facility_type_id, name_zh, name_pt, name_en, description, is_active)
+         VALUES ($1, $2, $3, $4, $5, TRUE)
          ON CONFLICT (facility_type_id) DO UPDATE SET
            name_zh = EXCLUDED.name_zh,
+           name_pt = COALESCE(EXCLUDED.name_pt, facility_types.name_pt),
            name_en = EXCLUDED.name_en,
            description = EXCLUDED.description,
            is_active = TRUE`,
-        [ft.facilityTypeId, ft.nameZh, ft.nameEn || null, ft.description || null]
+        [ft.facilityTypeId, ft.nameZh, ft.namePt || null, ft.nameEn || null, ft.description || null]
       );
     }
 
@@ -145,11 +146,22 @@ async function importDataset(dataset, { apply }) {
       await client.query(
         `INSERT INTO places (
            place_id, name_zh, name_pt, name_en, category_id, district_id, audience,
-           summary_zh, description_zh, address_zh, image_url, image_credit,
+           summary_zh, summary_en, summary_pt,
+           description_zh, description_en, description_pt,
+           address_zh, address_en, address_pt,
+           image_url, image_credit,
            latitude, longitude, coordinate_system,
            data_status, publication_status, last_verified_at, updated_at
          )
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, NOW())
+         VALUES (
+           $1, $2, $3, $4, $5, $6, $7,
+           $8, $9, $10,
+           $11, $12, $13,
+           $14, $15, $16,
+           $17, $18,
+           $19, $20, $21,
+           $22, $23, $24, NOW()
+         )
          ON CONFLICT (place_id) DO UPDATE SET
            name_zh = EXCLUDED.name_zh,
            name_pt = EXCLUDED.name_pt,
@@ -158,8 +170,14 @@ async function importDataset(dataset, { apply }) {
            district_id = EXCLUDED.district_id,
            audience = EXCLUDED.audience,
            summary_zh = EXCLUDED.summary_zh,
+           summary_en = EXCLUDED.summary_en,
+           summary_pt = EXCLUDED.summary_pt,
            description_zh = EXCLUDED.description_zh,
+           description_en = EXCLUDED.description_en,
+           description_pt = EXCLUDED.description_pt,
            address_zh = EXCLUDED.address_zh,
+           address_en = EXCLUDED.address_en,
+           address_pt = EXCLUDED.address_pt,
            image_url = EXCLUDED.image_url,
            image_credit = EXCLUDED.image_credit,
            latitude = EXCLUDED.latitude,
@@ -178,8 +196,14 @@ async function importDataset(dataset, { apply }) {
           p.districtId || null,
           p.audience,
           p.summaryZh || null,
+          p.summaryEn || null,
+          p.summaryPt || null,
           p.descriptionZh || null,
+          p.descriptionEn || null,
+          p.descriptionPt || null,
           p.addressZh || null,
+          p.addressEn || null,
+          p.addressPt || null,
           p.imageUrl || null,
           p.imageCredit || null,
           p.latitude ?? null,

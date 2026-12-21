@@ -5,6 +5,7 @@
 CREATE TABLE IF NOT EXISTS categories (
   category_id TEXT PRIMARY KEY,
   name_zh TEXT NOT NULL,
+  name_pt TEXT,
   name_en TEXT,
   audience TEXT NOT NULL
     CHECK (audience IN ('tourist', 'resident', 'both')),
@@ -52,8 +53,14 @@ CREATE TABLE IF NOT EXISTS places (
   audience TEXT NOT NULL
     CHECK (audience IN ('tourist', 'resident', 'both')),
   summary_zh TEXT,
+  summary_en TEXT,
+  summary_pt TEXT,
   description_zh TEXT,
+  description_en TEXT,
+  description_pt TEXT,
   address_zh TEXT,
+  address_en TEXT,
+  address_pt TEXT,
   image_url TEXT,
   image_credit TEXT,
   latitude NUMERIC(10, 7),
@@ -97,6 +104,7 @@ CREATE TABLE IF NOT EXISTS place_field_sources (
 CREATE TABLE IF NOT EXISTS facility_types (
   facility_type_id TEXT PRIMARY KEY,
   name_zh TEXT NOT NULL,
+  name_pt TEXT,
   name_en TEXT,
   description TEXT,
   is_active BOOLEAN NOT NULL DEFAULT TRUE

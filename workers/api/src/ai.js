@@ -13,14 +13,14 @@ const WEEKDAY_LABELS = [
 ];
 
 const CATEGORY_HINTS = {
-  heritage: ["大三巴", "聖保祿", "圣保禄", "牌坊", "聖方濟各", "圣方济各", "教堂", "聖堂", "圣堂", "媽閣廟", "妈阁庙", "媽祖", "妈祖", "玫瑰堂", "鄭家大屋", "郑家大屋", "大炮台", "東望洋", "东望洋", "燈塔", "灯塔", "市政署大樓", "市政署大楼", "崗頂劇院", "岗顶剧院", "盧家大屋", "卢家大屋", "聖老楞佐", "圣老楞佐", "風順堂", "风顺堂", "路環", "路环", "世遺", "世界遺產", "歷史", "历史", "古蹟", "古迹", "文物", "heritage", "st paul", "chapel", "a-ma", "guia"],
-  museum: ["博物館", "博物馆", "龍環葡韻", "龙环葡韵", "科學館", "科学馆", "大賽車", "大赛车", "藝術博物館", "艺术博物馆", "藝博館", "艺博馆", "海事博物館", "海事博物馆", "展覽", "展览", "免費日", "免费日", "museum", "taipa houses", "science", "grand prix", "maritime"],
-  landmark: ["議事亭", "议事亭", "噴水池", "喷水池", "新馬路", "新马路", "旅遊塔", "旅游塔", "觀光塔", "观光塔", "笨豬跳", "漁人碼頭", "渔人码头", "金蓮花", "金莲花", "巴黎人", "巴黎鐵塔", "巴黎铁塔", "廣場", "广场", "地標", "地标", "senado", "tower", "wharf", "lotus", "parisian", "eiffel", "landmark"],
-  shopping: ["購物", "购物", "商場", "商场", "百貨", "百货", "官也街", "手信", "美食街", "威尼斯人", "大運河", "大运河", "新八佰伴", "八佰伴", "倫敦人", "伦敦人", "路氹", "路氹城", "shopping", "venetian", "londoner", "yaohan", "cunha"],
-  library: ["圖書館", "图书馆", "閱覽", "阅览", "自修", "借書", "借书", "溫書", "温书", "荷蘭園", "荷兰园", "中央公園", "中央公园", "何東", "何东", "沙梨頭", "沙梨头", "路環圖書館", "路环图书馆", "library"],
-  park: ["公園", "公园", "園林", "园林", "海灘", "海滩", "沙灘", "沙滩", "盧廉若", "卢廉若", "羅利老", "罗利老", "石排灣", "石排湾", "熊貓", "熊猫", "氹仔中央公園", "氹仔中央公园", "白鴿巢", "白鸽巢", "賈梅士", "贾梅士", "黑沙", "二龍喉", "二龙喉", "松山纜車", "松山缆车", "孫中山", "孙中山", "散步", "休憩", "park", "garden", "beach", "panda"],
-  public_service: ["政府", "綜合服務", "综合服务", "服務中心", "服务中心", "服務大樓", "服务大楼", "黑沙環", "黑沙环", "慕拉士", "離島", "离岛", "濠珀", "哥英布拉", "醫院", "医院", "山頂", "山顶", "仁伯爵", "協和", "协和", "急診", "急诊", "看病", "求診", "求诊", "郵政", "邮政", "郵電局", "邮电局", "寄信", "辦證", "办证", "辦公", "办公", "public service", "hospital", "post"],
-  transport: ["交通", "口岸", "通關", "通关", "過關", "过关", "關閘", "关闸", "青茂", "港珠澳", "大橋", "大桥", "橫琴", "横琴", "碼頭", "码头", "北安", "外港", "渡輪", "船", "機場", "机场", "飛機", "飞机", "航班", "輕軌", "轻轨", "媽閣", "妈阁", "首班車", "尾班車", "transport", "border", "qingmao", "hzmb", "hengqin", "ferry", "airport", "lrt", "barra"]
+  heritage: ["大三巴", "聖保祿", "圣保禄", "牌坊", "聖方濟各", "圣方济各", "教堂", "聖堂", "圣堂", "媽閣廟", "妈阁庙", "媽祖", "妈祖", "玫瑰堂", "鄭家大屋", "郑家大屋", "大炮台", "東望洋", "东望洋", "燈塔", "灯塔", "市政署大樓", "市政署大楼", "崗頂劇院", "岗顶剧院", "盧家大屋", "卢家大屋", "聖老楞佐", "圣老楞佐", "風順堂", "风顺堂", "路環", "路环", "世遺", "世界遺產", "歷史", "历史", "古蹟", "古迹", "文物", "heritage", "st paul", "ruins", "chapel", "church", "temple", "a-ma", "guia", "fortress", "patrimonio", "ruinas", "igreja", "templo", "fortaleza", "capela"],
+  museum: ["博物館", "博物馆", "龍環葡韻", "龙环葡韵", "科學館", "科学馆", "大賽車", "大赛车", "藝術博物館", "艺术博物馆", "藝博館", "艺博馆", "海事博物館", "海事博物馆", "展覽", "展览", "免費日", "免费日", "museum", "taipa houses", "science", "grand prix", "maritime", "museu", "ciencia", "arte", "casas da taipa"],
+  landmark: ["議事亭", "议事亭", "噴水池", "喷水池", "新馬路", "新马路", "旅遊塔", "旅游塔", "觀光塔", "观光塔", "笨豬跳", "漁人碼頭", "渔人码头", "金蓮花", "金莲花", "巴黎人", "巴黎鐵塔", "巴黎铁塔", "廣場", "广场", "地標", "地标", "senado", "tower", "wharf", "lotus", "parisian", "eiffel", "landmark", "torre", "praca", "doca"],
+  shopping: ["購物", "购物", "商場", "商场", "百貨", "百货", "官也街", "手信", "美食街", "威尼斯人", "大運河", "大运河", "新八佰伴", "八佰伴", "倫敦人", "伦敦人", "路氹", "路氹城", "shopping", "mall", "venetian", "londoner", "yaohan", "cunha", "compras", "centro comercial"],
+  library: ["圖書館", "图书馆", "閱覽", "阅览", "自修", "借書", "借书", "溫書", "温书", "荷蘭園", "荷兰园", "中央公園", "中央公园", "何東", "何东", "沙梨頭", "沙梨头", "路環圖書館", "路环图书馆", "library", "biblioteca", "leitura"],
+  park: ["公園", "公园", "園林", "园林", "海灘", "海滩", "沙灘", "沙滩", "盧廉若", "卢廉若", "羅利老", "罗利老", "石排灣", "石排湾", "熊貓", "熊猫", "氹仔中央公園", "氹仔中央公园", "白鴿巢", "白鸽巢", "賈梅士", "贾梅士", "黑沙", "二龍喉", "二龙喉", "松山纜車", "松山缆车", "孫中山", "孙中山", "散步", "休憩", "park", "garden", "beach", "panda", "parque", "jardim", "praia"],
+  public_service: ["政府", "綜合服務", "综合服务", "服務中心", "服务中心", "服務大樓", "服务大楼", "黑沙環", "黑沙环", "慕拉士", "離島", "离岛", "濠珀", "哥英布拉", "醫院", "医院", "山頂", "山顶", "仁伯爵", "協和", "协和", "急診", "急诊", "看病", "求診", "求诊", "郵政", "邮政", "郵電局", "邮电局", "寄信", "辦證", "办证", "辦公", "办公", "public service", "government", "hospital", "emergency", "post", "correios", "servicos", "urgencia"],
+  transport: ["交通", "口岸", "通關", "通关", "過關", "过关", "關閘", "关闸", "青茂", "港珠澳", "大橋", "大桥", "橫琴", "横琴", "碼頭", "码头", "北安", "外港", "渡輪", "船", "機場", "机场", "飛機", "飞机", "航班", "輕軌", "轻轨", "媽閣", "妈阁", "首班車", "尾班車", "transport", "border", "port", "qingmao", "hzmb", "bridge", "hengqin", "ferry", "airport", "lrt", "barra", "aeroporto", "terminal", "fronteira", "metro"]
 };
 
 const DISCOVERY_KEYWORDS = [
@@ -42,7 +42,12 @@ const DISCOVERY_KEYWORDS = [
   "清单",
   "地方",
   "recommend",
-  "places"
+  "places",
+  "visit",
+  "attractions",
+  "recomendar",
+  "lugares",
+  "visitar"
 ];
 
 const LIVE_TIME_KEYWORDS = [
@@ -61,7 +66,11 @@ const LIVE_TIME_KEYWORDS = [
   "開著",
   "开着",
   "open now",
-  "still open"
+  "still open",
+  "right now",
+  "aberto agora",
+  "está aberto",
+  "esta aberto"
 ];
 
 const SENSOR_KEYWORDS = [
@@ -99,7 +108,13 @@ const SENSOR_KEYWORDS = [
   "sensor",
   "temperature",
   "humidity",
-  "crowd"
+  "crowd",
+  "busy",
+  "hot",
+  "temperatura",
+  "humidade",
+  "multidao",
+  "movimento"
 ];
 
 const FOLLOWUP_PRONOUNS = [
@@ -121,13 +136,28 @@ const FOLLOWUP_PRONOUNS = [
   "頭先",
   "那个",
   "那個",
-  "嗰個"
+  "嗰個",
+  "lá",
+  "ele",
+  "ela",
+  "esse",
+  "essa"
 ];
 
-const DISCLAIMER_TEXT = "回答僅依據本平台已核實之澳門官方地點資料生成；未標註來源的資訊均視為待核實，出發前請以最新官方公告為準。";
+const DISCLAIMER_BY_LANG = {
+  zh: "回答僅依據本平台已核實之澳門官方地點資料生成；未標註來源的資訊均視為待核實，出發前請以最新官方公告為準。",
+  en: "Generated strictly from officially verified Macao SAR place records on this platform. Uncited details are treated as unverified; please confirm latest official notices before visiting.",
+  pt: "Resposta gerada estritamente a partir de registos oficiais verificados de Macau nesta plataforma. Informações sem fonte são consideradas por verificar; confirme sempre os avisos oficiais antes da visita."
+};
+
+function getDisclaimer(lang) {
+  return DISCLAIMER_BY_LANG[lang] || DISCLAIMER_BY_LANG.zh;
+}
 
 function normalizeText(text) {
   return String(text || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[\s，。！？、,.;:!?()（）「」『』《》\[\]"'`~～—–-]+/g, " ")
     .trim();
@@ -151,7 +181,11 @@ function extractCjkBigrams(compact) {
 
 function extractAsciiTokens(normalized) {
   return (normalized.match(/[a-z0-9]{2,}/g) || []).filter(
-    token => !["the", "and", "for", "where", "when", "what", "how", "is", "are", "open", "hours", "macau", "macao"].includes(token)
+    token => ![
+      "the", "and", "for", "where", "when", "what", "how", "is", "are", "open", "hours", "macau", "macao",
+      "now", "today", "there", "can", "you", "tell", "about", "does", "close",
+      "onde", "fica", "esta", "aberto", "agora", "hoje", "qual", "horario", "dos", "das", "que", "com", "para"
+    ].includes(token)
   );
 }
 
@@ -234,7 +268,7 @@ export function rankRelevantPlaces(places, query, options = {}) {
 
     const nameNorm = normalizeText(place.name);
     const nameCompact = nameNorm.replace(/\s+/g, "");
-    const altNames = normalizeText(`${place.nameEn || ""} ${place.namePt || ""}`);
+    const altNames = normalizeText(`${place.nameZh || ""} ${place.nameEn || ""} ${place.namePt || ""}`);
     const fullText = normalizeText([
       place.name,
       place.nameEn,
@@ -544,14 +578,16 @@ export function toPlaceCardSummary(place) {
   };
 }
 
-export function buildDeterministicGroundedAnswer(matchedPlaces) {
+export function buildDeterministicGroundedAnswer(matchedPlaces, lang = "zh") {
   const lines = matchedPlaces.slice(0, 3).map(place => {
-    const parts = [`【${place.name}】（${place.categoryLabel} · ${place.district || "澳門"}）`];
+    const parts = [`【${place.name}】（${place.categoryLabel} · ${place.district || "Macao"}）`];
     if (place.address) {
-      parts.push(`地址：${place.address}`);
+      const addrPrefix = lang === "en" ? "Address: " : (lang === "pt" ? "Morada: " : "地址：");
+      parts.push(`${addrPrefix}${place.address}`);
     }
     if (place.liveTelemetry && place.liveTelemetry.isOnline) {
-      parts.push(`現場感測：${summarizeTelemetry(place.liveTelemetry)}`);
+      const sensorPrefix = lang === "en" ? "Live sensor: " : (lang === "pt" ? "Sensor em tempo real: " : "現場感測：");
+      parts.push(`${sensorPrefix}${summarizeTelemetry(place.liveTelemetry)}`);
     }
     if (place.summary) {
       parts.push(place.summary);
@@ -559,14 +595,35 @@ export function buildDeterministicGroundedAnswer(matchedPlaces) {
     return parts.join("\n");
   });
 
+  if (lang === "en") {
+    return `Based on officially verified Macao place records currently in our database:\n\n${lines.join("\n\n")}`;
+  }
+  if (lang === "pt") {
+    return `Com base nos registos oficiais verificados de Macau atualmente na nossa base de dados:\n\n${lines.join("\n\n")}`;
+  }
   return `根據本平台目前收錄並核實的澳門官方地點資料，以下為相關資訊：\n\n${lines.join("\n\n")}`;
 }
 
-export function buildInsufficientDataAnswer(query, availablePlaces) {
+export function buildInsufficientDataAnswer(query, availablePlaces, lang = "zh") {
+  const sep = lang === "zh" ? "、" : ", ";
   const availableNames = (availablePlaces || [])
     .slice(0, 8)
     .map(p => p.name)
-    .join("、");
+    .join(sep);
+
+  if (lang === "en") {
+    if (!availableNames) {
+      return `There are not enough officially verified place records to answer "${query}". We do not fabricate information without official sources.`;
+    }
+    return `We do not currently have officially verified records directly matching "${query}", so we cannot answer reliably without guessing.\n\nVerified places you can ask about include: ${availableNames}.`;
+  }
+
+  if (lang === "pt") {
+    if (!availableNames) {
+      return `Ainda não existem registos oficiais verificados suficientes para responder a "${query}". Não inventamos informações sem fontes oficiais.`;
+    }
+    return `Não temos atualmente registos oficiais verificados diretamente relacionados com "${query}", pelo que não podemos responder sem especular.\n\nLocais verificados disponíveis incluem: ${availableNames}.`;
+  }
 
   if (!availableNames) {
     return `目前資料庫尚未收錄足夠的已核實官方地點資料來回答「${query}」。我們不會在缺少官方來源時自行補造資訊。`;
@@ -609,12 +666,14 @@ function filterPlacesMentionedInAnswer(places, answerText) {
   const mentioned = [];
 
   for (const place of places) {
-    const candidates = [place.name, place.nameEn, place.namePt]
+    const candidates = [place.name, place.nameZh, place.nameEn, place.namePt]
       .filter(Boolean)
       .map(s => String(s).toLowerCase());
 
     // Also match common short forms (e.g., "大三巴" for "大三巴牌坊", "關閘" for "關閘邊檢大樓")
-    if (place.name && place.name.length >= 4) {
+    if (place.nameZh && place.nameZh.length >= 4) {
+      candidates.push(place.nameZh.slice(0, 3).toLowerCase());
+    } else if (place.name && place.name.length >= 4 && /[\u4e00-\u9fff]/.test(place.name)) {
       candidates.push(place.name.slice(0, 3).toLowerCase());
     }
 
@@ -640,8 +699,9 @@ function filterPlacesMentionedInAnswer(places, answerText) {
     .map(item => item.place);
 }
 
-export async function generateGroundedAnswer({ query, catalogPlaces, history = [], nowDate, aiBinding }) {
-  const macauNow = getMacauNow(nowDate);
+export async function generateGroundedAnswer({ query, catalogPlaces, history = [], nowDate, aiBinding, lang = "zh" }) {
+  const macauNow = getMacauNow(nowDate, lang);
+  const disclaimer = getDisclaimer(lang);
   const { matchedPlaces, wantsLiveOpen, wantsSensor } = rankRelevantPlaces(catalogPlaces, query, {
     history,
     nowDate
@@ -649,13 +709,13 @@ export async function generateGroundedAnswer({ query, catalogPlaces, history = [
 
   if (matchedPlaces.length === 0) {
     return {
-      answer: buildInsufficientDataAnswer(query, catalogPlaces),
+      answer: buildInsufficientDataAnswer(query, catalogPlaces, lang),
       sufficientData: false,
       mode: "insufficient_data",
       macauTime: macauNow.displayText,
       matchedPlaces: [],
       citations: [],
-      disclaimer: DISCLAIMER_TEXT
+      disclaimer
     };
   }
 
@@ -664,15 +724,21 @@ export async function generateGroundedAnswer({ query, catalogPlaces, history = [
 
   if (!aiBinding || typeof aiBinding.run !== "function") {
     return {
-      answer: buildDeterministicGroundedAnswer(matchedPlaces),
+      answer: buildDeterministicGroundedAnswer(matchedPlaces, lang),
       sufficientData: true,
       mode: "grounded_fallback",
       macauTime: macauNow.displayText,
       matchedPlaces: matchedSummaries,
       citations,
-      disclaimer: DISCLAIMER_TEXT
+      disclaimer
     };
   }
+
+  const languageDirective = lang === "en"
+    ? "5. Reply naturally and concisely in clear English (unless the user explicitly writes in another language, in which case match the user's language). Never invent links or unverified organizations."
+    : (lang === "pt"
+      ? "5. Responde de forma natural, clara e concisa em Português (de Macau/Europeu), salvo se o utilizador escrever explicitamente noutra língua. Nunca inventes ligações ou entidades não listadas."
+      : "5. 請用自然、簡潔、有條理的繁體中文回答（若使用者明確以英文或葡文提問，可配合其語言回覆），優先直接回應使用者的問題重點，不要編造連結或未列出的機構名稱。");
 
   const systemPrompt = [
     "你是 MacauGuide AI 的澳門資訊助手。",
@@ -682,7 +748,7 @@ export async function generateGroundedAnswer({ query, catalogPlaces, history = [
     "2. 若使用者問到「現在／而家是否開放」或即時狀態，請嚴格依據每筆地點的「目前即時開放狀態」與目前澳門時間回答，切勿自行估算錯誤。",
     "3. 若使用者問到現場溫度、濕度或人流，只能依據「現場開源硬體感測數據」回答；若顯示未部署或離線，必須明確說明目前沒有即時感測數據，絕不可猜測；若標註為「開發模擬節點測試數據」，須如實說明其為測試模擬數據。",
     "4. 若使用者問到資料中未涵蓋的細節（例如設施標示為「尚未核實」或「未知」，或座標尚未核實），請明確告知「目前資料尚未核實／暫無官方紀錄」，切勿猜測。",
-    "5. 請用自然、簡潔、有條理的繁體中文回答，優先直接回應使用者的問題重點，不要編造連結或未列出的機構名稱。"
+    languageDirective
   ].join("\n");
 
   const historyMessages = (history || [])
@@ -723,7 +789,7 @@ export async function generateGroundedAnswer({ query, catalogPlaces, history = [
         macauTime: macauNow.displayText,
         matchedPlaces: relevantPlaces.map(toPlaceCardSummary),
         citations: buildCitations(relevantPlaces),
-        disclaimer: DISCLAIMER_TEXT
+        disclaimer
       };
     }
   } catch (error) {
@@ -731,12 +797,12 @@ export async function generateGroundedAnswer({ query, catalogPlaces, history = [
   }
 
   return {
-    answer: buildDeterministicGroundedAnswer(matchedPlaces),
+    answer: buildDeterministicGroundedAnswer(matchedPlaces, lang),
     sufficientData: true,
     mode: "grounded_fallback",
     macauTime: macauNow.displayText,
     matchedPlaces: matchedSummaries,
     citations,
-    disclaimer: DISCLAIMER_TEXT
+    disclaimer
   };
 }

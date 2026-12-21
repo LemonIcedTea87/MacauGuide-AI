@@ -3,24 +3,47 @@ const {
   removeFavorite
 } = require("../../services/favorites");
 
+const {
+  getMessages
+} = require("../../services/i18n");
+
+function localizeFavorites(items, lang) {
+  return (items || []).map(item => {
+    const displayName = lang === "en"
+      ? (item.nameEn || item.name)
+      : (lang === "pt" ? (item.namePt || item.name) : (item.nameZh || item.name));
+    return {
+      ...item,
+      displayName
+    };
+  });
+}
+
 Page({
   data: {
     theme: "light",
     themeClass: "theme-light",
+    lang: "zh",
+    t: getMessages("zh"),
     favorites: []
   },
 
   onShow() {
     const app = getApp();
     const theme = app && typeof app.getTheme === "function" ? app.getTheme() : "light";
+    const lang = app && typeof app.getLang === "function" ? app.getLang() : "zh";
+    const t = getMessages(lang);
     if (app && typeof app.syncNavigationBar === "function") {
       app.syncNavigationBar();
     }
+    wx.setNavigationBarTitle({ title: t.navFavorites });
 
     this.setData({
       theme,
       themeClass: `theme-${theme}`,
-      favorites: listFavorites()
+      lang,
+      t,
+      favorites: localizeFavorites(listFavorites(), lang)
     });
   },
 
@@ -60,10 +83,10 @@ Page({
     }
 
     const next = removeFavorite(id);
-    this.setData({ favorites: next });
+    this.setData({ favorites: localizeFavorites(next, this.data.lang) });
 
     wx.showToast({
-      title: "已取消收藏",
+      title: this.data.t.toastFavRemoved,
       icon: "none"
     });
   },

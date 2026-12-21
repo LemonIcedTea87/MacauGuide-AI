@@ -9,25 +9,25 @@
           data-audience="all"
           bindtap="onAudienceChange"
         >
-          <text>全部範圍</text>
+          <text>{{t.scopeAllLong}}</text>
         </view>
         <view
           class="scope-option {{audience === 'tourist' ? 'active' : ''}}"
           data-audience="tourist"
           bindtap="onAudienceChange"
         >
-          <text>旅客</text>
+          <text>{{t.scopeTourist}}</text>
         </view>
         <view
           class="scope-option {{audience === 'resident' ? 'active' : ''}}"
           data-audience="resident"
           bindtap="onAudienceChange"
         >
-          <text>居民</text>
+          <text>{{t.scopeResident}}</text>
         </view>
       </view>
       <view wx:if="{{messages.length > 0}}" class="reset-chat-btn" bindtap="onClearConversation">
-        <text>清空</text>
+        <text>{{t.clearChat}}</text>
       </view>
     </view>
   </view>
@@ -46,11 +46,11 @@
         <view class="welcome-badge">
           <text>✦ GROUNDED AI</text>
         </view>
-        <text class="welcome-title">澳門官方資料 AI 助手</text>
-        <text class="welcome-desc">支援多輪追問與即時澳門時間查詢（例如「而家仲有邊啲地方開緊？」），嚴格依據已核實官方資料作答並附來源引用。</text>
+        <text class="welcome-title">{{t.welcomeTitle}}</text>
+        <text class="welcome-desc">{{t.welcomeDesc}}</text>
 
         <view class="welcome-suggestions">
-          <text class="suggestions-label">點選快速提問</text>
+          <text class="suggestions-label">{{t.suggestionsLabel}}</text>
           <view class="suggestion-list">
             <view
               wx:for="{{suggestions}}"
@@ -80,15 +80,15 @@
         <!-- AI Response Bubble -->
         <view wx:else class="ai-bubble-wrap">
           <view wx:if="{{item.loading}}" class="ai-bubble ai-loading">
-            <text class="ai-loading-title">正在檢索官方地點資料...</text>
-            <text class="ai-loading-sub">比對已核實資料庫並整理來源依據</text>
+            <text class="ai-loading-title">{{t.aiLoadingTitle}}</text>
+            <text class="ai-loading-sub">{{t.aiLoadingSub}}</text>
           </view>
 
           <view wx:elif="{{item.errorMessage}}" class="ai-bubble ai-error">
-            <text class="ai-error-title">查詢失敗</text>
+            <text class="ai-error-title">{{t.aiErrorTitle}}</text>
             <text class="ai-error-desc">{{item.errorMessage}}</text>
             <view class="ai-retry-btn" data-query="{{item.query}}" bindtap="onRetryMessageTap">
-              <text>重新查詢</text>
+              <text>{{t.aiRetry}}</text>
             </view>
           </view>
 
@@ -96,12 +96,12 @@
             <view class="ai-bubble-head">
               <text class="mode-pill pill-{{item.result.modeTone}}">{{item.result.modeLabel}}</text>
               <view class="copy-answer-btn" data-text="{{item.result.answer}}" bindtap="onCopyAnswerTap">
-                <text>複製回答</text>
+                <text>{{t.copyAnswer}}</text>
               </view>
             </view>
 
             <text class="ai-answer-text">{{item.result.answer}}</text>
-            <text wx:if="{{item.result.macauTime}}" class="macau-time-tag">參考澳門時間：{{item.result.macauTime}} (UTC+8)</text>
+            <text wx:if="{{item.result.macauTime}}" class="macau-time-tag">{{t.macauTimePrefix}}{{item.result.macauTime}} (UTC+8)</text>
 
             <!-- Clickable Related Places -->
             <view wx:if="{{item.result.matchedPlaces.length > 0}}" class="bubble-places">
@@ -132,8 +132,8 @@
             <!-- Collapsible Official Citations -->
             <view wx:if="{{item.result.citations.length > 0}}" class="bubble-citations">
               <view class="citations-toggle" data-id="{{item.id}}" bindtap="onToggleCitations">
-                <text class="citations-heading">引用官方來源（{{item.result.citations.length}}）</text>
-                <text class="citations-arrow">{{item.citationsExpanded ? '收合 ▴' : '展開查看 ▾'}}</text>
+                <text class="citations-heading">{{t.citationsHeadingPrefix}}{{item.result.citations.length}}{{t.citationsHeadingSuffix}}</text>
+                <text class="citations-arrow">{{item.citationsExpanded ? t.collapseShort : t.expandView}}</text>
               </view>
               <view wx:if="{{item.citationsExpanded}}" class="citations-body">
                 <view
@@ -159,7 +159,7 @@
   <view class="input-dock">
     <input
       class="dock-input"
-      placeholder="輸入想查詢的澳門景點、時間或地址..."
+      placeholder="{{t.dockPlaceholder}}"
       placeholder-class="dock-placeholder"
       value="{{query}}"
       maxlength="200"
@@ -168,10 +168,10 @@
       bindconfirm="onSubmitTap"
     />
     <view class="dock-send {{loading ? 'dock-send-disabled' : ''}}" bindtap="onSubmitTap">
-      <text>{{loading ? '...' : '送出'}}</text>
+      <text>{{loading ? '...' : t.sendBtn}}</text>
     </view>
   </view>
 
-  <tab-bar active="assistant" theme="{{theme}}" />
+  <tab-bar active="assistant" theme="{{theme}}" lang="{{lang}}" />
 
 </view>

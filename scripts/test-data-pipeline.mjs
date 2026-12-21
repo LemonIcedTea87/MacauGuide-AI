@@ -21,6 +21,11 @@ test("data/verified-places.json passes all verification and integrity rules", ()
   assert.ok(result.summary.places >= 51, `Expected at least 51 verified places, got ${result.summary.places}`);
   assert.equal(dataset.places.filter(p => p.latitude !== null && p.longitude !== null).length, dataset.places.length);
   assert.equal(dataset.places.filter(p => Boolean(p.imageUrl)).length, dataset.places.length);
+  assert.equal(
+    dataset.places.filter(p => p.nameEn && p.namePt && p.summaryEn && p.summaryPt && p.descriptionEn && p.descriptionPt && p.addressEn && p.addressPt).length,
+    dataset.places.length,
+    "All places must have complete trilingual (zh/en/pt) fields"
+  );
 
   const coveredCategories = new Set(dataset.places.map(p => p.categoryId));
   const coveredDistricts = new Set(dataset.places.map(p => p.districtId));

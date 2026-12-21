@@ -3,9 +3,52 @@ const SEARCH_FIELDS = [
   "p.name_pt",
   "p.name_en",
   "p.summary_zh",
+  "p.summary_en",
+  "p.summary_pt",
   "p.description_zh",
-  "p.address_zh"
+  "p.description_en",
+  "p.description_pt",
+  "p.address_zh",
+  "p.address_en",
+  "p.address_pt"
 ];
+
+function localizedColumns(lang) {
+  if (lang === "en") {
+    return {
+      placeName: "COALESCE(NULLIF(p.name_en, ''), p.name_zh)",
+      categoryLabel: "COALESCE(NULLIF(c.name_en, ''), c.name_zh)",
+      district: "COALESCE(NULLIF(d.name_en, ''), d.name_zh, '')",
+      distAlias: "COALESCE(NULLIF(dist.name_en, ''), dist.name_zh, '')",
+      summary: "COALESCE(NULLIF(p.summary_en, ''), p.summary_zh, '')",
+      description: "COALESCE(NULLIF(p.description_en, ''), p.description_zh, '')",
+      address: "COALESCE(NULLIF(p.address_en, ''), p.address_zh, '')",
+      facilityName: "COALESCE(NULLIF(ft.name_en, ''), ft.name_zh)"
+    };
+  }
+  if (lang === "pt") {
+    return {
+      placeName: "COALESCE(NULLIF(p.name_pt, ''), p.name_zh)",
+      categoryLabel: "COALESCE(NULLIF(c.name_pt, ''), NULLIF(c.name_en, ''), c.name_zh)",
+      district: "COALESCE(NULLIF(d.name_pt, ''), d.name_zh, '')",
+      distAlias: "COALESCE(NULLIF(dist.name_pt, ''), dist.name_zh, '')",
+      summary: "COALESCE(NULLIF(p.summary_pt, ''), p.summary_zh, '')",
+      description: "COALESCE(NULLIF(p.description_pt, ''), p.description_zh, '')",
+      address: "COALESCE(NULLIF(p.address_pt, ''), p.address_zh, '')",
+      facilityName: "COALESCE(NULLIF(ft.name_pt, ''), NULLIF(ft.name_en, ''), ft.name_zh)"
+    };
+  }
+  return {
+    placeName: "p.name_zh",
+    categoryLabel: "c.name_zh",
+    district: "COALESCE(d.name_zh, '')",
+    distAlias: "COALESCE(dist.name_zh, '')",
+    summary: "COALESCE(p.summary_zh, '')",
+    description: "COALESCE(p.description_zh, '')",
+    address: "COALESCE(p.address_zh, '')",
+    facilityName: "ft.name_zh"
+  };
+}
 
 function buildWhereClause(filters) {
   const values = [];
@@ -49,6 +92,7 @@ function buildWhereClause(filters) {
 
 export function buildPlaceQueries(filters) {
   const where = buildWhereClause(filters);
+  const cols = localizedColumns(filters.lang);
 
   const count = {
     text:
@@ -66,13 +110,16 @@ export function buildPlaceQueries(filters) {
     text: [
       "SELECT",
       "  p.place_id AS id,",
-      "  p.name_zh AS name,",
+      `  ${cols.placeName} AS name,`,
+      "  p.name_zh AS \"nameZh\",",
+      "  p.name_pt AS \"namePt\",",
+      "  p.name_en AS \"nameEn\",",
       "  p.category_id AS \"categoryId\",",
-      "  c.name_zh AS \"categoryLabel\",",
+      `  ${cols.categoryLabel} AS "categoryLabel",`,
       "  COALESCE(d.district_id, '') AS \"districtId\",",
-      "  COALESCE(d.name_zh, '') AS district,",
-      "  COALESCE(p.summary_zh, '') AS summary,",
-      "  COALESCE(p.description_zh, '') AS description,",
+      `  ${cols.district} AS district,`,
+      `  ${cols.summary} AS summary,`,
+      `  ${cols.description} AS description,`,
       "  COALESCE(p.image_url, '') AS \"imageUrl\",",
       "  COALESCE(p.image_credit, '') AS \"imageCredit\",",
       "  p.audience,",
@@ -95,7 +142,7 @@ export function buildPlaceQueries(filters) {
       "  GROUP BY place_id",
       ") evidence ON evidence.place_id = p.place_id",
       "WHERE " + where.text,
-      "ORDER BY p.name_zh ASC, p.place_id ASC",
+      `ORDER BY ${cols.placeName} ASC, p.place_id ASC`,
       "LIMIT $" + limitParameter,
       "OFFSET $" + offsetParameter
     ].join("\n"),
@@ -105,21 +152,24 @@ export function buildPlaceQueries(filters) {
   return { count, items };
 }
 
-export function buildPlaceDetailQueries(placeId) {
+export function buildPlaceDetailQueries(placeId, lang = "zh") {
+  const cols = localizedColumns(lang);
+
   const place = {
     text: [
       "SELECT",
       "  p.place_id AS id,",
-      "  p.name_zh AS name,",
+      `  ${cols.placeName} AS name,`,
+      "  p.name_zh AS \"nameZh\",",
       "  p.name_pt AS \"namePt\",",
       "  p.name_en AS \"nameEn\",",
       "  p.category_id AS \"categoryId\",",
-      "  c.name_zh AS \"categoryLabel\",",
+      `  ${cols.categoryLabel} AS "categoryLabel",`,
       "  COALESCE(d.district_id, '') AS \"districtId\",",
-      "  COALESCE(d.name_zh, '') AS district,",
-      "  COALESCE(p.summary_zh, '') AS summary,",
-      "  COALESCE(p.description_zh, '') AS description,",
-      "  COALESCE(p.address_zh, '') AS address,",
+      `  ${cols.district} AS district,`,
+      `  ${cols.summary} AS summary,`,
+      `  ${cols.description} AS description,`,
+      `  ${cols.address} AS address,`,
       "  COALESCE(p.image_url, '') AS \"imageUrl\",",
       "  COALESCE(p.image_credit, '') AS \"imageCredit\",",
       "  p.audience,",
@@ -170,14 +220,14 @@ export function buildPlaceDetailQueries(placeId) {
     text: [
       "SELECT",
       "  pf.facility_type_id AS id,",
-      "  ft.name_zh AS name,",
+      `  ${cols.facilityName} AS name,`,
       "  pf.availability,",
       "  COALESCE(pf.notes, '') AS notes",
       "FROM place_facilities pf",
       "INNER JOIN facility_types ft ON ft.facility_type_id = pf.facility_type_id",
       "WHERE pf.place_id = $1",
       "  AND ft.is_active = TRUE",
-      "ORDER BY ft.name_zh ASC, pf.facility_type_id ASC"
+      `ORDER BY ${cols.facilityName} ASC, pf.facility_type_id ASC`
     ].join("\n"),
     values: [placeId]
   };
@@ -210,7 +260,8 @@ export function buildPlaceDetailQueries(placeId) {
   };
 }
 
-export function buildGroundedCatalogQueries(audience = "all") {
+export function buildGroundedCatalogQueries(audience = "all", lang = "zh") {
+  const cols = localizedColumns(lang);
   const values = [];
   const conditions = [
     "p.publication_status = 'published'",
@@ -227,16 +278,17 @@ export function buildGroundedCatalogQueries(audience = "all") {
     text: [
       "SELECT",
       "  p.place_id AS id,",
-      "  p.name_zh AS name,",
+      `  ${cols.placeName} AS name,`,
+      "  p.name_zh AS \"nameZh\",",
       "  p.name_pt AS \"namePt\",",
       "  p.name_en AS \"nameEn\",",
       "  p.category_id AS \"categoryId\",",
-      "  c.name_zh AS \"categoryLabel\",",
+      `  ${cols.categoryLabel} AS "categoryLabel",`,
       "  COALESCE(d.district_id, '') AS \"districtId\",",
-      "  COALESCE(d.name_zh, '') AS district,",
-      "  COALESCE(p.summary_zh, '') AS summary,",
-      "  COALESCE(p.description_zh, '') AS description,",
-      "  COALESCE(p.address_zh, '') AS address,",
+      `  ${cols.district} AS district,`,
+      `  ${cols.summary} AS summary,`,
+      `  ${cols.description} AS description,`,
+      `  ${cols.address} AS address,`,
       "  COALESCE(p.image_url, '') AS \"imageUrl\",",
       "  COALESCE(p.image_credit, '') AS \"imageCredit\",",
       "  p.audience,",
@@ -507,7 +559,8 @@ export function buildLatestTelemetryBatchQuery(placeIds) {
   };
 }
 
-export function buildListDevicesQuery() {
+export function buildListDevicesQuery(lang = "zh") {
+  const cols = localizedColumns(lang);
   return {
     text: [
       "SELECT",
@@ -518,10 +571,10 @@ export function buildListDevicesQuery() {
       "  COALESCE(d.ble_name, '') AS \"bleName\",",
       "  COALESCE(d.nfc_tag_uid, '') AS \"nfcTagUid\",",
       "  d.last_seen_at AS \"lastSeenAt\",",
-      "  p.name_zh AS \"placeName\",",
+      `  ${cols.placeName} AS "placeName",`,
       "  p.category_id AS \"categoryId\",",
-      "  c.name_zh AS \"categoryLabel\",",
-      "  COALESCE(dist.name_zh, '') AS district,",
+      `  ${cols.categoryLabel} AS "categoryLabel",`,
+      `  ${cols.distAlias} AS district,`,
       "  COALESCE(p.image_url, '') AS \"imageUrl\",",
       "  t.temperature_c AS \"temperatureC\",",
       "  t.humidity_pct AS \"humidityPct\",",

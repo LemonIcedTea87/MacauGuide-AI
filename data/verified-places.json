@@ -35,49 +35,57 @@
       "facilityTypeId": "wheelchair_access",
       "nameZh": "無障礙通道",
       "nameEn": "Wheelchair Access",
-      "description": "場地提供無障礙出入口或通道設施。"
+      "description": "場地提供無障礙出入口或通道設施。",
+      "namePt": "Acesso sem Barreiras"
     },
     {
       "facilityTypeId": "restroom",
       "nameZh": "洗手間",
       "nameEn": "Restroom",
-      "description": "場地內設有公眾洗手間。"
+      "description": "場地內設有公眾洗手間。",
+      "namePt": "Casas de Banho"
     },
     {
       "facilityTypeId": "wifi",
       "nameZh": "免費 Wi-Fi",
       "nameEn": "Free Wi-Fi",
-      "description": "場地提供免費無線上網服務。"
+      "description": "場地提供免費無線上網服務。",
+      "namePt": "Wi-Fi Gratuito"
     },
     {
       "facilityTypeId": "air_conditioning",
       "nameZh": "空調",
       "nameEn": "Air Conditioning",
-      "description": "室內空間提供空調設施。"
+      "description": "室內空間提供空調設施。",
+      "namePt": "Ar Condicionado"
     },
     {
       "facilityTypeId": "guided_tour",
       "nameZh": "導賞服務",
       "nameEn": "Guided Tour",
-      "description": "場地提供官方導賞或語音導覽服務。"
+      "description": "場地提供官方導賞或語音導覽服務。",
+      "namePt": "Visitas Guiadas"
     },
     {
       "facilityTypeId": "drinking_water",
       "nameZh": "飲水設施",
       "nameEn": "Drinking Water",
-      "description": "場地提供公眾飲水機或飲水設施。"
+      "description": "場地提供公眾飲水機或飲水設施。",
+      "namePt": "Água Potável"
     },
     {
       "facilityTypeId": "parking",
       "nameZh": "泊車設施",
       "nameEn": "Parking",
-      "description": "場地或鄰近附設公眾泊車位。"
+      "description": "場地或鄰近附設公眾泊車位。",
+      "namePt": "Estacionamento"
     },
     {
       "facilityTypeId": "reading_area",
       "nameZh": "閱覽區",
       "nameEn": "Reading Area",
-      "description": "場地設有公眾閱覽或自修空間。"
+      "description": "場地設有公眾閱覽或自修空間。",
+      "namePt": "Sala de Leitura"
     }
   ],
   "sources": [
@@ -383,7 +391,13 @@
           "checkedAt": "2026-12-21T14:30:00Z",
           "notes": "WGS84 座標 22.19750, 113.54056。"
         }
-      ]
+      ],
+      "summaryEn": "Iconic UNESCO World Heritage facade in the Historic Centre of Macao. The square and grand stone steps are open 24/7 free of charge; the rear ruins and museum open daily (closed Tuesday afternoons).",
+      "summaryPt": "Ex-líbris do Centro Histórico de Macau (Património Mundial da UNESCO). O largo e a escadaria estão abertos 24 horas gratuitamente; as ruínas e o museu abrem diariamente (encerram às terças-feiras à tarde).",
+      "descriptionEn": "Officially registered as the Ruins of St. Paul's (facade of the Church of Mater Dei), this landmark is a centerpiece of the Historic Centre of Macao UNESCO World Heritage Site. The square and steps are open 24/7 free of charge; the rear ruins and Museum of Sacred Art and Crypt open 09:00–18:00 (last admission 17:30; closed after 14:00 on Tuesdays, open on public holidays).",
+      "descriptionPt": "Oficialmente registadas como Ruínas da Igreja de São Paulo, constituem um marco central do Centro Histórico de Macau. O largo e a escadaria estão abertos 24 horas; as ruínas traseiras e o Museu de Arte Sacra e Cripta abrem das 09:00 às 18:00 (última entrada às 17:30; encerram a partir das 14:00 às terças-feiras, abertos nos feriados).",
+      "addressEn": "Largo da Companhia de Jesus, Macao",
+      "addressPt": "Largo da Companhia de Jesus, Macau"
     },
     {
       "placeId": "macao_museum",
@@ -496,7 +510,13 @@
           "checkedAt": "2026-12-21T14:30:00Z",
           "notes": "WGS84 座標 22.19794, 113.54081。"
         }
-      ]
+      ],
+      "summaryEn": "Comprehensive history and culture museum inside Mount Fortress. Open Tue–Sun 10:00–18:00; closed Mondays (open on public holidays).",
+      "summaryPt": "Museu abrangente de história e cultura localizado na Fortaleza do Monte. Aberto de terça a domingo das 10:00 às 18:00; encerra às segundas-feiras (aberto nos feriados).",
+      "descriptionEn": "Managed by the Cultural Affairs Bureau inside Mount Fortress next to the Ruins of St. Paul's. Open 10:00–18:00 (ticket sales and admission end at 17:30), closed Mondays (open if a public holiday). Free admission on Tuesdays and the 15th of every month.",
+      "descriptionPt": "Gerido pelo Instituto Cultural no interior da Fortaleza do Monte, junto às Ruínas de São Paulo. Aberto das 10:00 às 18:00 (última entrada às 17:30), encerrando às segundas-feiras (aberto nos feriados). Entrada gratuita às terças-feiras e no dia 15 de cada mês.",
+      "addressEn": "No. 112 Praceta do Museu de Macau (inside Mount Fortress)",
+      "addressPt": "Praceta do Museu de Macau, n.º 112 (Fortaleza do Monte)"
     },
     {
       "placeId": "senado_square",
@@ -601,7 +621,13 @@
           "checkedAt": "2026-12-21T14:30:00Z",
           "notes": "WGS84 座標 22.19368, 113.53994。"
         }
-      ]
+      ],
+      "summaryEn": "Historic heart of central Macao Peninsula paved in wave-patterned Portuguese calçada. Part of the UNESCO Historic Centre, open 24 hours.",
+      "summaryPt": "Praça histórica central da Península de Macau com calçada portuguesa ondulada, parte do Centro Histórico da UNESCO, aberta 24 horas.",
+      "descriptionEn": "Largo do Senado is Macao's iconic public square near Avenida de Almeida Ribeiro (San Ma Lo), surrounded by pastel neoclassical buildings and part of the UNESCO Historic Centre of Macao. The public square is open 24 hours daily.",
+      "descriptionPt": "O Largo do Senado situa-se no centro da Península de Macau junto à Avenida de Almeida Ribeiro, integrando o Centro Histórico de Macau classificado pela UNESCO. O espaço público está aberto 24 horas por dia.",
+      "addressEn": "Largo do Senado, Macao (near Avenida de Almeida Ribeiro)",
+      "addressPt": "Largo do Senado, Macau (junto à Av. de Almeida Ribeiro)"
     },
     {
       "placeId": "taipa_houses",
@@ -706,7 +732,13 @@
           "checkedAt": "2026-12-21T14:30:00Z",
           "notes": "WGS84 座標 22.15389, 113.55961。"
         }
-      ]
+      ],
+      "summaryEn": "Five pastel-green Macanese residences along Avenida da Praia in Taipa. Free admission; open Tue–Sun 10:00–19:00, closed Mondays.",
+      "summaryPt": "Cinco residências macaenses de cor verde-pastel na Avenida da Praia, Taipa. Entrada gratuita; abertas de terça a domingo das 10:00 às 19:00, encerram às segundas.",
+      "descriptionEn": "Managed by the Cultural Affairs Bureau along Avenida da Praia in Taipa, these five 1921 colonial-style residences showcase Macanese heritage and culture. Exhibition houses open 10:00–19:00 (last entry 18:30), closed Mondays, with free admission.",
+      "descriptionPt": "Geridas pelo Instituto Cultural na Avenida da Praia, na Taipa, estas cinco casas históricas apresentam a cultura e o modo de vida macaense. Abertas das 10:00 às 19:00 (última entrada às 18:30), encerrando às segundas-feiras, com entrada gratuita.",
+      "addressEn": "Avenida da Praia, Taipa, Macao",
+      "addressPt": "Avenida da Praia, Taipa, Macau"
     },
     {
       "placeId": "macao_central_library",
@@ -825,7 +857,13 @@
           "checkedAt": "2026-12-21T14:30:00Z",
           "notes": "WGS84 座標 22.19851, 113.54675。"
         }
-      ]
+      ],
+      "summaryEn": "Main public library on Avenida do Conselheiro Ferreira de Almeida. Open Mon 14:00–24:00 and Tue–Sun 08:00–24:00.",
+      "summaryPt": "Principal biblioteca pública na Avenida do Conselheiro Ferreira de Almeida. Aberta segundas 14:00–24:00 e terça a domingo 08:00–24:00.",
+      "descriptionEn": "Managed by the Cultural Affairs Bureau at No. 89 A-B Avenida do Conselheiro Ferreira de Almeida. Open Monday 14:00–24:00 and Tuesday–Sunday 08:00–24:00 (closed Lunar New Year's Eve afternoon and Days 1–3; open other public holidays). After 20:00 and on public holidays, self-service reading operates without librarian desks.",
+      "descriptionPt": "Gerida pelo Instituto Cultural na Av. do Conselheiro Ferreira de Almeida n.º 89 A-B. Aberta às segundas das 14:00 às 24:00 e de terça a domingo das 08:00 às 24:00. Após as 20:00 e nos feriados funciona em horário alargado de autosserviço.",
+      "addressEn": "No. 89 A-B Avenida do Conselheiro Ferreira de Almeida, Macao",
+      "addressPt": "Av. do Conselheiro Ferreira de Almeida, n.º 89 A-B, Macau"
     },
     {
       "placeId": "taipa_library",
@@ -944,7 +982,13 @@
           "checkedAt": "2026-12-21T14:30:00Z",
           "notes": "氹仔中央公園 WGS84 座標 22.1590, 113.5545。"
         }
-      ]
+      ],
+      "summaryEn": "Public library in Basement 1 of Taipa Central Park. Open Mon 14:00–24:00 and Tue–Sun 08:00–24:00.",
+      "summaryPt": "Biblioteca pública na Cave 1 do Parque Central da Taipa. Aberta segundas 14:00–24:00 e terça a domingo 08:00–24:00.",
+      "descriptionEn": "Located on Basement 1 of Taipa Central Park on Rua de Seng Tou, managed by the Cultural Affairs Bureau. Open Monday 14:00–24:00 and Tuesday–Sunday 08:00–24:00, with self-service extended reading hours after 20:00 and on public holidays.",
+      "descriptionPt": "Localizada na Cave 1 do Parque Central da Taipa (Rua de Seng Tou), gerida pelo Instituto Cultural. Aberta às segundas das 14:00 às 24:00 e de terça a domingo das 08:00 às 24:00, com leitura em autosserviço após as 20:00 e nos feriados.",
+      "addressEn": "Basement 1, Taipa Central Park, Rua de Seng Tou, Taipa, Macao",
+      "addressPt": "Cave 1, Parque Central da Taipa, Rua de Seng Tou, Taipa"
     },
     {
       "placeId": "lou_lim_ieoc_garden",
@@ -1049,7 +1093,13 @@
           "checkedAt": "2026-12-21T14:30:00Z",
           "notes": "WGS84 座標 22.20049, 113.54792。"
         }
-      ]
+      ],
+      "summaryEn": "Classic Suzhou-style public garden on Estrada de Adolfo Loureiro, featuring zigzag bridges and lotus ponds. Open daily 06:00–24:00, free entry.",
+      "summaryPt": "Jardim público em estilo clássico de Suzhou na Estrada de Adolfo Loureiro, com pontes em ziguezague e lagos. Aberto diariamente 06:00–24:00, entrada livre.",
+      "descriptionEn": "Located at No. 10 Estrada de Adolfo Loureiro on Macao Peninsula, Lou Lim Ieoc Garden is Macao's signature classical Jiangnan-style garden, open daily from 06:00 to 24:00 free of charge for residents and visitors.",
+      "descriptionPt": "Situado na Estrada de Adolfo Loureiro n.º 10, o Jardim de Lou Lim Ioc é um emblemático jardim clássico de estilo chinês em Macau, aberto diariamente das 06:00 às 24:00 com entrada gratuita.",
+      "addressEn": "No. 10 Estrada de Adolfo Loureiro, Macao",
+      "addressPt": "Estrada de Adolfo Loureiro, n.º 10, Macau"
     },
     {
       "placeId": "seac_pai_van_park",
@@ -1154,7 +1204,13 @@
           "checkedAt": "2026-12-21T14:30:00Z",
           "notes": "WGS84 座標 22.12679, 113.55797。"
         }
-      ]
+      ],
+      "summaryEn": "Large IAM country park in Coloane open daily 06:00–22:00, home to the free-entry Macao Giant Panda Pavilion.",
+      "summaryPt": "Grande parque natural do IAM em Coloane, aberto diariamente 06:00–22:00, albergando o Pavilhão do Panda Gigante de Macau (entrada gratuita).",
+      "descriptionEn": "Managed by the Municipal Affairs Bureau on Estrada de Seac Pai Van in Coloane, open daily 06:00–22:00. Inside is the Macao Giant Panda Pavilion (open Tue–Sun 10:00–13:00 and 14:00–17:00, last entry 16:45; closed Mondays or following day if public holiday; free admission).",
+      "descriptionPt": "Gerido pelo IAM na Estrada de Seac Pai Van, em Coloane, aberto diariamente das 06:00 às 22:00. Inclui o Pavilhão do Panda Gigante (terça a domingo 10:00–13:00 e 14:00–17:00; encerra às segundas-feiras; entrada gratuita).",
+      "addressEn": "Estrada de Seac Pai Van, Coloane, Macao",
+      "addressPt": "Estrada de Seac Pai Van, Coloane, Macau"
     },
     {
       "placeId": "public_services_centre",
@@ -1267,7 +1323,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "WGS84 座標 22.20445, 113.55351（對照澳門網上地圖地理分區位置核對）。"
         }
-      ]
+      ],
+      "summaryEn": "One-stop SAR Government Services Centre (relocated from Areia Preta in Oct 2025 to Av. Venceslau de Morais). Open Mon–Fri 09:00–18:00.",
+      "summaryPt": "Centro de serviços públicos integrados da RAEM (transferido em out. de 2025 para a Av. de Venceslau de Morais). Aberto seg.–sex. 09:00–18:00.",
+      "descriptionEn": "Provides cross-departmental one-stop public administrative services for Macao residents. Relocated on 6 October 2025 from the former Areia Preta centre to G/F, No. 222 Avenida de Venceslau de Morais (Mong Son Building). Open Monday–Friday 09:00–18:00 (open through lunch); closed Saturdays, Sundays, and public holidays.",
+      "descriptionPt": "Oferece serviços administrativos públicos integrados aos residentes de Macau, tendo sido transferido em 6 de outubro de 2025 para a Av. de Venceslau de Morais n.º 222, R/C (Edifício Mong Son). Aberto de segunda a sexta das 09:00 às 18:00 (sem pausa de almoço); encerra aos fins de semana e feriados.",
+      "addressEn": "G/F, No. 222 Avenida de Venceslau de Morais (Mong Son Building), Macao",
+      "addressPt": "Av. de Venceslau de Morais, n.º 222, R/C (Edifício Mong Son), Macau"
     },
     {
       "placeId": "rua_do_cunha",
@@ -1372,7 +1434,13 @@
           "checkedAt": "2026-12-21T15:36:00Z",
           "notes": "WGS84 座標 22.15368, 113.55692。"
         }
-      ]
+      ],
+      "summaryEn": "Famous pedestrian food and souvenir street in Old Taipa Village, open 24 hours with local bakeries and Macanese eateries.",
+      "summaryPt": "Famosa rua pedonal de gastronomia e lembranças na Vila da Taipa, aberta 24 horas com pastelarias típicas e restaurantes macaenses.",
+      "descriptionEn": "Located in Old Taipa Village between Rua Direita Carlos Eugénio and Largo dos Bombeiros, Rua do Cunha is Macao's renowned pedestrian street for almond cookies, egg tarts, and Macanese cuisine. The public street is open 24 hours; individual shop hours vary.",
+      "descriptionPt": "Situada no centro antigo da Taipa, a Rua do Cunha é a rua pedonal mais famosa para provar iguarias locais e comprar lembranças. A via pública está aberta 24 horas; cada loja tem horário próprio.",
+      "addressEn": "Rua do Cunha, Old Taipa Village, Taipa, Macao",
+      "addressPt": "Rua do Cunha, Vila da Taipa, Macau"
     },
     {
       "placeId": "shoppes_at_venetian",
@@ -1477,7 +1545,13 @@
           "checkedAt": "2026-12-21T15:36:00Z",
           "notes": "WGS84 座標 22.14861, 113.56056。"
         }
-      ]
+      ],
+      "summaryEn": "Large indoor canal-themed shopping mall on the Cotai Strip. Open Sun–Thu 10:00–23:00 and Fri–Sat 10:00–24:00.",
+      "summaryPt": "Grande centro comercial interior temático com canais no Cotai. Aberto dom.–qui. 10:00–23:00 e sex.–sáb. 10:00–24:00.",
+      "descriptionEn": "Located inside The Venetian Macao on Estrada da Baía de Nossa Senhora da Esperança in Cotai, featuring indoor canals, international boutiques, and dining. Open Sunday–Thursday 10:00–23:00 and Friday–Saturday 10:00–24:00.",
+      "descriptionPt": "Localizado no The Venetian Macao, na Estrada da Baía de Nossa Senhora da Esperança no Cotai, com canais interiores, lojas internacionais e restauração. Aberto de domingo a quinta das 10:00 às 23:00 e sexta e sábado até às 24:00.",
+      "addressEn": "Estrada da Baía de Nossa Senhora da Esperança, Cotai, Macao",
+      "addressPt": "Estrada da Baía de Nossa Senhora da Esperança, Cotai, Macau"
     },
     {
       "placeId": "macau_tower",
@@ -1582,7 +1656,13 @@
           "checkedAt": "2026-12-21T15:36:00Z",
           "notes": "WGS84 座標 22.17972, 113.53667。"
         }
-      ]
+      ],
+      "summaryEn": "Iconic 338m observation tower by Nam Van Lake. Observation deck open Mon–Fri 10:00–19:00 and Sat–Sun & holidays 10:00–20:00.",
+      "summaryPt": "Emblemática torre de observação junto ao Lago Nam Van. Miradouros abertos seg.–sex. 10:00–19:00 e fins de semana/feriados 10:00–20:00.",
+      "descriptionEn": "Located at Largo da Torre de Macau, featuring the 58F indoor observation lounge and 61F outdoor adventure deck. Observation decks open Monday–Friday 10:00–19:00, and Saturdays, Sundays, and public holidays 10:00–20:00.",
+      "descriptionPt": "Situada no Largo da Torre de Macau, dispõe de miradouro interior no 58.º andar e plataforma de aventura no 61.º andar. Aberta de segunda a sexta das 10:00 às 19:00, e sábados, domingos e feriados das 10:00 às 20:00.",
+      "addressEn": "Largo da Torre de Macau, Macao",
+      "addressPt": "Largo da Torre de Macau, Macau"
     },
     {
       "placeId": "chapel_of_st_francis_xavier",
@@ -1687,7 +1767,13 @@
           "checkedAt": "2026-12-21T15:36:00Z",
           "notes": "WGS84 座標 22.11692, 113.55144。"
         }
-      ]
+      ],
+      "summaryEn": "Charming cream-yellow Baroque waterfront chapel at Largo Eduardo Marques in Coloane Village. Open daily 09:30–17:30.",
+      "summaryPt": "Encantadora capela barroca amarela-creme no Largo Eduardo Marques, Vila de Coloane. Aberta diariamente 09:30–17:30.",
+      "descriptionEn": "Built in 1928 at Largo Eduardo Marques in Coloane Village, this iconic cream-and-white chapel is one of Coloane's most picturesque heritage landmarks. Open daily 09:30–17:30.",
+      "descriptionPt": "Construída em 1928 no Largo Eduardo Marques, na Vila de Coloane, esta capela histórica de fachada amarela e branca é um ícone de Coloane. Aberta diariamente das 09:30 às 17:30.",
+      "addressEn": "Largo Eduardo Marques, Coloane Village, Macao",
+      "addressPt": "Largo Eduardo Marques, Vila de Coloane, Macau"
     },
     {
       "placeId": "islands_services_centre",
@@ -1792,7 +1878,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "WGS84 座標 22.15789, 113.55609（對照澳門網上地圖地理分區位置核對）。"
         }
-      ]
+      ],
+      "summaryEn": "One-stop Government Services Centre in Taipa (3/F Nova Park, Rua de Coimbra 225). Open Mon–Fri 09:00–18:00.",
+      "summaryPt": "Centro de Serviços da RAEM das Ilhas na Taipa (Rua de Coimbra n.º 225, 3.º andar). Aberto seg.–sex. 09:00–18:00.",
+      "descriptionEn": "Managed by IAM on 3/F of Nova Park, No. 225 Rua de Coimbra in Taipa, providing multi-departmental public services for Islands residents. Open Monday–Friday 09:00–18:00 (open through lunch); closed weekends and public holidays.",
+      "descriptionPt": "Gerido pelo IAM no 3.º andar do Edifício Nova Park, Rua de Coimbra n.º 225, Taipa, prestando serviços públicos integrados aos residentes das Ilhas. Aberto de segunda a sexta das 09:00 às 18:00.",
+      "addressEn": "3/F, Nova Park, No. 225 Rua de Coimbra, Taipa, Macao",
+      "addressPt": "Rua de Coimbra, n.º 225, 3.º andar (Nova Park), Taipa"
     },
     {
       "placeId": "border_gate",
@@ -1889,7 +1981,13 @@
           "checkedAt": "2026-12-21T15:36:00Z",
           "notes": "WGS84 座標 22.21470, 113.54880。"
         }
-      ]
+      ],
+      "summaryEn": "Macao's primary land border crossing connecting to Gongbei, Zhuhai. Open daily 06:00 to 01:00 next day.",
+      "summaryPt": "Principal posto fronteiriço terrestre de ligação a Gongbei, Zhuhai. Aberto diariamente das 06:00 à 01:00 do dia seguinte.",
+      "descriptionEn": "Located at Praça das Portas do Cerco at the northern tip of Macao Peninsula, serving as the busiest pedestrian land crossing between Macao and Zhuhai (Gongbei Port). Regular clearance hours are 06:00 to 01:00 the following day.",
+      "descriptionPt": "Localizado na Praça das Portas do Cerco, no extremo norte da Península de Macau, é a principal fronteira terrestre com Zhuhai (Gongbei). Horário regular de passagem das 06:00 à 01:00 do dia seguinte.",
+      "addressEn": "Praça das Portas do Cerco, Macao",
+      "addressPt": "Praça das Portas do Cerco, Macau"
     },
     {
       "placeId": "qingmao_port",
@@ -1994,7 +2092,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "WGS84 座標 22.21352, 113.54306（對照澳門網上地圖地理分區位置核對）。"
         }
-      ]
+      ],
+      "summaryEn": "24-hour pedestrian border crossing linking Macao to Zhuhai Railway Station via Joint Inspection. Eligible Mainland, HK & Macao residents only.",
+      "summaryPt": "Posto fronteiriço pedonal aberto 24 horas ligado à Estação de Zhuhai com Inspeção Conjunta. Apenas residentes elegíveis da China Continental, HK e Macau.",
+      "descriptionEn": "Located at Avenida do Comendador Ho Yin near Ilha Verde, directly connected to Zhuhai High-Speed Rail Station. Operates 24 hours daily using Joint Inspection and One-Time Release automated gates for eligible Mainland, Hong Kong, and Macao residents.",
+      "descriptionPt": "Situado na Av. do Comendador Ho Yin junto à Ilha Verde, com ligação direta à Estação Ferroviária de Zhuhai. Funciona 24 horas por dia com inspeção conjunta para residentes elegíveis do Interior da China, Hong Kong e Macau.",
+      "addressEn": "Avenida do Comendador Ho Yin, Ilha Verde, Macao",
+      "addressPt": "Av. do Comendador Ho Yin, Ilha Verde, Macau"
     },
     {
       "placeId": "taipa_ferry_terminal",
@@ -2099,7 +2203,13 @@
           "checkedAt": "2026-12-21T15:36:00Z",
           "notes": "WGS84 座標 22.16250, 113.57778。"
         }
-      ]
+      ],
+      "summaryEn": "Major maritime ferry hub in Pac On, Taipa linking Hong Kong and Shenzhen, connected to Taipa Ferry Terminal LRT Station. Open 06:30–01:30.",
+      "summaryPt": "Principal terminal marítimo em Pac On, Taipa, com ligações a Hong Kong e Shenzhen e acesso ao Metro Ligeiro. Aberto 06:30–01:30.",
+      "descriptionEn": "Managed by the Marine and Water Bureau on Estrada de Pac On in Taipa, serving high-speed ferries to Hong Kong and Shenzhen Shekou with direct transfer to the Macao LRT. Terminal service hours are 06:30 to 01:30 next day.",
+      "descriptionPt": "Gerido pela DSAMA na Estrada de Pac On, na Taipa, assegura carreiras marítimas rápidas para Hong Kong e Shenzhen com ligação direta ao Metro Ligeiro. Horário de serviço das 06:30 à 01:30 do dia seguinte.",
+      "addressEn": "Estrada de Pac On, Taipa, Macao",
+      "addressPt": "Estrada de Pac On, Taipa, Macau"
     },
     {
       "placeId": "lrt_barra_station",
@@ -2196,7 +2306,13 @@
           "checkedAt": "2026-12-21T15:36:00Z",
           "notes": "WGS84 座標 22.18343, 113.52983。"
         }
-      ]
+      ],
+      "summaryEn": "Macao Peninsula terminus of the Macao LRT Taipa Line at Barra Transport Hub. Open Mon–Thu 06:30–23:15 and Fri–Sun & holidays 06:30–23:59.",
+      "summaryPt": "Estação terminal da Linha da Taipa do Metro Ligeiro na Península de Macau. Funciona seg.–qui. 06:30–23:15 e sex.–dom./feriados 06:30–23:59.",
+      "descriptionEn": "Located at Barra Transport Hub on Avenida Panorâmica do Lago Sai Van, linking Macao Peninsula across Sai Van Bridge to Taipa and Cotai. Operates Mon–Thu 06:30–23:15 and Fri–Sun & public holidays 06:30–23:59 (every 5–10.5 min).",
+      "descriptionPt": "Localizada no Centro Modal de Transportes da Barra, liga a Península de Macau à Taipa e Cotai pela Ponte de Sai Van. Funciona seg.–qui. 06:30–23:15 e sex.–dom. e feriados 06:30–23:59.",
+      "addressEn": "Barra Transport Hub, Avenida Panorâmica do Lago Sai Van, Macao",
+      "addressPt": "Centro Modal de Transportes da Barra, Av. Panorâmica do Lago Sai Van, Macau"
     },
     {
       "placeId": "a_ma_temple",
@@ -2309,7 +2425,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "One of Macao's oldest temples and a UNESCO Historic Centre landmark at Barra Square. Open daily 07:00–18:00.",
+      "summaryPt": "Um dos templos mais antigos de Macau e marco do Centro Histórico da UNESCO no Largo do Pagode da Barra. Aberto diariamente 07:00–18:00.",
+      "descriptionEn": "Dating back to the Ming Dynasty at Largo do Pagode da Barra, A-Ma Temple blends Confucian, Taoist, Buddhist, and folk maritime traditions and gave Macao its name. Open daily 07:00–18:00, free entry.",
+      "descriptionPt": "Datado da dinastia Ming no Largo do Pagode da Barra, o Templo de A-Má combina tradições confucionistas, taoistas, budistas e marítimas, estando na origem do nome de Macau. Aberto diariamente das 07:00 às 18:00.",
+      "addressEn": "Largo do Pagode da Barra, Macao",
+      "addressPt": "Largo do Pagode da Barra, Macau"
     },
     {
       "placeId": "st_dominics_church",
@@ -2422,7 +2544,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "UNESCO World Heritage Baroque church with yellow facade and green shutters next to Senado Square. Open daily 10:00–18:00.",
+      "summaryPt": "Igreja barroca do Património Mundial com fachada amarela e portadas verdes junto ao Largo do Senado. Aberta diariamente 10:00–18:00.",
+      "descriptionEn": "Located at Largo de São Domingos beside Senado Square, this 16th-century Dominican church features a distinctive yellow-and-white Baroque facade and houses the Treasure of Sacred Art. Open daily 10:00–18:00.",
+      "descriptionPt": "Situada no Largo de São Domingos junto ao Largo do Senado, destaca-se pela fachada barroca amarela e branca e pelo Museu do Tesouro de Arte Sacra. Aberta diariamente das 10:00 às 18:00.",
+      "addressEn": "Largo de São Domingos, Macao",
+      "addressPt": "Largo de São Domingos, Macau"
     },
     {
       "placeId": "mandarins_house",
@@ -2535,7 +2663,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "Historic residence of thinker Zheng Guanying and Macao's largest traditional Chinese mansion. Open 10:00–18:00, closed Wednesdays.",
+      "summaryPt": "Antiga residência do pensador Zheng Guanying e maior casa tradicional chinesa de Macau. Aberta 10:00–18:00, encerra às quartas-feiras.",
+      "descriptionEn": "Located at No. 10 Travessa de António da Silva near Rua da Barra, this UNESCO World Heritage residential compound blends Lingnan courtyard architecture with Western details. Open 10:00–18:00 (last entry 17:30); closed Wednesdays (open on public holidays).",
+      "descriptionPt": "Localizada na Travessa de António da Silva n.º 10, esta mansão do Património Mundial combina arquitetura tradicional de Lingnan com elementos ocidentais. Aberta das 10:00 às 18:00 (última entrada às 17:30); encerra às quartas-feiras.",
+      "addressEn": "No. 10 Travessa de António da Silva, Macao",
+      "addressPt": "Travessa de António da Silva, n.º 10, Macau"
     },
     {
       "placeId": "mount_fortress",
@@ -2648,7 +2782,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "17th-century hilltop military fortress and garden next to Ruins of St. Paul's offering panoramic city views. Open daily 07:00–19:00.",
+      "summaryPt": "Fortaleza militar do século XVII e jardim panorâmico junto às Ruínas de São Paulo. Aberta diariamente 07:00–19:00, entrada gratuita.",
+      "descriptionEn": "Built in the 17th century atop Mount Hill next to the Ruins of St. Paul's, this UNESCO World Heritage fortress and garden offers sweeping views over Macao Peninsula and houses Macao Museum. Open daily 07:00–19:00 free of charge.",
+      "descriptionPt": "Construída no século XVII no topo do Monte junto às Ruínas de São Paulo, oferece vistas panorâmicas sobre a Península de Macau e alberga o Museu de Macau. Aberta diariamente das 07:00 às 19:00.",
+      "addressEn": "Praceta do Museu de Macau (Mount Hill), Macao",
+      "addressPt": "Praceta do Museu de Macau (Monte), Macau"
     },
     {
       "placeId": "guia_fortress",
@@ -2761,7 +2901,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "UNESCO World Heritage hilltop fortress and China's first modern coastal lighthouse atop Guia Hill. Fortress open daily 09:00–18:00.",
+      "summaryPt": "Fortaleza do Património Mundial e primeiro farol moderno da costa chinesa no topo da Colina da Guia. Fortaleza aberta 09:00–18:00.",
+      "descriptionEn": "Standing at the highest point of Macao Peninsula, Guia Fortress includes the iconic 1865 Guia Lighthouse and Chapel of Our Lady of Guia with rare East-West frescoes. Fortress grounds open 09:00–18:00 (last entry 17:30); chapel 10:00–17:00; lighthouse interior closed to the public.",
+      "descriptionPt": "Situada no ponto mais alto da Península de Macau, inclui o Farol da Guia e a Capela de Nossa Senhora da Guia. A fortaleza abre das 09:00 às 18:00 (última entrada às 17:30), a capela das 10:00 às 17:00 e o interior do farol está encerrado ao público.",
+      "addressEn": "Guia Hill (inside Guia Municipal Park), Macao",
+      "addressPt": "Colina da Guia (Parque Municipal da Guia), Macau"
     },
     {
       "placeId": "leal_senado_building",
@@ -2874,7 +3020,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "Historic Portuguese municipal building at 163 Avenida de Almeida Ribeiro featuring blue-and-white azulejo tiles and a courtyard garden. Open daily 09:00–21:00.",
+      "summaryPt": "Edifício histórico municipal na Av. de Almeida Ribeiro n.º 163 com painéis de azulejos portugueses e jardim interior. Aberto diariamente 09:00–21:00.",
+      "descriptionEn": "Facing Senado Square, the UNESCO-listed IAM Building (formerly Leal Senado) showcases Southern European neoclassical architecture, traditional Portuguese azulejo tile corridors, an exhibition gallery, and a serene courtyard garden. Open daily 09:00–21:00.",
+      "descriptionPt": "Em frente ao Largo do Senado, o Edifício do IAM (antigo Leal Senado), classificado pela UNESCO, destaca-se pela arquitetura neoclássica, azulejos azuis e brancos, galeria de exposições e jardim interior. Aberto das 09:00 às 21:00.",
+      "addressEn": "No. 163 Avenida de Almeida Ribeiro (San Ma Lo), Macao",
+      "addressPt": "Av. de Almeida Ribeiro, n.º 163, Macau"
     },
     {
       "placeId": "dom_pedro_v_theatre",
@@ -2987,7 +3139,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "China's first Western-style theatre (built 1860) at Largo de Santo Agostinho. Open 10:00–18:00, closed Tuesdays.",
+      "summaryPt": "Primeiro teatro de estilo ocidental da China (1860) no Largo de Santo Agostinho. Aberto 10:00–18:00, encerra às terças-feiras.",
+      "descriptionEn": "Built in 1860 at Largo de Santo Agostinho, this mint-green neoclassical theatre is China's earliest Western-style theatre and part of the UNESCO Historic Centre. Regular hours 10:00–18:00; closed Tuesdays (open on public holidays; check Cultural Affairs Bureau notices for performance/maintenance adjustments).",
+      "descriptionPt": "Construído em 1860 no Largo de Santo Agostinho, este teatro neoclássico verde-menta integra o Centro Histórico de Macau. Aberto das 10:00 às 18:00, encerrando às terças-feiras (aberto nos feriados).",
+      "addressEn": "Largo de Santo Agostinho, Macao",
+      "addressPt": "Largo de Santo Agostinho, Macau"
     },
     {
       "placeId": "lou_kau_mansion",
@@ -3100,7 +3258,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "Late-Qing merchant mansion at 7 Travessa da Sé blending Lingnan woodwork with stained-glass windows. Open 10:00–18:00, closed Mondays.",
+      "summaryPt": "Mansão de mercador do final da dinastia Qing na Travessa da Sé n.º 7, unindo talha de Lingnan e vitrais. Aberta 10:00–18:00, encerra às segundas.",
+      "descriptionEn": "Built in the late 19th century at No. 7 Travessa da Sé, this UNESCO World Heritage residence of prominent merchant Lou Kau merges traditional three-courtyard Cantonese design with Western Manchurian stained glass. Open 10:00–18:00 (last entry 17:30); closed Mondays (open on public holidays).",
+      "descriptionPt": "Construída no final do século XIX na Travessa da Sé n.º 7, a Casa de Lou Kau integra o Património Mundial da UNESCO com arquitetura cantonense e vitrais coloridos. Aberta das 10:00 às 18:00 (última entrada às 17:30); encerra às segundas-feiras.",
+      "addressEn": "No. 7 Travessa da Sé, Macao",
+      "addressPt": "Travessa da Sé, n.º 7, Macau"
     },
     {
       "placeId": "st_lawrences_church",
@@ -3213,7 +3377,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "One of Macao's three oldest churches on Rua de São Lourenço. Open Mon–Fri 07:00–18:00 and Sat–Sun 07:00–21:00.",
+      "summaryPt": "Uma das três igrejas mais antigas de Macau na Rua de São Lourenço. Aberta seg.–sex. 07:00–18:00 e sáb.–dom. 07:00–21:00.",
+      "descriptionEn": "A UNESCO World Heritage landmark along Rua de São Lourenço, historically visited by sailors praying for favourable winds. Open Monday–Friday 07:00–18:00 and Saturday–Sunday 07:00–21:00.",
+      "descriptionPt": "Igreja classificada pela UNESCO na Rua de São Lourenço, historicamente associada aos marinheiros que rezavam por bons ventos. Aberta de segunda a sexta das 07:00 às 18:00 e sábados e domingos das 07:00 às 21:00.",
+      "addressEn": "Rua de São Lourenço, Macao (access via Rua da Imprensa Nacional)",
+      "addressPt": "Rua de São Lourenço, Macau"
     },
     {
       "placeId": "macao_science_center",
@@ -3326,7 +3496,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "I.M. Pei-designed silver conical science museum and 3D planetarium on the waterfront. Open 10:00–18:00, closed Thursdays.",
+      "summaryPt": "Centro de ciência cónico prateado desenhado por I.M. Pei com planetário 3D à beira-mar. Aberto 10:00–18:00, encerra às quintas-feiras.",
+      "descriptionEn": "Located on Avenida Dr. Sun Yat-Sen along the waterfront, designed by I.M. Pei's firm with interactive science galleries and a high-resolution 3D planetarium. Open 10:00–18:00 (ticket office closes 17:30); closed Thursdays and Lunar New Year's Eve (open on public holidays).",
+      "descriptionPt": "Situado na Av. Dr. Sun Yat-Sen, desenhado pela equipa de I.M. Pei, dispõe de galerias científicas interativas e planetário 3D. Aberto das 10:00 às 18:00 (bilheteira até às 17:30); encerra às quintas-feiras e na véspera do Ano Novo Chinês.",
+      "addressEn": "Avenida Dr. Sun Yat-Sen, Macao",
+      "addressPt": "Av. Dr. Sun Yat-Sen, Macau"
     },
     {
       "placeId": "macao_grand_prix_museum",
@@ -3439,7 +3615,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "Four-storey motorsport museum celebrating the iconic Macao Grand Prix with historic race cars and simulators. Open 10:00–18:00, closed Tuesdays.",
+      "summaryPt": "Museu de quatro pisos dedicado ao Grande Prémio de Macau com carros históricos e simuladores. Aberto 10:00–18:00, encerra às terças-feiras.",
+      "descriptionEn": "Managed by MGTO at No. 431 Rua de Luís Gonzaga Gomes, showcasing iconic Formula 3 and motorcycle race machines alongside interactive racing simulators. Open 10:00–18:00 (last entry 17:30); closed Tuesdays.",
+      "descriptionPt": "Gerido pela DST na Rua de Luís Gonzaga Gomes n.º 431, exibe carros históricos de Fórmula 3, motas e simuladores interativos. Aberto das 10:00 às 18:00 (última entrada às 17:30); encerra às terças-feiras.",
+      "addressEn": "No. 431 Rua de Luís Gonzaga Gomes, Macao",
+      "addressPt": "Rua de Luís Gonzaga Gomes, n.º 431, Macau"
     },
     {
       "placeId": "macao_museum_of_art",
@@ -3552,7 +3734,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "Major public art museum inside Macao Cultural Centre with free admission. Open 10:00–19:00, closed Mondays.",
+      "summaryPt": "Principal museu público de arte no Centro Cultural de Macau com entrada gratuita. Aberto 10:00–19:00, encerra às segundas-feiras.",
+      "descriptionEn": "Located on Avenida Xian Xing Hai inside the Macao Cultural Centre and managed by the Cultural Affairs Bureau, exhibiting Chinese calligraphy, ceramics, historical paintings, and contemporary art. Open 10:00–19:00 (last entry 18:30); closed Mondays (open on public holidays); free admission.",
+      "descriptionPt": "Localizado na Av. Xian Xing Hai no Centro Cultural de Macau, apresenta caligrafia chinesa, cerâmica, pinturas históricas e arte contemporânea. Aberto das 10:00 às 19:00 (última entrada às 18:30); encerra às segundas; entrada gratuita.",
+      "addressEn": "Avenida Xian Xing Hai (Macao Cultural Centre), Macao",
+      "addressPt": "Av. Xian Xing Hai (Centro Cultural de Macau), Macau"
     },
     {
       "placeId": "maritime_museum",
@@ -3665,7 +3853,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "Sailboat-shaped museum facing A-Ma Temple highlighting Macao's maritime history and fishing traditions. Open 10:00–18:00, closed Tuesdays.",
+      "summaryPt": "Museu em forma de veleiro em frente ao Templo de A-Má dedicado à história marítima de Macau. Aberto 10:00–18:00, encerra às terças-feiras.",
+      "descriptionEn": "Managed by the Marine and Water Bureau at No. 1 Largo do Pagode da Barra, exploring Macao's maritime heritage, fishermen's culture, and historic Sino-Portuguese voyages. Open 10:00–18:00 (last entry 17:30); closed Tuesdays.",
+      "descriptionPt": "Gerido pela DSAMA no Largo do Pagode da Barra n.º 1, apresenta o património marítimo, a cultura piscatória e as navegações sino-portuguesas. Aberto das 10:00 às 18:00 (última entrada às 17:30); encerra às terças-feiras.",
+      "addressEn": "No. 1 Largo do Pagode da Barra, Macao",
+      "addressPt": "Largo do Pagode da Barra, n.º 1, Macau"
     },
     {
       "placeId": "fishermans_wharf",
@@ -3778,7 +3972,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "Waterfront leisure complex in NAPE featuring a Roman-style amphitheatre and European facades. Outdoor grounds open 24 hours.",
+      "summaryPt": "Complexo de lazer à beira-mar no NAPE com anfiteatro romano e fachadas europeias. Zonas exteriores abertas 24 horas.",
+      "descriptionEn": "Situated along Avenida da Amizade and Avenida Dr. Sun Yat-Sen near the Outer Harbour Ferry Terminal, featuring themed architecture, dining, and events. Outdoor grounds are open 24 hours; individual shops and restaurants have separate hours.",
+      "descriptionPt": "Localizada na Av. da Amizade e Av. Dr. Sun Yat-Sen junto ao Terminal Marítimo do Porto Exterior, inclui arquitetura temática e restauração. Os espaços exteriores estão abertos 24 horas.",
+      "addressEn": "Avenida da Amizade and Avenida Dr. Sun Yat-Sen, Macao",
+      "addressPt": "Av. da Amizade e Av. Dr. Sun Yat-Sen, Macau"
     },
     {
       "placeId": "golden_lotus_square",
@@ -3891,7 +4091,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "Iconic public plaza on Rua de Luís Gonzaga Gomes featuring the monumental 'Lotus Flower in Full Bloom' sculpture. Open 24 hours.",
+      "summaryPt": "Praça emblemática na Rua de Luís Gonzaga Gomes com a escultura «Flor de Lótus em Plena Floração». Aberta 24 horas.",
+      "descriptionEn": "Located in front of Macao Forum on Rua de Luís Gonzaga Gomes, built to commemorate Macao's 1999 return to China and hosting daily flag-raising ceremonies. Open 24 hours free of charge.",
+      "descriptionPt": "Situada frente ao Fórum de Macau, na Rua de Luís Gonzaga Gomes, comemora o regresso de Macau à Pátria em 1999 com cerimónia diária do içar da bandeira. Aberta 24 horas gratuitamente.",
+      "addressEn": "Rua de Luís Gonzaga Gomes (in front of Macao Forum), Macao",
+      "addressPt": "Rua de Luís Gonzaga Gomes (frente ao Fórum de Macau), Macau"
     },
     {
       "placeId": "parisian_eiffel_tower",
@@ -4004,7 +4210,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "Half-scale Eiffel Tower landmark on the Cotai Strip with observation decks open 12:00–23:00 and evening light shows.",
+      "summaryPt": "Réplica à escala 1:2 da Torre Eiffel no Cotai com miradouros abertos 12:00–23:00 e espetáculos noturnos de luz.",
+      "descriptionEn": "Located at The Parisian Macao on Estrada do Istmo in Cotai, with 7F and 37F observation decks overlooking the Cotai Strip. Open daily 12:00–23:00 (last entry 22:15, weather permitting), with illumination shows every 15 minutes from 18:15 to 24:00.",
+      "descriptionPt": "Localizada no The Parisian Macao, na Estrada do Istmo no Cotai, oferece miradouros nos pisos 7 e 37. Aberta diariamente das 12:00 às 23:00 (última entrada às 22:15), com espetáculo de luz a cada 15 minutos das 18:15 às 24:00.",
+      "addressEn": "Estrada do Istmo, Cotai, Macao (The Parisian Macao)",
+      "addressPt": "Estrada do Istmo, Cotai, Macau (The Parisian Macao)"
     },
     {
       "placeId": "new_yaohan",
@@ -4117,7 +4329,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "Macao Peninsula's premier multi-storey department store on Avenida Doutor Mário Soares with supermarket and cosmetics. Open daily 10:00–22:00.",
+      "summaryPt": "Principal grande armazém da Península de Macau na Av. Doutor Mário Soares com supermercado e cosmética. Aberto diariamente 10:00–22:00.",
+      "descriptionEn": "Located at No. 90 Avenida Doutor Mário Soares near Nam Van Lake, popular with both residents and visitors for fashion, cosmetics, home appliances, supermarket, and food court. Open daily 10:00–22:00.",
+      "descriptionPt": "Situado na Av. Doutor Mário Soares n.º 90 junto ao Lago Nam Van, muito procurado por residentes e visitantes pela moda, cosmética, eletrodomésticos e supermercado. Aberto diariamente das 10:00 às 22:00.",
+      "addressEn": "No. 90 Avenida Doutor Mário Soares, Macao",
+      "addressPt": "Av. Doutor Mário Soares, n.º 90, Macau"
     },
     {
       "placeId": "shoppes_at_londoner",
@@ -4230,7 +4448,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "British-themed indoor shopping mall on the Cotai Strip linked to Venetian and Parisian. Open Sun–Thu 10:00–23:00 and Fri–Sat 10:00–24:00.",
+      "summaryPt": "Centro comercial interior temático britânico no Cotai ligado ao Venetian e Parisian. Aberto dom.–qui. 10:00–23:00 e sex.–sáb. 10:00–24:00.",
+      "descriptionEn": "Located inside The Londoner Macao on Estrada do Istmo in Cotai, featuring over 100 international boutiques and British-themed architecture connected by indoor air-conditioned skybridges. Open Sun–Thu 10:00–23:00 and Fri–Sat 10:00–24:00.",
+      "descriptionPt": "Localizado no The Londoner Macao, na Estrada do Istmo no Cotai, reúne mais de 100 lojas internacionais com ligação interior climatizada ao Venetian e Parisian. Aberto dom.–qui. 10:00–23:00 e sex.–sáb. até às 24:00.",
+      "addressEn": "Estrada do Istmo, Cotai, Macao (The Londoner Macao)",
+      "addressPt": "Estrada do Istmo, Cotai, Macau (The Londoner Macao)"
     },
     {
       "placeId": "sir_robert_ho_tung_library",
@@ -4349,7 +4573,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "UNESCO-listed historic garden library at Largo de Santo Agostinho. Open Mon 14:00–20:00 and Tue–Sun 08:00–20:00.",
+      "summaryPt": "Biblioteca histórica com jardim classificada pela UNESCO no Largo de Santo Agostinho. Aberta seg. 14:00–20:00 e ter.–dom. 08:00–20:00.",
+      "descriptionEn": "Located at No. 3 Largo de Santo Agostinho, combining a historic European-style mansion and courtyard garden with a modern library annex. Open Monday 14:00–20:00 and Tuesday–Sunday 08:00–20:00; closed public holidays and Lunar New Year's Eve afternoon.",
+      "descriptionPt": "Situada no Largo de Santo Agostinho n.º 3, combina uma mansão histórica e jardim com um edifício moderno de biblioteca. Aberta segundas 14:00–20:00 e terça a domingo 08:00–20:00; encerra nos feriados.",
+      "addressEn": "No. 3 Largo de Santo Agostinho, Macao",
+      "addressPt": "Largo de Santo Agostinho, n.º 3, Macau"
     },
     {
       "placeId": "patane_library",
@@ -4468,7 +4698,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "Community public library revitalized from seven historic 1930s arcaded shophouses. Open Mon 14:00–24:00 and Tue–Sun 08:00–24:00.",
+      "summaryPt": "Biblioteca comunitária revitalizada a partir de sete edifícios históricos com arcadas. Aberta seg. 14:00–24:00 e ter.–dom. 08:00–24:00.",
+      "descriptionEn": "Located at Nos. 69–81 Rua da Ribeira do Patane, transformed from seven heritage shophouses with film and music collections. Open Monday 14:00–24:00 and Tuesday–Sunday 08:00–24:00 (self-service reading after 20:00 and on public holidays).",
+      "descriptionPt": "Localizada na Rua da Ribeira do Patane n.º 69–81, resulta da revitalização de sete casas históricas dos anos 30 com coleções de cinema e música. Aberta segundas 14:00–24:00 e terça a domingo 08:00–24:00 (autosserviço após as 20:00).",
+      "addressEn": "Nos. 69–81 Rua da Ribeira do Patane, Macao",
+      "addressPt": "Rua da Ribeira do Patane, n.º 69–81, Macau"
     },
     {
       "placeId": "coloane_library",
@@ -4587,7 +4823,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "Peaceful waterfront public library in a restored 1911 schoolhouse on Avenida de Cinco de Outubro. Open Mon 14:00–20:00, Tue–Sun 08:00–20:00.",
+      "summaryPt": "Biblioteca pública tranquila à beira-mar numa antiga escola de 1911 em Coloane. Aberta seg. 14:00–20:00 e ter.–dom. 08:00–20:00.",
+      "descriptionEn": "Located along the scenic waterfront on Avenida de Cinco de Outubro in Coloane, housed in a revitalized 1911 school building. Open Monday 14:00–20:00 and Tuesday–Sunday 08:00–20:00; closed public holidays.",
+      "descriptionPt": "Situada na Av. de Cinco de Outubro em Coloane, num edifício escolar centenário revitalizado à beira-mar. Aberta segundas 14:00–20:00 e terça a domingo 08:00–20:00; encerra nos feriados.",
+      "addressEn": "Avenida de Cinco de Outubro, Coloane, Macao",
+      "addressPt": "Av. de Cinco de Outubro, Coloane, Macau"
     },
     {
       "placeId": "taipa_central_park",
@@ -4700,7 +4942,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "Taipa's largest community park with jogging track, playgrounds, seasonal pool, and underground library. Outdoor park open daily 06:00–24:00.",
+      "summaryPt": "Maior parque comunitário da Taipa com pista de corrida, parques infantis e biblioteca subterrânea. Aberto diariamente 06:00–24:00.",
+      "descriptionEn": "Managed by IAM at No. 7 Rua de Seng Tou in central Taipa, featuring lush lawns, jogging loops, playgrounds, seasonal swimming pool, and Taipa Library below ground. Outdoor park open daily 06:00–24:00 free of charge.",
+      "descriptionPt": "Gerido pelo IAM na Rua de Seng Tou n.º 7, no centro da Taipa, dispõe de relvados, pista de corrida, parques infantis, piscina sazonal e Biblioteca da Taipa na cave. Parque exterior aberto diariamente das 06:00 às 24:00.",
+      "addressEn": "No. 7 Rua de Seng Tou, Taipa, Macao",
+      "addressPt": "Rua de Seng Tou, n.º 7, Taipa, Macau"
     },
     {
       "placeId": "camoes_garden",
@@ -4813,7 +5061,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "One of Macao's oldest public gardens at Praça de Luís de Camões, shaded by banyan trees and home to Camões Grotto. Open daily 06:00–24:00.",
+      "summaryPt": "Um dos jardins públicos mais antigos de Macau na Praça de Luís de Camões, com árvores centenárias e a Gruta de Camões. Aberto 06:00–24:00.",
+      "descriptionEn": "Located at Praça de Luís de Camões near Casa Garden, this historic hilltop park features ancient banyan trees, Camões Grotto, and community plazas. Open daily 06:00–24:00 free of charge.",
+      "descriptionPt": "Localizado na Praça de Luís de Camões, destaca-se pelas árvores centenárias, pela Gruta de Camões e pelas praças de convívio comunitário. Aberto diariamente das 06:00 às 24:00 com entrada gratuita.",
+      "addressEn": "Praça de Luís de Camões, Macao",
+      "addressPt": "Praça de Luís de Camões, Macau"
     },
     {
       "placeId": "hac_sa_beach",
@@ -4926,7 +5180,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "Macao's largest natural beach on Coloane's southeast coast, famous for its dark sand. Beach open 24 hours; adjacent park facilities 09:00–23:59.",
+      "summaryPt": "Maior praia natural de Macau na costa sudeste de Coloane, famosa pela areia escura. Praia aberta 24 horas; parque adjacente 09:00–23:59.",
+      "descriptionEn": "Located along Estrada de Hác Sá in Coloane, famed for its natural dark mineral sand and open sea views. The beach is open 24 hours free of charge; adjacent Hac Sa Beach Park barbecue and leisure areas generally operate 09:00–23:59.",
+      "descriptionPt": "Situada na Estrada de Hác Sá em Coloane, conhecida pela sua areia negra natural e vista de mar. A praia está aberta 24 horas gratuitamente; as zonas de churrasco do parque adjacente funcionam geralmente das 09:00 às 23:59.",
+      "addressEn": "Estrada de Hác Sá, Coloane, Macao",
+      "addressPt": "Estrada de Hác Sá, Coloane, Macau"
     },
     {
       "placeId": "flora_garden",
@@ -5039,7 +5299,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "Traditional municipal park at the foot of Guia Hill on Avenida de Sidónio Pais, open 06:00–24:00 with Guia Cable Car station inside.",
+      "summaryPt": "Parque municipal tradicional na base da Colina da Guia (Av. de Sidónio Pais), aberto 06:00–24:00 com estação do Teleférico da Guia.",
+      "descriptionEn": "Located on Avenida de Sidónio Pais at the base of Guia Hill, featuring shaded walkways, playgrounds, and the lower terminal of the Guia Cable Car up to Guia Hill (cable car 08:00–18:00, closed Mondays). Park open daily 06:00–24:00.",
+      "descriptionPt": "Localizado na Av. de Sidónio Pais no sopé da Colina da Guia, conta com jardins frondosos e a estação inferior do Teleférico da Guia (08:00–18:00, encerra às segundas). Parque aberto diariamente das 06:00 às 24:00.",
+      "addressEn": "Avenida de Sidónio Pais (foot of Guia Hill), Macao",
+      "addressPt": "Av. de Sidónio Pais (sopé da Colina da Guia), Macau"
     },
     {
       "placeId": "sun_yat_sen_park",
@@ -5152,7 +5418,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "Expansive waterfront municipal park on Avenida do Comendador Ho Yin near the Border Gate with Chinese gardens and sports courts. Open 24 hours.",
+      "summaryPt": "Amplo parque municipal na Av. do Comendador Ho Yin junto às Portas do Cerco com jardins chineses e recintos desportivos. Aberto 24 horas.",
+      "descriptionEn": "Located in northern Macao Peninsula along Avenida do Comendador Ho Yin near the Border Gate and Qingmao Port, featuring pavilions, ponds, a greenhouse, library, and sports facilities. Outdoor park open 24 hours free of charge.",
+      "descriptionPt": "Situado no norte da Península de Macau, na Av. do Comendador Ho Yin, junto às Portas do Cerco e Qingmao, com pavilhões, lagos, estufa e instalações desportivas. Parque exterior aberto 24 horas.",
+      "addressEn": "Avenida do Comendador Ho Yin (near Border Gate), Macao",
+      "addressPt": "Av. do Comendador Ho Yin (junto às Portas do Cerco), Macau"
     },
     {
       "placeId": "conde_s_januario_hospital",
@@ -5265,7 +5537,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "Macao's primary public general hospital operated by the Health Bureau on Estrada do Visconde de S. Januário. Emergency department open 24/7.",
+      "summaryPt": "Principal hospital público geral de Macau, gerido pelos Serviços de Saúde na Estrada do Visconde de S. Januário. Urgência aberta 24 horas.",
+      "descriptionEn": "Operated by the Macao Health Bureau on Estrada do Visconde de S. Januário, providing comprehensive public hospital care. Emergency department operates 24 hours daily; outpatient specialist clinics generally operate Monday–Friday daytime (closed public holidays).",
+      "descriptionPt": "Operado pelos Serviços de Saúde de Macau na Estrada do Visconde de S. Januário, presta cuidados hospitalares públicos abrangentes. Serviço de urgência aberto 24 horas; consultas externas de segunda a sexta durante o dia.",
+      "addressEn": "Estrada do Visconde de S. Januário, Macao",
+      "addressPt": "Estrada do Visconde de S. Januário, Macau"
     },
     {
       "placeId": "macau_union_hospital",
@@ -5378,7 +5656,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "Islands Healthcare Complex — Macao Medical Center of Peking Union Medical College Hospital in Cotai, with 24-hour emergency and specialist clinics.",
+      "summaryPt": "Complexo de Cuidados de Saúde das Ilhas — Centro Médico de Macau do PUMCH no Cotai, com urgência 24 horas e consultas de especialidade.",
+      "descriptionEn": "Located on Avenida do Hospital das Ilhas in Cotai, jointly operated by the Macao SAR Government and Peking Union Medical College Hospital. Offers 24-hour emergency services and specialist outpatient clinics (generally Monday–Friday daytime; check official notices).",
+      "descriptionPt": "Situado na Av. do Hospital das Ilhas no Cotai, gerido em parceria entre o Governo da RAEM e o Hospital Peking Union. Dispõe de urgência 24 horas e consultas externas de segunda a sexta.",
+      "addressEn": "Avenida do Hospital das Ilhas, Cotai, Macao",
+      "addressPt": "Av. do Hospital das Ilhas, Cotai, Macau"
     },
     {
       "placeId": "macao_post_headquarters",
@@ -5491,7 +5775,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "Historic 1929 neoclassical General Post Office facing Senado Square for mail and philately. Open Mon–Fri 09:00–18:00, Sat 09:00–13:00.",
+      "summaryPt": "Histórico edifício dos Correios de 1929 no Largo do Senado para serviços postais e filatelia. Aberto seg.–sex. 09:00–18:00 e sáb. 09:00–13:00.",
+      "descriptionEn": "Macao Post and Telecommunications Bureau headquarters at Largo do Senado, offering postal, parcel, EMS, and Macao stamp services inside a landmark 1929 building. Open Monday–Friday 09:00–18:00 and Saturday 09:00–13:00; closed Sundays and public holidays.",
+      "descriptionPt": "Sede dos Correios e Telecomunicações de Macau no Largo do Senado, num edifício histórico de 1929, oferecendo serviços postais, encomendas e filatelia. Aberto seg.–sex. 09:00–18:00 e sábados 09:00–13:00.",
+      "addressEn": "Largo do Senado (CTT Headquarters), Macao",
+      "addressPt": "Largo do Senado (Edifício Sede dos CTT), Macau"
     },
     {
       "placeId": "hzmb_macao_port",
@@ -5604,7 +5894,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "Hong Kong–Zhuhai–Macao Bridge border hub. HK–Macao passenger hall and vehicle lanes open 24/7; Zhuhai–Macao passenger hall 08:00–22:00.",
+      "summaryPt": "Posto fronteiriço da Ponte Hong Kong–Zhuhai–Macau. Passagem HK–Macau e vias rodoviárias 24h; sala de passageiros Zhuhai–Macau 08:00–22:00.",
+      "descriptionEn": "Located on the Zhuhai–Macao Artificial Island, offering 24-hour shuttle bus (Golden Bus) links to Hong Kong. Hong Kong–Macao passenger clearance and all bridge vehicle lanes operate 24 hours; the Zhuhai–Macao passenger hall operates 08:00–22:00 daily.",
+      "descriptionPt": "Localizado na Ilha Artificial da Ponte HZMB com autocarros diretos 24 horas para Hong Kong. A passagem de passageiros e veículos HK–Macau funciona 24 horas; o hall de passageiros Zhuhai–Macau funciona das 08:00 às 22:00.",
+      "addressEn": "HZMB Macao Frontier Post Building (Artificial Island), Macao",
+      "addressPt": "Edifício do Posto Fronteiriço de Macau da Ponte HZMB, Macau"
     },
     {
       "placeId": "hengqin_port_macao",
@@ -5717,7 +6013,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "24-hour land crossing between Cotai and Hengqin using Joint Inspection & One-Time Release, linked directly to the Macao LRT Hengqin Line.",
+      "summaryPt": "Fronteira terrestre aberta 24 horas entre o Cotai e Hengqin com Inspeção Conjunta, ligada diretamente à Linha de Hengqin do Metro Ligeiro.",
+      "descriptionEn": "Macao Port Zone inside Hengqin Port west of Lotus Bridge, operating under Macao jurisdiction with Joint Inspection and One-Time Release. Passenger hall and passenger vehicle lanes operate 24 hours daily.",
+      "descriptionPt": "Zona do Posto Fronteiriço de Macau no Posto de Hengqin, sob jurisdição de Macau com Inspeção Conjunta e Libertação Única. O hall de passageiros e as vias de ligeiros funcionam 24 horas.",
+      "addressEn": "Macao Port Zone, Hengqin Port, Cotai, Macao",
+      "addressPt": "Zona do Posto Fronteiriço de Macau, Posto de Hengqin, Cotai"
     },
     {
       "placeId": "outer_harbour_ferry_terminal",
@@ -5830,7 +6132,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "Primary Macao Peninsula ferry terminal at Largo do Terminal Marítimo serving Hong Kong and Shenzhen. Terminal open 06:30–01:30.",
+      "summaryPt": "Principal terminal marítimo da Península de Macau com carreiras para Hong Kong e Shenzhen. Aberto diariamente 06:30–01:30.",
+      "descriptionEn": "Managed by the Marine and Water Bureau at Largo do Terminal Marítimo near Fisherman's Wharf, serving high-speed ferry routes to Hong Kong and Shenzhen. Terminal service hours are daily 06:30 to 01:30 next day.",
+      "descriptionPt": "Gerido pela DSAMA no Largo do Terminal Marítimo junto à Doca dos Pescadores, assegura ligações marítimas rápidas a Hong Kong e Shenzhen. Horário de serviço das 06:30 à 01:30 do dia seguinte.",
+      "addressEn": "Largo do Terminal Marítimo, Macao",
+      "addressPt": "Largo do Terminal Marítimo, Macau"
     },
     {
       "placeId": "macau_international_airport",
@@ -5943,7 +6251,13 @@
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "對照地圖繪製暨地籍局「澳門網上地圖」旅客／居民重點地標收錄。"
         }
-      ]
+      ],
+      "summaryEn": "Macao's international airport (IATA: MFM) on Avenida Wai Long in Taipa, operating 24/7 with direct Macao LRT connection.",
+      "summaryPt": "Aeroporto internacional de Macau (IATA: MFM) na Av. Wai Long, Taipa, aberto 24 horas com ligação direta ao Metro Ligeiro.",
+      "descriptionEn": "Located on Avenida Wai Long in Taipa, Macao International Airport (MFM) operates 24 hours daily across passenger terminals, immigration, and customs, with direct access to the Macao LRT Airport Station and bus routes.",
+      "descriptionPt": "Localizado na Av. Wai Long na Taipa, o Aeroporto Internacional de Macau (MFM) funciona 24 horas por dia em terminal, migração e alfândega, com ligação direta à Estação do Aeroporto do Metro Ligeiro.",
+      "addressEn": "Avenida Wai Long, Taipa, Macao",
+      "addressPt": "Av. Wai Long, Taipa, Macau"
     }
   ]
 }

@@ -48,6 +48,9 @@ function toFavoriteSnapshot(place) {
   return {
     id: place.id,
     name: place.name || "",
+    nameZh: place.nameZh || "",
+    nameEn: place.nameEn || "",
+    namePt: place.namePt || "",
     categoryId: place.categoryId || "",
     categoryLabel: place.categoryLabel || "",
     district: place.district || "澳門",

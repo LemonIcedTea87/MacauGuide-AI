@@ -1,5 +1,21 @@
 const ALLOWED_AUDIENCES = new Set(["tourist", "resident", "all"]);
+const ALLOWED_LANGS = new Set(["zh", "en", "pt"]);
 const ID_PATTERN = /^[a-z0-9_-]{1,64}$/;
+
+export function parseLang(raw) {
+  if (raw === null || raw === undefined || raw === "") {
+    return { ok: true, lang: "zh" };
+  }
+  const normalized = String(raw).trim().toLowerCase();
+  if (!ALLOWED_LANGS.has(normalized)) {
+    return {
+      ok: false,
+      status: 400,
+      message: "lang must be 'zh', 'en', or 'pt'."
+    };
+  }
+  return { ok: true, lang: normalized };
+}
 
 function readBoundedInteger(value, fallback, min, max, name) {
   if (value === null || value === undefined || value === "") {
@@ -277,11 +293,17 @@ export function parseAiSearchBody(body) {
     }
   }
 
+  const langResult = parseLang(body.lang);
+  if (!langResult.ok) {
+    return langResult;
+  }
+
   return {
     ok: true,
     request: {
       query,
       audience: rawAudience,
+      lang: langResult.lang,
       history
     }
   };
@@ -419,10 +441,16 @@ export function parsePlaceFilters(searchParams) {
     return { ok: false, status: 400, message: offset.message };
   }
 
+  const langResult = parseLang(searchParams.get("lang"));
+  if (!langResult.ok) {
+    return langResult;
+  }
+
   return {
     ok: true,
     filters: {
       audience,
+      lang: langResult.lang,
       query,
       categoryId: category.value,
       districtId: district.value,

@@ -23,27 +23,27 @@
         data-audience="all"
         bindtap="onAudienceChange"
       >
-        <text>全部</text>
+        <text>{{t.scopeAll}}</text>
       </view>
       <view
         class="mode-option {{audience === 'tourist' ? 'active' : ''}}"
         data-audience="tourist"
         bindtap="onAudienceChange"
       >
-        <text>旅客</text>
+        <text>{{t.scopeTourist}}</text>
       </view>
       <view
         class="mode-option {{audience === 'resident' ? 'active' : ''}}"
         data-audience="resident"
         bindtap="onAudienceChange"
       >
-        <text>居民</text>
+        <text>{{t.scopeResident}}</text>
       </view>
     </view>
 
     <view class="floating-meta-row">
       <view class="count-pill">
-        <text>{{loading ? '載入地圖中...' : '地圖顯示 ' + mappedPlaces.length + ' 個已核實地點'}}</text>
+        <text>{{loading ? t.mapLoading : t.mapCountPrefix + mappedPlaces.length + t.mapCountSuffix}}</text>
       </view>
       <view
         wx:if="{{!loading && unmappedPlaces.length > 0}}"
@@ -71,10 +71,10 @@
 
   <!-- Floating Error Overlay -->
   <view wx:if="{{errorMessage}}" class="floating-error">
-    <text class="error-title">地圖資料載入失敗</text>
+    <text class="error-title">{{t.mapErrorTitle}}</text>
     <text class="error-desc">{{errorMessage}}</text>
     <view class="retry-btn" bindtap="onRetryTap">
-      <text>重新載入</text>
+      <text>{{t.reloadBtn}}</text>
     </view>
   </view>
 
@@ -124,15 +124,15 @@
       <text class="sheet-summary">{{selectedPlace.summary}}</text>
       <view class="sheet-actions">
         <view class="secondary-btn" data-id="{{selectedPlace.id}}" bindtap="onOpenDetailTap">
-          <text>查看詳情</text>
+          <text>{{t.viewDetailBtn}}</text>
         </view>
         <view class="primary-btn" bindtap="onNavigateTap">
-          <text>◎ 開啟導航</text>
+          <text>{{t.startNavBtn}}</text>
         </view>
       </view>
     </view>
   </view>
 
-  <tab-bar active="map" favoriteCount="{{favoriteCount}}" theme="{{theme}}" />
+  <tab-bar active="map" favoriteCount="{{favoriteCount}}" theme="{{theme}}" lang="{{lang}}" />
 
 </view>

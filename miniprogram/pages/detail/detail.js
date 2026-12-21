@@ -16,21 +16,29 @@ const {
   triggerDeviceLocate
 } = require("../../services/hardware");
 
-const REPORT_TYPES = [
-  { id: "outdated_hours", label: "開放時間有變" },
-  { id: "wrong_address", label: "地址有誤" },
-  { id: "relocated", label: "已搬遷／結業" },
-  { id: "facility_update", label: "設施資訊補充" },
-  { id: "other", label: "其他勘誤" }
-];
+const {
+  getMessages,
+  getReportTypes
+} = require("../../services/i18n");
+
+function buildAltNameLine(place, lang) {
+  if (!place) return "";
+  const candidates = lang === "en"
+    ? [place.nameZh, place.namePt]
+    : (lang === "pt" ? [place.nameZh, place.nameEn] : [place.nameEn, place.namePt]);
+  return candidates.filter(n => n && n !== place.name).join(" · ");
+}
 
 Page({
   data: {
     theme: "light",
     themeClass: "theme-light",
+    lang: "zh",
+    t: getMessages("zh"),
     placeId: "",
     isDemoHint: false,
     place: null,
+    altNameLine: "",
     hasPlace: false,
     isFavorited: false,
     mapCoords: null,
@@ -39,7 +47,7 @@ Page({
     loading: true,
     errorMessage: "",
     isNotFound: false,
-    reportTypes: REPORT_TYPES,
+    reportTypes: getReportTypes("zh"),
     reportDrawerOpen: false,
     selectedReportType: "outdated_hours",
     reportDescription: "",
@@ -54,9 +62,12 @@ Page({
   onLoad(options) {
     const app = getApp();
     const theme = app && typeof app.getTheme === "function" ? app.getTheme() : "light";
+    const lang = app && typeof app.getLang === "function" ? app.getLang() : "zh";
+    const t = getMessages(lang);
     if (app && typeof app.syncNavigationBar === "function") {
       app.syncNavigationBar();
     }
+    wx.setNavigationBarTitle({ title: t.navDetail });
 
     const placeId = options && options.id ? decodeURIComponent(options.id) : "";
     const isDemoHint = Boolean(options && options.demo === "1");
@@ -65,10 +76,13 @@ Page({
       this.setData({
         theme,
         themeClass: `theme-${theme}`,
+        lang,
+        t,
+        reportTypes: getReportTypes(lang),
         loading: false,
         hasPlace: false,
         isNotFound: true,
-        errorMessage: "缺少地點編號，請返回上一頁重新選擇。"
+        errorMessage: t.detailNotFound
       });
       return;
     }
@@ -76,6 +90,9 @@ Page({
     this.setData({
       theme,
       themeClass: `theme-${theme}`,
+      lang,
+      t,
+      reportTypes: getReportTypes(lang),
       placeId,
       isDemoHint
     }, () => {
@@ -86,26 +103,37 @@ Page({
   onShow() {
     const app = getApp();
     const theme = app && typeof app.getTheme === "function" ? app.getTheme() : "light";
+    const lang = app && typeof app.getLang === "function" ? app.getLang() : "zh";
     if (app && typeof app.syncNavigationBar === "function") {
       app.syncNavigationBar();
     }
 
+    const langChanged = lang !== this.data.lang;
     const next = {
       theme,
-      themeClass: `theme-${theme}`
+      themeClass: `theme-${theme}`,
+      lang,
+      t: getMessages(lang),
+      reportTypes: getReportTypes(lang)
     };
 
     if (this.data.place && this.data.place.id) {
       next.isFavorited = isFavorite(this.data.place.id);
     }
 
-    this.setData(next);
+    this.setData(next, () => {
+      if (langChanged && this.data.placeId) {
+        this.loadPlace();
+      }
+    });
   },
 
   async loadPlace() {
     const {
       placeId,
-      isDemoHint
+      isDemoHint,
+      lang,
+      t
     } = this.data;
 
     this.setData({
@@ -114,7 +142,7 @@ Page({
       isNotFound: false
     });
 
-    const result = await fetchPlaceDetail(placeId, { isDemoHint });
+    const result = await fetchPlaceDetail(placeId, { isDemoHint, lang });
 
     if (!result.ok) {
       const notFound = result.statusCode === 404 ||
@@ -124,11 +152,12 @@ Page({
         loading: false,
         hasPlace: false,
         place: null,
+        altNameLine: "",
         mapCoords: null,
         hasMapCoords: false,
         isNotFound: notFound,
         errorMessage: (result.error && result.error.message) ||
-          (notFound ? "找不到這筆地點資料。" : "暫時無法取得地點詳情，請稍後重試。")
+          (notFound ? t.detailNotFound : t.detailLoadFail)
       });
       return;
     }
@@ -139,6 +168,7 @@ Page({
       loading: false,
       hasPlace: true,
       place: result.place,
+      altNameLine: buildAltNameLine(result.place, lang),
       isFavorited: isFavorite(result.place.id),
       mapCoords,
       hasMapCoords: Boolean(mapCoords),
@@ -188,11 +218,12 @@ Page({
       return;
     }
 
+    const copiedAddrTitle = this.data.t.toastCopiedAddress;
     wx.setClipboardData({
       data: address,
       success() {
         wx.showToast({
-          title: "已複製地址",
+          title: copiedAddrTitle,
           icon: "none"
         });
       }
@@ -205,11 +236,12 @@ Page({
       return;
     }
 
+    const copiedUrlTitle = this.data.t.toastCopiedUrl;
     wx.setClipboardData({
       data: url,
       success() {
         wx.showToast({
-          title: "已複製官方來源網址",
+          title: copiedUrlTitle,
           icon: "none"
         });
       }
@@ -227,7 +259,7 @@ Page({
     });
 
     wx.showToast({
-      title: res.saved ? "已加入收藏" : "已取消收藏",
+      title: res.saved ? this.data.t.toastFavAdded : this.data.t.toastFavRemoved,
       icon: "none"
     });
   },
@@ -242,7 +274,7 @@ Page({
       latitude: mapCoords.latitude,
       longitude: mapCoords.longitude,
       name: place.name,
-      address: place.address || place.district || "澳門",
+      address: place.address || place.district || "Macao",
       scale: 16
     });
   },
@@ -253,7 +285,12 @@ Page({
       return;
     }
 
-    const query = `請問${place.name}的地址同開放時間係點？`;
+    const lang = this.data.lang;
+    const query = lang === "en"
+      ? `What are the address and opening hours of ${place.name}?`
+      : (lang === "pt"
+        ? `Qual é a morada e o horário de ${place.name}?`
+        : `請問${place.name}的地址同開放時間係點？`);
     wx.redirectTo({
       url: `/pages/assistant/assistant?mode=${encodeURIComponent(place.audience === "resident" ? "resident" : "tourist")}&q=${encodeURIComponent(query)}`
     });
@@ -300,7 +337,7 @@ Page({
     const description = String(this.data.reportDescription || "").trim();
     if (description.length < 4) {
       this.setData({
-        reportError: "請輸入至少 4 個字的具體說明（例如最新開放時間或搬遷情況）。"
+        reportError: this.data.t.reportDescTooShort
       });
       return;
     }
@@ -335,7 +372,7 @@ Page({
     });
 
     wx.showToast({
-      title: "感謝回報，已送交核查",
+      title: this.data.t.reportToastOk,
       icon: "none"
     });
   },
@@ -373,11 +410,11 @@ Page({
 
     this.setData({
       locatingDevice: false,
-      locateFeedback: "已向現場 ESP32 發送藍燈閃爍定位指令（持續 20 秒）"
+      locateFeedback: this.data.t.hwLocateSentMsg
     });
 
     wx.showToast({
-      title: "已觸發現場節點藍燈閃爍",
+      title: this.data.t.hwLocateSentToast,
       icon: "none"
     });
   },

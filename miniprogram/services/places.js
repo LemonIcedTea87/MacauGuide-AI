@@ -11,12 +11,19 @@ const {
 } = require("./api");
 
 const {
-  evaluateOpeningStatus
+  evaluateOpeningStatus,
+  getWeekdayLabels
 } = require("./hours");
 
 const {
   formatTelemetry
 } = require("./hardware");
+
+const {
+  getCurrentLang,
+  getMessages,
+  normalizeLang
+} = require("./i18n");
 
 const CATEGORY_VISUALS = {
   heritage: { symbol: "🏛️", coverTone: "warm" },
@@ -40,13 +47,33 @@ const WEEKDAY_LABELS = [
 ];
 
 const FIELD_KEY_LABELS = {
-  name_zh: "中文名稱",
-  summary_zh: "簡介",
-  description_zh: "地點介紹",
-  address_zh: "地址",
-  coordinates: "座標",
-  opening_hours: "開放時間",
-  contact: "聯絡資訊"
+  zh: {
+    name_zh: "中文名稱",
+    summary_zh: "簡介",
+    description_zh: "地點介紹",
+    address_zh: "地址",
+    coordinates: "座標",
+    opening_hours: "開放時間",
+    contact: "聯絡資訊"
+  },
+  en: {
+    name_zh: "Official Name",
+    summary_zh: "Summary",
+    description_zh: "Description",
+    address_zh: "Address",
+    coordinates: "Coordinates",
+    opening_hours: "Opening Hours",
+    contact: "Contact"
+  },
+  pt: {
+    name_zh: "Nome Oficial",
+    summary_zh: "Resumo",
+    description_zh: "Descrição",
+    address_zh: "Morada",
+    coordinates: "Coordenadas",
+    opening_hours: "Horário",
+    contact: "Contacto"
+  }
 };
 
 const liveCatalogEmptyByAudience = {
@@ -72,55 +99,58 @@ function formatDateOnly(isoValue) {
   return text.length >= 10 ? text.slice(0, 10) : text;
 }
 
-function getStatusMeta(dataStatus, isDemo) {
+function getStatusMeta(dataStatus, isDemo, lang) {
+  const code = normalizeLang(lang || getCurrentLang());
+  const copy = {
+    zh: {
+      demo: ["示範", "示範資料", "示範資料（尚未核實）"],
+      verified: ["已核實", "已核實資料", "已核實"],
+      outdated: ["待更新", "資料可能過時", "資料可能過時，需重新核查"],
+      pending: ["待核實", "尚待核實", "尚待核實"]
+    },
+    en: {
+      demo: ["Demo", "Demo Data", "Demo Data (Unverified)"],
+      verified: ["Verified", "Verified", "Verified"],
+      outdated: ["Outdated", "May Be Outdated", "May be outdated; pending review"],
+      pending: ["Pending", "Unverified", "Pending verification"]
+    },
+    pt: {
+      demo: ["Demo", "Demo", "Dados de demonstração"],
+      verified: ["Verificado", "Verificado", "Verificado"],
+      outdated: ["Desatual.", "Desatualizado", "Pode estar desatualizado"],
+      pending: ["Pendente", "Por verificar", "Por verificar"]
+    }
+  }[code] || {};
+
   if (isDemo) {
-    return {
-      badgeLabel: "示範",
-      heroBadgeLabel: "示範資料",
-      statusLabel: "示範資料（尚未核實）",
-      statusTone: "pending"
-    };
+    return { badgeLabel: copy.demo[0], heroBadgeLabel: copy.demo[1], statusLabel: copy.demo[2], statusTone: "pending" };
   }
-
   if (dataStatus === "verified") {
-    return {
-      badgeLabel: "已核實",
-      heroBadgeLabel: "已核實資料",
-      statusLabel: "已核實",
-      statusTone: "verified"
-    };
+    return { badgeLabel: copy.verified[0], heroBadgeLabel: copy.verified[1], statusLabel: copy.verified[2], statusTone: "verified" };
   }
-
   if (dataStatus === "outdated") {
-    return {
-      badgeLabel: "待更新",
-      heroBadgeLabel: "資料可能過時",
-      statusLabel: "資料可能過時，需重新核查",
-      statusTone: "outdated"
-    };
+    return { badgeLabel: copy.outdated[0], heroBadgeLabel: copy.outdated[1], statusLabel: copy.outdated[2], statusTone: "outdated" };
   }
-
-  return {
-    badgeLabel: "待核實",
-    heroBadgeLabel: "尚待核實",
-    statusLabel: "尚待核實",
-    statusTone: "pending"
-  };
+  return { badgeLabel: copy.pending[0], heroBadgeLabel: copy.pending[1], statusLabel: copy.pending[2], statusTone: "pending" };
 }
 
 function normalizePlaceSummary(raw, options) {
   const isDemo = Boolean(options && options.isDemo);
+  const lang = normalizeLang((options && options.lang) || getCurrentLang());
   const visual = getCategoryVisual(raw.categoryId);
   const dataStatus = isDemo ? "unverified" : (raw.dataStatus || "unverified");
-  const statusMeta = getStatusMeta(dataStatus, isDemo);
+  const statusMeta = getStatusMeta(dataStatus, isDemo, lang);
 
   return {
     id: raw.id,
     name: raw.name || "",
+    nameZh: raw.nameZh || "",
+    namePt: raw.namePt || "",
+    nameEn: raw.nameEn || "",
     categoryId: raw.categoryId || "",
     categoryLabel: raw.categoryLabel || "",
     districtId: raw.districtId || "",
-    district: raw.district || "澳門",
+    district: raw.district || (lang === "zh" ? "澳門" : (lang === "pt" ? "Macau" : "Macao")),
     summary: raw.summary || "",
     description: raw.description || "",
     audience: raw.audience || "tourist",
@@ -144,13 +174,17 @@ function normalizePlaceSummary(raw, options) {
   };
 }
 
-function formatOpeningHourRow(row, todayDayOfWeek) {
+function formatOpeningHourRow(row, todayDayOfWeek, lang) {
+  const code = normalizeLang(lang || getCurrentLang());
+  const weekdays = getWeekdayLabels(code);
+  const closedText = code === "en" ? "Closed" : (code === "pt" ? "Encerrado" : "休息");
+  const specialSuffix = code === "en" ? " (Special)" : (code === "pt" ? " (Data especial)" : "（指定日期）");
   const dayLabel = row.specificDate
-    ? `${row.specificDate}（指定日期）`
-    : (WEEKDAY_LABELS[row.dayOfWeek] || "開放時間");
+    ? `${row.specificDate}${specialSuffix}`
+    : (weekdays[row.dayOfWeek] || "");
 
   const timeLabel = row.isClosed
-    ? "休息"
+    ? closedText
     : `${row.openTime || "--:--"} - ${row.closeTime || "--:--"}`;
 
   const isToday = !row.specificDate && Number(row.dayOfWeek) === todayDayOfWeek;
@@ -164,15 +198,22 @@ function formatOpeningHourRow(row, todayDayOfWeek) {
   };
 }
 
-function formatFacilityRow(row) {
-  let availabilityLabel = "未知／待核實";
+function formatFacilityRow(row, lang) {
+  const code = normalizeLang(lang || getCurrentLang());
+  const labels = {
+    zh: { available: "提供", unavailable: "不提供", unknown: "未知／待核實" },
+    en: { available: "Available", unavailable: "Not Available", unknown: "Unknown" },
+    pt: { available: "Disponível", unavailable: "Indisponível", unknown: "Desconhecido" }
+  }[code];
+
+  let availabilityLabel = labels.unknown;
   let availabilityTone = "unknown";
 
   if (row.availability === "available") {
-    availabilityLabel = "提供";
+    availabilityLabel = labels.available;
     availabilityTone = "available";
   } else if (row.availability === "not_available") {
-    availabilityLabel = "不提供";
+    availabilityLabel = labels.unavailable;
     availabilityTone = "unavailable";
   }
 
@@ -186,30 +227,34 @@ function formatFacilityRow(row) {
   };
 }
 
-function formatFieldKeyLabel(fieldKey) {
+function formatFieldKeyLabel(fieldKey, lang) {
+  const code = normalizeLang(lang || getCurrentLang());
+  const map = FIELD_KEY_LABELS[code] || FIELD_KEY_LABELS.zh;
   if (!fieldKey) {
-    return "一般資料";
+    return code === "en" ? "General" : (code === "pt" ? "Geral" : "一般資料");
   }
 
-  if (FIELD_KEY_LABELS[fieldKey]) {
-    return FIELD_KEY_LABELS[fieldKey];
+  if (map[fieldKey]) {
+    return map[fieldKey];
   }
 
   if (fieldKey.startsWith("facility:")) {
-    return `設施（${fieldKey.slice("facility:".length)}）`;
+    const sub = fieldKey.slice("facility:".length);
+    return code === "en" ? `Facility (${sub})` : (code === "pt" ? `Instalação (${sub})` : `設施（${sub}）`);
   }
 
   return fieldKey;
 }
 
-function formatFieldSourceRow(row) {
-  const statusMeta = getStatusMeta(row.verificationStatus, false);
+function formatFieldSourceRow(row, lang) {
+  const code = normalizeLang(lang || getCurrentLang());
+  const statusMeta = getStatusMeta(row.verificationStatus, false, code);
 
   return {
     fieldKey: row.fieldKey || "",
-    fieldLabel: formatFieldKeyLabel(row.fieldKey),
+    fieldLabel: formatFieldKeyLabel(row.fieldKey, code),
     sourceId: row.sourceId || "",
-    sourceName: row.sourceName || "未命名來源",
+    sourceName: row.sourceName || (code === "en" ? "Unnamed Source" : (code === "pt" ? "Fonte sem nome" : "未命名來源")),
     publisher: row.publisher || "",
     sourceType: row.sourceType || "",
     evidenceUrl: row.evidenceUrl || "",
@@ -222,19 +267,21 @@ function formatFieldSourceRow(row) {
 }
 
 function normalizePlaceDetail(raw, options) {
-  const base = normalizePlaceSummary(raw, options);
+  const lang = normalizeLang((options && options.lang) || getCurrentLang());
+  const base = normalizePlaceSummary(raw, { ...(options || {}), lang });
   const rawHours = Array.isArray(raw.openingHours) ? raw.openingHours : [];
-  const openingStatus = evaluateOpeningStatus(rawHours);
-  const openingHours = rawHours.map(row => formatOpeningHourRow(row, openingStatus.todayDayOfWeek));
+  const openingStatus = evaluateOpeningStatus(rawHours, undefined, lang);
+  const openingHours = rawHours.map(row => formatOpeningHourRow(row, openingStatus.todayDayOfWeek, lang));
   const facilities = Array.isArray(raw.facilities)
-    ? raw.facilities.map(formatFacilityRow)
+    ? raw.facilities.map(row => formatFacilityRow(row, lang))
     : [];
   const fieldSources = Array.isArray(raw.fieldSources)
-    ? raw.fieldSources.map(formatFieldSourceRow)
+    ? raw.fieldSources.map(row => formatFieldSourceRow(row, lang))
     : [];
 
   return {
     ...base,
+    nameZh: raw.nameZh || "",
     namePt: raw.namePt || "",
     nameEn: raw.nameEn || "",
     address: raw.address || "",
@@ -245,7 +292,7 @@ function normalizePlaceDetail(raw, options) {
     openingHours,
     facilities,
     fieldSources,
-    liveTelemetry: formatTelemetry(raw.liveTelemetry)
+    liveTelemetry: formatTelemetry(raw.liveTelemetry, lang)
   };
 }
 
@@ -290,9 +337,10 @@ function filterDemoPlaces(filters) {
     .map(place => normalizePlaceSummary(place, { isDemo: true }));
 }
 
-function buildDistrictOptions(places) {
+function buildDistrictOptions(places, lang) {
+  const t = getMessages(lang || getCurrentLang());
   const seen = {};
-  const options = [{ id: "all", label: "全部地區" }];
+  const options = [{ id: "all", label: t.allDistricts }];
 
   (places || []).forEach(place => {
     const id = place.districtId || place.district;
@@ -312,6 +360,7 @@ const API_ID_PATTERN = /^[a-z0-9_-]{1,64}$/;
 async function fetchPlaces(params) {
   const {
     audience = "tourist",
+    lang,
     query = "",
     categoryId = "all",
     districtId = "all",
@@ -322,6 +371,7 @@ async function fetchPlaces(params) {
     baseUrl
   } = params || {};
 
+  const resolvedLang = normalizeLang(lang || getCurrentLang());
   const trimmedQuery = String(query || "").trim();
   const effectiveCategoryId = categoryId && categoryId !== "all" ? categoryId : "";
   const effectiveDistrictId = districtId && districtId !== "all" ? districtId : "";
@@ -334,6 +384,7 @@ async function fetchPlaces(params) {
     path: "/api/v1/places",
     query: {
       audience,
+      lang: resolvedLang,
       q: trimmedQuery,
       categoryId: effectiveCategoryId,
       districtId: apiDistrictId,
@@ -367,7 +418,7 @@ async function fetchPlaces(params) {
       ok: true,
       source: "api",
       isDemo: false,
-      items: rawItems.map(item => normalizePlaceSummary(item, { isDemo: false })),
+      items: rawItems.map(item => normalizePlaceSummary(item, { isDemo: false, lang: resolvedLang })),
       total,
       hasMore: Boolean(payload.hasMore),
       notice: ""
@@ -411,9 +462,12 @@ async function fetchPlaces(params) {
 async function fetchPlaceDetail(placeId, options) {
   const {
     isDemoHint = false,
+    lang,
     requester,
     baseUrl
   } = options || {};
+
+  const resolvedLang = normalizeLang(lang || getCurrentLang());
 
   if (isDemoHint) {
     const demoPlace = DEMO_PLACES.find(item => item.id === placeId);
@@ -434,12 +488,13 @@ async function fetchPlaceDetail(placeId, options) {
       ok: true,
       source: "demo",
       isDemo: true,
-      place: normalizePlaceDetail(demoPlace, { isDemo: true })
+      place: normalizePlaceDetail(demoPlace, { isDemo: true, lang: resolvedLang })
     };
   }
 
   const response = await requestJson({
     path: `/api/v1/places/${encodeURIComponent(String(placeId || ""))}`,
+    query: { lang: resolvedLang },
     requester,
     baseUrl
   });
@@ -457,40 +512,50 @@ async function fetchPlaceDetail(placeId, options) {
     ok: true,
     source: "api",
     isDemo: false,
-    place: normalizePlaceDetail(response.data || {}, { isDemo: false })
+    place: normalizePlaceDetail(response.data || {}, { isDemo: false, lang: resolvedLang })
   };
 }
 
-function getAiModeMeta(mode, sufficientData) {
+function getAiModeMeta(mode, sufficientData, lang) {
+  const code = normalizeLang(lang || getCurrentLang());
+  const copy = {
+    zh: {
+      insufficient: "暫無足夠官方資料",
+      fallback: "官方結構化資料摘要",
+      ai: "AI 依據官方資料回答"
+    },
+    en: {
+      insufficient: "Insufficient Official Data",
+      fallback: "Official Structured Summary",
+      ai: "Grounded Official AI Answer"
+    },
+    pt: {
+      insufficient: "Dados Oficiais Insuficientes",
+      fallback: "Resumo Oficial Estruturado",
+      ai: "Resposta IA com Dados Oficiais"
+    }
+  }[code];
+
   if (!sufficientData || mode === "insufficient_data") {
-    return {
-      modeLabel: "暫無足夠官方資料",
-      modeTone: "pending"
-    };
+    return { modeLabel: copy.insufficient, modeTone: "pending" };
   }
-
   if (mode === "grounded_fallback") {
-    return {
-      modeLabel: "官方結構化資料摘要",
-      modeTone: "verified"
-    };
+    return { modeLabel: copy.fallback, modeTone: "verified" };
   }
-
-  return {
-    modeLabel: "AI 依據官方資料回答",
-    modeTone: "verified"
-  };
+  return { modeLabel: copy.ai, modeTone: "verified" };
 }
 
 async function askAiAssistant(params) {
   const {
     query = "",
     audience = "all",
+    lang,
     history = [],
     requester,
     baseUrl
   } = params || {};
 
+  const resolvedLang = normalizeLang(lang || getCurrentLang());
   const trimmedQuery = String(query || "").trim();
 
   if (!trimmedQuery) {
@@ -498,7 +563,7 @@ async function askAiAssistant(params) {
       ok: false,
       error: {
         code: "INVALID_ARGUMENT",
-        message: "請先輸入想詢問的問題。"
+        message: getMessages(resolvedLang).toastEnterQuery
       }
     };
   }
@@ -517,6 +582,7 @@ async function askAiAssistant(params) {
     data: {
       query: trimmedQuery,
       audience,
+      lang: resolvedLang,
       history: sanitizedHistory
     },
     timeout: 20000,
@@ -534,10 +600,10 @@ async function askAiAssistant(params) {
 
   const payload = response.data || {};
   const sufficientData = Boolean(payload.sufficientData);
-  const modeMeta = getAiModeMeta(payload.mode, sufficientData);
+  const modeMeta = getAiModeMeta(payload.mode, sufficientData, resolvedLang);
 
   const matchedPlaces = Array.isArray(payload.matchedPlaces)
-    ? payload.matchedPlaces.map(item => normalizePlaceSummary(item, { isDemo: false }))
+    ? payload.matchedPlaces.map(item => normalizePlaceSummary(item, { isDemo: false, lang: resolvedLang }))
     : [];
 
   const citations = Array.isArray(payload.citations)
@@ -545,8 +611,8 @@ async function askAiAssistant(params) {
       placeId: item.placeId || "",
       placeName: item.placeName || "",
       fieldKey: item.fieldKey || "",
-      fieldLabel: formatFieldKeyLabel(item.fieldKey),
-      sourceName: item.sourceName || "未命名來源",
+      fieldLabel: formatFieldKeyLabel(item.fieldKey, resolvedLang),
+      sourceName: item.sourceName || "Official Source",
       publisher: item.publisher || "",
       checkedDate: formatDateOnly(item.checkedAt),
       evidenceUrl: item.evidenceUrl || ""
