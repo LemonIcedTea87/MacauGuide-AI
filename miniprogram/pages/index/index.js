@@ -1,3 +1,6 @@
+const {
+  DEMO_PLACES
+} = require("../../data/places");
 
 const TOURIST_CATEGORIES = [
   { id: "all", label: "全部" },
@@ -15,86 +18,14 @@ const RESIDENT_CATEGORIES = [
   { id: "transport", label: "交通" }
 ];
 
-// Prototype data only. Replace with verified database records later.
-const DEMO_PLACES = [
-  {
-    id: "p001",
-    name: "大三巴牌坊",
-    categoryId: "heritage",
-    categoryLabel: "歷史文化",
-    district: "澳門半島",
-    summary: "澳門歷史文化地點示範資料。",
-    symbol: "🏛️",
-    coverTone: "warm",
-    audience: "tourist"
-  },
-  {
-    id: "p002",
-    name: "澳門博物館",
-    categoryId: "museum",
-    categoryLabel: "博物館",
-    district: "澳門半島",
-    summary: "博物館地點示範資料。",
-    symbol: "🏺",
-    coverTone: "blue",
-    audience: "tourist"
-  },
-  {
-    id: "p003",
-    name: "議事亭前地",
-    categoryId: "landmark",
-    categoryLabel: "城市地標",
-    district: "澳門半島",
-    summary: "城市地標示範資料。",
-    symbol: "🏙️",
-    coverTone: "green",
-    audience: "tourist"
-  },
-  {
-    id: "p004",
-    name: "公共圖書館（示例）",
-    categoryId: "library",
-    categoryLabel: "圖書館",
-    district: "澳門",
-    summary: "居民生活服務示範資料，尚未連接官方地點資料。",
-    symbol: "📚",
-    coverTone: "blue",
-    audience: "resident"
-  },
-  {
-    id: "p005",
-    name: "公園及休憩區（示例）",
-    categoryId: "park",
-    categoryLabel: "公園",
-    district: "澳門",
-    summary: "公共休憩空間示範資料。",
-    symbol: "🌳",
-    coverTone: "green",
-    audience: "resident"
-  },
-  {
-    id: "p006",
-    name: "公共服務設施（示例）",
-    categoryId: "public_service",
-    categoryLabel: "公共服務",
-    district: "澳門",
-    summary: "公共服務示範資料。",
-    symbol: "🏢",
-    coverTone: "warm",
-    audience: "resident"
-  }
-];
-
 Page({
   data: {
     mode: "tourist",
     query: "",
     selectedCategory: "all",
-
     categories: TOURIST_CATEGORIES,
     visiblePlaces: [],
     resultCount: 0,
-
     navItems: [
       { id: "home", label: "首頁", icon: "⌂" },
       { id: "map", label: "地圖", icon: "◎" },
@@ -140,12 +71,10 @@ Page({
     });
   },
 
-  // Search confirmation from keyboard.
   onSearchConfirm() {
     this.applyFilters();
   },
 
-  // Clear the search field.
   onClearSearch() {
     this.setData({
       query: ""
@@ -166,6 +95,7 @@ Page({
   },
 
   // Local filtering for the prototype.
+  // The data source will later be replaced by the places API.
   applyFilters() {
     const {
       mode,
@@ -203,26 +133,23 @@ Page({
     });
   },
 
-  // Display a preview of a sample place.
+  // Open the detail page for the selected place.
   onPlaceTap(e) {
     const id = e.currentTarget.dataset.id;
-    const place = DEMO_PLACES.find(item => item.id === id);
 
-    if (!place) {
+    if (!DEMO_PLACES.some(place => place.id === id)) {
+      wx.showToast({
+        title: "找不到這個地點",
+        icon: "none"
+      });
       return;
     }
 
-    wx.showModal({
-      title: place.name,
-      content:
-        place.summary +
-        "\n\n目前為介面示範資料，正式版本會提供資料來源及核實日期。",
-      showCancel: false,
-      confirmText: "知道了"
+    wx.navigateTo({
+      url: `/pages/detail/detail?id=${encodeURIComponent(id)}`
     });
   },
 
-  // AI assistant placeholder.
   onAiTap() {
     wx.showToast({
       title: "AI 助手將於後續階段接入",
@@ -230,7 +157,6 @@ Page({
     });
   },
 
-  // Bottom navigation.
   onNavTap(e) {
     const tab = e.currentTarget.dataset.tab;
 
