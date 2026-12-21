@@ -64,6 +64,44 @@ const LIVE_TIME_KEYWORDS = [
   "still open"
 ];
 
+const SENSOR_KEYWORDS = [
+  "溫度",
+  "温度",
+  "幾度",
+  "几度",
+  "熱唔熱",
+  "熱不熱",
+  "热不热",
+  "凍唔凍",
+  "冷不冷",
+  "濕度",
+  "湿度",
+  "潮濕",
+  "潮湿",
+  "人流",
+  "多人",
+  "擁擠",
+  "拥挤",
+  "排隊",
+  "排队",
+  "逼唔逼",
+  "感測",
+  "感测",
+  "感應",
+  "感应",
+  "硬體",
+  "硬件",
+  "現場",
+  "现场",
+  "實時",
+  "实时",
+  "esp32",
+  "sensor",
+  "temperature",
+  "humidity",
+  "crowd"
+];
+
 const FOLLOWUP_PRONOUNS = [
   "那它",
   "它",
@@ -132,6 +170,12 @@ function isLiveTimeQuery(compactQuery, normalizedQuery) {
   );
 }
 
+function isSensorQuery(compactQuery, normalizedQuery) {
+  return SENSOR_KEYWORDS.some(keyword =>
+    compactQuery.includes(keyword.toLowerCase()) || normalizedQuery.includes(keyword.toLowerCase())
+  );
+}
+
 function isFollowUpQuery(compactQuery, normalizedQuery, asciiTokens) {
   if (FOLLOWUP_PRONOUNS.some(p => compactQuery.includes(p.toLowerCase()))) {
     return true;
@@ -178,6 +222,7 @@ export function rankRelevantPlaces(places, query, options = {}) {
     bg => !GENERIC_QUESTION_BIGRAMS.has(bg)
   );
   const wantsLiveOpen = isLiveTimeQuery(compactQuery, normalizedQuery);
+  const wantsSensor = isSensorQuery(compactQuery, normalizedQuery);
 
   const enrichedPlaces = (places || []).map(place => ({
     ...place,
@@ -235,6 +280,10 @@ export function rankRelevantPlaces(places, query, options = {}) {
       score += 10;
     }
 
+    if (wantsSensor && score >= 8 && place.liveTelemetry && place.liveTelemetry.isOnline) {
+      score += 6;
+    }
+
     return { place, score };
   });
 
@@ -258,7 +307,8 @@ export function rankRelevantPlaces(places, query, options = {}) {
     return {
       matchedPlaces: matched,
       matchType: "specific",
-      wantsLiveOpen
+      wantsLiveOpen,
+      wantsSensor
     };
   }
 
@@ -271,8 +321,30 @@ export function rankRelevantPlaces(places, query, options = {}) {
       return {
         matchedPlaces: carried.slice(0, 5),
         matchType: "followup",
-        wantsLiveOpen
+        wantsLiveOpen,
+        wantsSensor
       };
+    }
+  }
+
+  // Broad real-time hardware sensor discovery (e.g., "邊度有現場感測器？" / "目前現場邊度人流比較少？")
+  if (wantsSensor && enrichedPlaces.length > 0) {
+    const sensorPlaces = enrichedPlaces.filter(place => Boolean(place.liveTelemetry));
+    if (sensorPlaces.length > 0) {
+      let remainder = compactQuery;
+      for (const kw of [...DISCOVERY_KEYWORDS, ...GENERIC_QUESTION_BIGRAMS, ...LIVE_TIME_KEYWORDS, ...SENSOR_KEYWORDS]) {
+        remainder = remainder.split(kw.toLowerCase()).join("");
+      }
+      remainder = remainder.replace(/[的嗎吗呢呀啦啊喔吧好玩去邊边啲些有冇部署數據数据器節点節點少大高低熱热冷]/g, "");
+
+      if (remainder.length <= 3) {
+        return {
+          matchedPlaces: sensorPlaces.slice(0, 6),
+          matchType: "sensor_discovery",
+          wantsLiveOpen,
+          wantsSensor: true
+        };
+      }
     }
   }
 
@@ -289,7 +361,8 @@ export function rankRelevantPlaces(places, query, options = {}) {
       return {
         matchedPlaces: (openNowPlaces.length > 0 ? openNowPlaces : enrichedPlaces).slice(0, 8),
         matchType: "live_open_discovery",
-        wantsLiveOpen: true
+        wantsLiveOpen: true,
+        wantsSensor
       };
     }
   }
@@ -309,7 +382,8 @@ export function rankRelevantPlaces(places, query, options = {}) {
       return {
         matchedPlaces: enrichedPlaces.slice(0, 6),
         matchType: "discovery",
-        wantsLiveOpen
+        wantsLiveOpen,
+        wantsSensor
       };
     }
   }
@@ -317,7 +391,8 @@ export function rankRelevantPlaces(places, query, options = {}) {
   return {
     matchedPlaces: [],
     matchType: "none",
-    wantsLiveOpen
+    wantsLiveOpen,
+    wantsSensor
   };
 }
 
@@ -355,6 +430,36 @@ function summarizeFacilities(facilities) {
     .join("；");
 }
 
+function summarizeTelemetry(liveTelemetry) {
+  if (!liveTelemetry) {
+    return "尚未部署現場開源硬體感測節點（無即時溫濕度與人流數據）";
+  }
+
+  if (!liveTelemetry.hasTelemetry || !liveTelemetry.isOnline) {
+    return `已部署硬體節點「${liveTelemetry.deviceName}」（${liveTelemetry.deviceId}），但目前離線或超過 ${liveTelemetry.staleThresholdMinutes || 15} 分鐘未回報，暫無最新即時現場感測數據`;
+  }
+
+  const metrics = [];
+  if (liveTelemetry.temperatureC !== null && liveTelemetry.temperatureC !== undefined) {
+    metrics.push(`溫度 ${liveTelemetry.temperatureC}°C`);
+  }
+  if (liveTelemetry.humidityPct !== null && liveTelemetry.humidityPct !== undefined) {
+    metrics.push(`濕度 ${liveTelemetry.humidityPct}%`);
+  }
+  if (liveTelemetry.crowdLevel && liveTelemetry.crowdLevel !== "unknown") {
+    metrics.push(`人流：${liveTelemetry.crowdLabel || liveTelemetry.crowdLevel}`);
+  }
+
+  const modeLabel = liveTelemetry.sourceMode === "simulator"
+    ? "開發模擬節點測試數據"
+    : "現場 ESP32 開源硬體實機感測器";
+  const ageText = liveTelemetry.ageMinutes === 0
+    ? "剛剛更新"
+    : `${liveTelemetry.ageMinutes} 分鐘前更新`;
+
+  return `${metrics.join("、") || "在線連線中"}（${ageText}；節點：${liveTelemetry.deviceName}；來源：${modeLabel}）`;
+}
+
 function formatGroundingContext(places) {
   return places
     .map((p, index) => {
@@ -368,6 +473,7 @@ function formatGroundingContext(places) {
         `- 核實狀態：${p.dataStatus}${p.lastVerifiedAt ? `（核實日期：${String(p.lastVerifiedAt).slice(0, 10)}）` : ""}`,
         `- 地址：${p.address || "尚未提供"}`,
         `- 目前即時開放狀態：${p.liveStatus ? p.liveStatus.summary : "尚未核實"}`,
+        `- 現場開源硬體感測數據：${summarizeTelemetry(p.liveTelemetry)}`,
         `- 簡介與介紹：${p.description || p.summary || "尚未提供"}`,
         `- 開放時間：${summarizeOpeningHours(p.openingHours)}`,
         `- 設施資訊：${summarizeFacilities(p.facilities)}`,
@@ -432,7 +538,9 @@ export function toPlaceCardSummary(place) {
     dataStatus: place.dataStatus,
     lastVerifiedAt: place.lastVerifiedAt || null,
     sourcedFieldCount: fieldKeys.size,
-    verifiedFieldCount: verifiedKeys.size
+    verifiedFieldCount: verifiedKeys.size,
+    hasHardwareNode: Boolean(place.liveTelemetry),
+    hardwareOnline: Boolean(place.liveTelemetry && place.liveTelemetry.isOnline)
   };
 }
 
@@ -441,6 +549,9 @@ export function buildDeterministicGroundedAnswer(matchedPlaces) {
     const parts = [`【${place.name}】（${place.categoryLabel} · ${place.district || "澳門"}）`];
     if (place.address) {
       parts.push(`地址：${place.address}`);
+    }
+    if (place.liveTelemetry && place.liveTelemetry.isOnline) {
+      parts.push(`現場感測：${summarizeTelemetry(place.liveTelemetry)}`);
     }
     if (place.summary) {
       parts.push(place.summary);
@@ -531,7 +642,7 @@ function filterPlacesMentionedInAnswer(places, answerText) {
 
 export async function generateGroundedAnswer({ query, catalogPlaces, history = [], nowDate, aiBinding }) {
   const macauNow = getMacauNow(nowDate);
-  const { matchedPlaces, wantsLiveOpen } = rankRelevantPlaces(catalogPlaces, query, {
+  const { matchedPlaces, wantsLiveOpen, wantsSensor } = rankRelevantPlaces(catalogPlaces, query, {
     history,
     nowDate
   });
@@ -569,8 +680,9 @@ export async function generateGroundedAnswer({ query, catalogPlaces, history = [
     "嚴格規則：",
     "1. 你只能根據下方提供的「已核實官方地點資料」回答，絕不可使用訓練記憶補充未在資料中出現的地點、地址、開放時間、票價、電話、交通路線或設施。",
     "2. 若使用者問到「現在／而家是否開放」或即時狀態，請嚴格依據每筆地點的「目前即時開放狀態」與目前澳門時間回答，切勿自行估算錯誤。",
-    "3. 若使用者問到資料中未涵蓋的細節（例如設施標示為「尚未核實」或「未知」，或座標尚未核實），請明確告知「目前資料尚未核實／暫無官方紀錄」，切勿猜測。",
-    "4. 請用自然、簡潔、有條理的繁體中文回答，優先直接回應使用者的問題重點，不要編造連結或未列出的機構名稱。"
+    "3. 若使用者問到現場溫度、濕度或人流，只能依據「現場開源硬體感測數據」回答；若顯示未部署或離線，必須明確說明目前沒有即時感測數據，絕不可猜測；若標註為「開發模擬節點測試數據」，須如實說明其為測試模擬數據。",
+    "4. 若使用者問到資料中未涵蓋的細節（例如設施標示為「尚未核實」或「未知」，或座標尚未核實），請明確告知「目前資料尚未核實／暫無官方紀錄」，切勿猜測。",
+    "5. 請用自然、簡潔、有條理的繁體中文回答，優先直接回應使用者的問題重點，不要編造連結或未列出的機構名稱。"
   ].join("\n");
 
   const historyMessages = (history || [])
@@ -583,6 +695,7 @@ export async function generateGroundedAnswer({ query, catalogPlaces, history = [
   const userPrompt = [
     `使用者問題：${query}`,
     wantsLiveOpen ? `（提示：使用者正詢問目前澳門時間 ${macauNow.timeString} 的即時開放狀態）` : "",
+    wantsSensor ? "（提示：使用者正詢問現場溫濕度、人流或硬體感測數據，請嚴格依據「現場開源硬體感測數據」欄位作答）" : "",
     "",
     "已核實官方地點資料：",
     formatGroundingContext(matchedPlaces)

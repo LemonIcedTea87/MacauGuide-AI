@@ -257,6 +257,74 @@ page {
   font-size: 20rpx;
 }
 
+/* Open-Source Hardware Entry Card */
+
+.hardware-entry-card {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 24rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #D5E5DF;
+  border-left: 8rpx solid #1F6E58;
+  border-radius: 22rpx;
+  box-shadow: 0 6rpx 18rpx rgba(31, 110, 88, 0.05);
+  margin-bottom: 24rpx;
+}
+
+.hardware-entry-icon {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 16rpx;
+  background: #EAF5F0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30rpx;
+  margin-right: 16rpx;
+  flex-shrink: 0;
+}
+
+.hardware-entry-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.hardware-entry-head {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.hardware-entry-title {
+  font-size: 25rpx;
+  font-weight: 700;
+  color: #1F6E58;
+}
+
+.hardware-entry-tag {
+  padding: 3rpx 12rpx;
+  border-radius: 16rpx;
+  background: #EAF5F0;
+  color: #1F6E58;
+  font-size: 18rpx;
+  font-weight: 600;
+}
+
+.hardware-entry-desc {
+  margin-top: 6rpx;
+  font-size: 20rpx;
+  color: #67788A;
+  line-height: 1.45;
+}
+
+.hardware-entry-arrow {
+  font-size: 38rpx;
+  color: #1F6E58;
+  margin-left: 10rpx;
+}
+
 /* Categories */
 
 .category-scroll {
@@ -729,4 +797,25 @@ page {
 .theme-dark .action-secondary {
   background: #162231;
   border-color: #35506D;
+}
+
+.theme-dark .hardware-entry-card {
+  background: #162231;
+  border-color: #26384D;
+  border-left-color: #49C39E;
+}
+
+.theme-dark .hardware-entry-icon,
+.theme-dark .hardware-entry-tag {
+  background: #132C26;
+  color: #49C39E;
+}
+
+.theme-dark .hardware-entry-title,
+.theme-dark .hardware-entry-arrow {
+  color: #49C39E;
+}
+
+.theme-dark .hardware-entry-desc {
+  color: #9EB1C5;
 }

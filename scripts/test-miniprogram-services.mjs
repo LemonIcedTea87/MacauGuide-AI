@@ -20,6 +20,13 @@ const {
   toggleFavorite
 } = require("../miniprogram/services/favorites.js");
 const { evaluateOpeningStatus } = require("../miniprogram/services/hours.js");
+const {
+  fetchHardwareNodes,
+  formatTelemetry,
+  parseBleDeviceName,
+  parseNfcPlaceId,
+  triggerDeviceLocate
+} = require("../miniprogram/services/hardware.js");
 
 function mockRequester(handler) {
   return options => {
@@ -488,4 +495,104 @@ test("submitPlaceReport validates description length and posts to /api/v1/report
   assert.equal(okRes.ok, true);
   assert.equal(captured.method, "POST");
   assert.equal(okRes.report.status, "pending");
+});
+
+test("hardware service parses NFC NDEF payloads and BLE beacon names", () => {
+  assert.equal(parseNfcPlaceId("macauguide:place:ruins_of_st_paul"), "ruins_of_st_paul");
+  assert.equal(parseNfcPlaceId("https://macauguide-api.oitmewpro87yt.workers.dev/api/v1/places/macao_museum"), "macao_museum");
+  assert.equal(parseNfcPlaceId("senado_square"), "senado_square");
+  assert.equal(parseNfcPlaceId("invalid payload!!"), "");
+
+  // NDEF Text record: [status=0x02 ('en'), 'e', 'n', ...payload]
+  const textBytes = Buffer.from("\x02enmacauguide:place:taipa_library", "utf8");
+  assert.equal(parseNfcPlaceId({ type: Buffer.from("T"), payload: new Uint8Array(textBytes) }), "taipa_library");
+
+  // NDEF URI record: [prefix=0x04 ('https://'), ...rest]
+  const uriBytes = Buffer.from("\x04macauguide.mo/places/qingmao_port", "utf8");
+  assert.equal(parseNfcPlaceId({ type: Buffer.from("U"), payload: new Uint8Array(uriBytes) }), "qingmao_port");
+
+  assert.equal(parseBleDeviceName("MG-NODE-ruins_of_st_paul"), "ruins_of_st_paul");
+  assert.equal(parseBleDeviceName("mg-node-senado_square"), "senado_square");
+  assert.equal(parseBleDeviceName("OtherBluetoothSpeaker"), "");
+});
+
+test("hardware service formats telemetry and calls /api/v1/devices and locate endpoints", async () => {
+  const formatted = formatTelemetry({
+    deviceId: "esp32_ruins_01",
+    deviceName: "大三巴現場感知盒 #1",
+    hasTelemetry: true,
+    isOnline: true,
+    ageMinutes: 2,
+    temperatureC: 24.5,
+    humidityPct: 73.2,
+    crowdLevel: "comfortable",
+    sourceMode: "simulator"
+  });
+  assert.equal(formatted.temperatureText, "24.5°C");
+  assert.equal(formatted.humidityText, "73%");
+  assert.equal(formatted.crowdLabel, "舒適寬鬆");
+  assert.equal(formatted.sourceBadge, "開發模擬節點");
+  assert.equal(formatted.freshnessText, "2 分鐘前更新");
+
+  const offline = formatTelemetry({
+    deviceId: "esp32_ruins_01",
+    hasTelemetry: true,
+    isOnline: false,
+    ageMinutes: 40,
+    temperatureC: 24.5,
+    humidityPct: 73.2,
+    crowdLevel: "busy"
+  });
+  assert.equal(offline.temperatureText, "--");
+  assert.equal(offline.statusBadge, "節點離線");
+
+  const nodesRes = await fetchHardwareNodes({
+    requester: mockRequester(() => ({
+      success: {
+        statusCode: 200,
+        data: {
+          ok: true,
+          data: {
+            items: [
+              {
+                deviceId: "esp32_ruins_01",
+                placeId: "ruins_of_st_paul",
+                placeName: "大三巴牌坊",
+                deviceName: "大三巴現場感知盒 #1",
+                hasTelemetry: true,
+                isOnline: true,
+                ageMinutes: 0,
+                temperatureC: 23.4,
+                humidityPct: 71.5,
+                crowdLevel: "comfortable",
+                sourceMode: "hardware"
+              }
+            ],
+            total: 1
+          }
+        }
+      }
+    }))
+  });
+  assert.equal(nodesRes.ok, true);
+  assert.equal(nodesRes.items.length, 1);
+  assert.equal(nodesRes.items[0].sourceBadge, "ESP32 實機");
+
+  let locateMethod = "";
+  const locateRes = await triggerDeviceLocate("esp32_ruins_01", {
+    requester: mockRequester(options => {
+      locateMethod = options.method;
+      return {
+        success: {
+          statusCode: 200,
+          data: {
+            ok: true,
+            data: { deviceId: "esp32_ruins_01", ledColor: "blue", durationSeconds: 20 }
+          }
+        }
+      };
+    })
+  });
+  assert.equal(locateRes.ok, true);
+  assert.equal(locateMethod, "POST");
 });

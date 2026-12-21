@@ -7,6 +7,7 @@ An AI-powered information platform for Macau residents and visitors.
 - WeChat Mini Program (native JavaScript / WXML / WXSS)
 - Cloudflare Workers (API + Workers AI)
 - Neon PostgreSQL (database)
+- Open-Source IoT Hardware (`ESP32` + `DHT22` + `HC-SR04` + `SSD1306 OLED` + `RGB LED` + `NTAG215` NFC Azulejo cards)
 - Node.js tooling
 
 ## Current Features
@@ -14,8 +15,9 @@ An AI-powered information platform for Macau residents and visitors.
 - Tourist and resident modes
 - Cloud API client (`miniprogram/config/api.js`, `miniprogram/services/api.js`, `miniprogram/services/places.js`) connected to the deployed Cloudflare Worker API
 - Macau Azulejo & Editorial UI design with **Light & Night Dark Mode** (`☾ 夜間 / ☀ 日間` instant toggle + system darkmode support), persistent bottom tab bar (`miniprogram/components/tab-bar/`), and cross-tab tourist/resident mode sync
-- Home (pull-to-refresh, quick-ask AI shortcuts, one-tap card favorites), Search, Detail (real on-site photo preview, live Macau UTC+8 opening status, collapsible weekly hours, one-tap copy address & official source URLs, and community outdated-info reporting via `POST /api/v1/reports`), multi-turn Grounded AI chat (with collapsible citations), full-screen interactive Map (WGS84 → GCJ-02 conversion for WeChat `<map>`), and Favorites pages
-- Grounded AI smart search (`POST /api/v1/ai/search`) powered by Cloudflare Workers AI (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`) strictly grounded in verified Neon records, returning official source citations and refusing to fabricate when data is insufficient
+- Home (pull-to-refresh, quick-ask AI shortcuts, one-tap card favorites, IoT hardware hub entry), Search, Detail (real on-site photo preview, live Macau UTC+8 opening status, collapsible weekly hours, live ESP32 sensor telemetry card with remote LED locate, one-tap copy address & official source URLs, and community outdated-info reporting via `POST /api/v1/reports`), Hardware Hub (`pages/hardware`: Android NFC NTAG215 tap-to-open, BLE `MG-NODE-*` nearby discovery, cloud sensor nodes & remote locate), multi-turn Grounded AI chat (with live telemetry grounding and collapsible citations), full-screen interactive Map (WGS84 → GCJ-02 conversion for WeChat `<map>`), and Favorites pages
+- Grounded AI smart search (`POST /api/v1/ai/search`) powered by Cloudflare Workers AI (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`) strictly grounded in verified Neon records and live hardware telemetry, returning official source citations and refusing to fabricate when data is insufficient or sensors are offline
+- Open-source IoT hardware integration (`hardware/esp32-node/`, `docs/HARDWARE_GUIDE.md`, `scripts/provision-device.mjs`, `scripts/simulate-esp32.mjs`) with per-device SHA-256 `X-Device-Key` authentication (`POST /api/v1/telemetry`, `GET /api/v1/devices`, `GET /api/v1/devices/:deviceId/state`, `POST /api/v1/devices/:deviceId/locate`)
 - Per-IP sliding-window rate limiting on API endpoints (`120/min` places, `20/min` AI search)
 - Keyword, category, and area filtering across Macao Peninsula, Taipa, and Coloane with result count and reset filters
 

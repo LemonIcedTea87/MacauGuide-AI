@@ -71,6 +71,57 @@
       </view>
     </view>
 
+    <!-- Live Open-Source Hardware Telemetry Card -->
+    <view wx:if="{{place.liveTelemetry}}" class="hardware-card">
+      <view class="hardware-head">
+        <view class="hardware-title-group">
+          <text class="hardware-title">📡 現場開源硬體即時感知</text>
+          <text class="hardware-node-name">{{place.liveTelemetry.deviceName}} · {{place.liveTelemetry.hardwareModel}}</text>
+        </view>
+        <view class="hardware-badges">
+          <view class="hw-pill hw-status-{{place.liveTelemetry.statusTone}}">
+            <text>{{place.liveTelemetry.isOnline ? '● ' : '○ '}}{{place.liveTelemetry.statusBadge}}</text>
+          </view>
+          <view class="hw-pill hw-source-{{place.liveTelemetry.sourceMode}}">
+            <text>{{place.liveTelemetry.sourceBadge}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="hardware-metrics">
+        <view class="hw-metric">
+          <text class="hw-metric-label">現場溫度</text>
+          <text class="hw-metric-value">{{place.liveTelemetry.temperatureText}}</text>
+        </view>
+        <view class="hw-metric">
+          <text class="hw-metric-label">相對濕度</text>
+          <text class="hw-metric-value">{{place.liveTelemetry.humidityText}}</text>
+        </view>
+        <view class="hw-metric">
+          <text class="hw-metric-label">現場人流</text>
+          <text class="hw-metric-value hw-crowd-{{place.liveTelemetry.crowdTone}}">{{place.liveTelemetry.crowdLabel}}</text>
+        </view>
+      </view>
+
+      <text wx:if="{{place.liveTelemetry.comfortHint}}" class="hardware-hint">{{place.liveTelemetry.comfortHint}}</text>
+      <text wx:if="{{locateFeedback}}" class="hardware-locate-msg">🔵 {{locateFeedback}}</text>
+
+      <view class="hardware-footer">
+        <text class="hardware-freshness">{{place.liveTelemetry.freshnessText}}</text>
+        <view class="hardware-actions">
+          <view class="hw-action-btn" bindtap="onRefreshTelemetry">
+            <text>↻ 刷新</text>
+          </view>
+          <view
+            class="hw-action-btn hw-action-locate {{locatingDevice ? 'hw-btn-disabled' : ''}}"
+            bindtap="onLocateHardwareNode"
+          >
+            <text>{{locatingDevice ? '發送中...' : '💡 亮燈找節點'}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
     <!-- Description -->
     <view class="section">
       <text class="section-title">地點介紹</text>

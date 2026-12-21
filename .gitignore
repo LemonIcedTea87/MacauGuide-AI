@@ -27,3 +27,7 @@ workers/**/worker-configuration.d.ts
 # Local agent skills
 .agents/
 skills-lock.json
+
+# Hardware & local device secrets
+.device-local.json
+hardware/**/secrets.h

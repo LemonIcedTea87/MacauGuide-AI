@@ -15,7 +15,8 @@ MacauGuide AI 是面向澳門旅客及居民的微信小程序資訊平台，核
 
 | 層 | 技術 / 資源 | 目前狀態 |
 |---|---|---|
-| 前端 | 原生微信小程序（澳門葡韻瓷磚風 + 日間／黑暗模式） | 6 頁全串通：首頁、進階搜尋、地點詳情、AI 助手、全螢幕地圖、我的收藏 + 共用底部 `<tab-bar>` |
+| 前端 | 原生微信小程序（澳門葡韻瓷磚風 + 日間／黑暗模式） | 7 頁全串通：首頁、進階搜尋、地點詳情、AI 助手、全螢幕地圖、我的收藏、智慧硬體與 NFC 導覽 + 共用底部 `<tab-bar>` |
+| 硬體 | 開源 ESP32 智慧感知盒 ＋ NTAG215 葡磚 NFC 卡 | 完整 Arduino 韌體（`hardware/esp32-node/`）+ 本機模擬器（`scripts/simulate-esp32.mjs`）+ 5V 低壓安全規格（`docs/HARDWARE_GUIDE.md`） |
 | API | Cloudflare Workers（`macauguide-api`） | 已部署：`https://macauguide-api.oitmewpro87yt.workers.dev` |
 | AI 推論 | Cloudflare Workers AI（`env.AI`） | `@cf/meta/llama-3.3-70b-instruct-fp8-fast`，支援多輪追問上下文與澳門即時時間（UTC+8）判斷 |
 | 資料庫 | Neon PostgreSQL 18（`macauguide-dev` / `production`） | Project `misty-credit-24058733`，Region `aws-ap-southeast-1`，Database `neondb` |
@@ -25,11 +26,15 @@ MacauGuide AI 是面向澳門旅客及居民的微信小程序資訊平台，核
 
 - `GET /health`：資料庫連線健康檢查。
 - `GET /api/v1/places`：支援 `audience`（`tourist` / `resident` / `all`）、`q`、`categoryId`、`districtId`、`limit`、`offset`。
-- `GET /api/v1/places/:placeId`：單一已發佈地點完整詳情（含 `imageUrl`、`imageCredit`、`openingHours`、`facilities`、`fieldSources`）。
-- `POST /api/v1/ai/search`：Grounded AI 問答，支援多輪 `history`、澳門即時開放判斷、回答對齊地點過濾、來源引用與無依據拒答。
+- `GET /api/v1/places/:placeId`：單一已發佈地點完整詳情（含 `imageUrl`、`imageCredit`、`openingHours`、`facilities`、`fieldSources`、`liveTelemetry`）。
+- `POST /api/v1/ai/search`：Grounded AI 問答，支援多輪 `history`、澳門即時開放判斷、現場硬體感測數據接地、回答對齊地點過濾、來源引用與無依據拒答。
 - `POST /api/v1/reports`：社群勘誤／過時資料回報（寫入 `place_reports`，限流 5 次 / 5 分鐘）。
+- `POST /api/v1/telemetry`：ESP32 現場溫濕度與人流上報（獨立裝置 `X-Device-Key` SHA-256 驗證）。
+- `GET /api/v1/devices`：列出所有啟用中硬體節點與最新感測數據（超過 15 分鐘自動標示離線）。
+- `GET /api/v1/devices/:deviceId/state`：供 ESP32 輪詢同步澳門即時開放狀態、OLED 資訊與 RGB LED 燈號。
+- `POST /api/v1/devices/:deviceId/locate`：從小程式遠端觸發現場 ESP32 藍燈閃爍定位 20 秒。
 
-### Neon 資料庫現況（9 張資料表）
+### Neon 資料庫現況（11 張資料表）
 
 1. `categories`（8 個分類，全覆蓋）
 2. `districts`（4 個分區：澳門半島、氹仔、路氹城、路環，全覆蓋）
@@ -40,10 +45,12 @@ MacauGuide AI 是面向澳門旅客及居民的微信小程序資訊平台，核
 7. `place_facilities`（2 筆已核實設施）
 8. `place_opening_hours`（126 筆每週開放時間，含跨日口岸時段）
 9. `place_reports`（社群勘誤回報表）
+10. `place_devices`（開源硬體節點註冊表，僅存 SHA-256 `token_hash` 與 `led_override`）
+11. `place_telemetry`（硬體溫濕度／人流遙測紀錄，區分 `hardware` 與 `simulator`）
 
 ### 角色權限隔離
 
-- `macauguide_api_reader`（Hyperdrive 使用）：對所有核心資料表僅有 `SELECT` 權限，僅對 `place_reports` 擁有 append-only `INSERT` 權限（無 `UPDATE`/`DELETE`）。
+- `macauguide_api_reader`（Hyperdrive 使用）：對所有核心官方地點資料表僅有 `SELECT` 權限；僅對 `place_reports`、`place_telemetry` 擁有 append-only `INSERT` 權限，並對 `place_devices` 僅限更新 `last_seen_at`、`led_override`、`led_override_until`。
 - 舊角色 `macauguide_api` 具過高權限，請勿使用。
 
 ## 3. 常用開發與維運指令
@@ -64,7 +71,11 @@ node scripts/manage-reports.mjs list pending
 node scripts/manage-reports.mjs list all
 node scripts/manage-reports.mjs set <report_id> resolved
 
-# 全套自動化測試（45 項）
+# 註冊與模擬 ESP32 硬體節點
+node scripts/provision-device.mjs
+node scripts/simulate-esp32.mjs --once
+
+# 全套自動化測試（53 項）
 npm.cmd --prefix workers/api test
 node --test scripts/test-data-pipeline.mjs scripts/test-miniprogram-services.mjs
 

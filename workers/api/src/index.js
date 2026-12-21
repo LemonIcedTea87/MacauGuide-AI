@@ -1,17 +1,31 @@
 import pg from "pg";
 import {
   parseAiSearchBody,
+  parseDeviceId,
   parsePlaceFilters,
   parsePlaceId,
-  parsePlaceReportBody
+  parsePlaceReportBody,
+  parseTelemetryBody
 } from "./filters.js";
 import {
   buildBatchChildrenQueries,
   buildCreateReportQueries,
+  buildDeviceAuthQuery,
+  buildDeviceStateQueries,
   buildGroundedCatalogQueries,
+  buildInsertTelemetryQueries,
+  buildLatestTelemetryBatchQuery,
+  buildLatestTelemetryForPlaceQuery,
+  buildListDevicesQuery,
   buildPlaceDetailQueries,
-  buildPlaceQueries
+  buildPlaceQueries,
+  buildTriggerDeviceLocateQuery
 } from "./queries.js";
+import {
+  computeDeviceLedState,
+  formatTelemetrySnapshot,
+  verifyDeviceKey
+} from "./hardware.js";
 import { generateGroundedAnswer } from "./ai.js";
 import { createRateLimiter, getClientIdentifier } from "./ratelimit.js";
 
@@ -21,6 +35,8 @@ const rateLimiter = createRateLimiter();
 const AI_RATE_LIMIT = { limit: 20, windowMs: 60_000 };
 const PLACES_RATE_LIMIT = { limit: 120, windowMs: 60_000 };
 const REPORT_RATE_LIMIT = { limit: 5, windowMs: 300_000 };
+const TELEMETRY_RATE_LIMIT = { limit: 60, windowMs: 60_000 };
+const LOCATE_RATE_LIMIT = { limit: 10, windowMs: 60_000 };
 
 const JSON_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
@@ -28,7 +44,7 @@ const JSON_HEADERS = {
   "X-Content-Type-Options": "nosniff",
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type"
+  "Access-Control-Allow-Headers": "Content-Type, X-Device-Key"
 };
 
 function jsonResponse(payload, status = 200, extraHeaders = {}) {
@@ -128,11 +144,21 @@ async function getPlaceDetail(connectionString, placeId) {
       queries.fieldSources.values
     );
 
+    const telemetryQuery = buildLatestTelemetryForPlaceQuery(placeId);
+    const telemetryResult = await client.query(
+      telemetryQuery.text,
+      telemetryQuery.values
+    );
+    const liveTelemetry = telemetryResult.rows[0]
+      ? formatTelemetrySnapshot(telemetryResult.rows[0])
+      : null;
+
     return {
       ...place,
       openingHours: openingHoursResult.rows,
       facilities: facilitiesResult.rows,
-      fieldSources: fieldSourcesResult.rows
+      fieldSources: fieldSourcesResult.rows,
+      liveTelemetry
     };
   });
 }
@@ -163,10 +189,16 @@ async function fetchGroundedCatalog(connectionString, audience) {
       childQueries.fieldSources.text,
       childQueries.fieldSources.values
     );
+    const telemetryQuery = buildLatestTelemetryBatchQuery(placeIds);
+    const telemetryResult = await client.query(
+      telemetryQuery.text,
+      telemetryQuery.values
+    );
 
     const hoursByPlace = new Map();
     const facilitiesByPlace = new Map();
     const sourcesByPlace = new Map();
+    const telemetryByPlace = new Map();
 
     for (const row of hoursResult.rows) {
       if (!hoursByPlace.has(row.placeId)) {
@@ -189,11 +221,16 @@ async function fetchGroundedCatalog(connectionString, audience) {
       sourcesByPlace.get(row.placeId).push(row);
     }
 
+    for (const row of telemetryResult.rows) {
+      telemetryByPlace.set(row.placeId, formatTelemetrySnapshot(row));
+    }
+
     return places.map(place => ({
       ...place,
       openingHours: hoursByPlace.get(place.id) || [],
       facilities: facilitiesByPlace.get(place.id) || [],
-      fieldSources: sourcesByPlace.get(place.id) || []
+      fieldSources: sourcesByPlace.get(place.id) || [],
+      liveTelemetry: telemetryByPlace.get(place.id) || null
     }));
   });
 }
@@ -220,6 +257,101 @@ async function createPlaceReport(connectionString, report) {
   });
 }
 
+async function ingestTelemetry(connectionString, telemetry, rawDeviceKey) {
+  const authQuery = buildDeviceAuthQuery(telemetry.deviceId);
+
+  return withPostgres(connectionString, async client => {
+    const authResult = await client.query(authQuery.text, authQuery.values);
+    const device = authResult.rows[0];
+
+    if (!device || !device.isActive) {
+      return { ok: false, status: 401, code: "UNAUTHORIZED", message: "未授權或已停用的硬體節點。" };
+    }
+
+    const validKey = await verifyDeviceKey(rawDeviceKey, device.tokenHash);
+    if (!validKey) {
+      return { ok: false, status: 401, code: "UNAUTHORIZED", message: "裝置金鑰驗證失敗。" };
+    }
+
+    const queries = buildInsertTelemetryQueries(telemetry, device.placeId);
+    const inserted = await client.query(queries.insertTelemetry.text, queries.insertTelemetry.values);
+    await client.query(queries.touchDevice.text, queries.touchDevice.values);
+
+    return {
+      ok: true,
+      data: {
+        ...inserted.rows[0],
+        deviceName: device.deviceName
+      }
+    };
+  });
+}
+
+async function listHardwareDevices(connectionString) {
+  const query = buildListDevicesQuery();
+
+  return withPostgres(connectionString, async client => {
+    const result = await client.query(query.text, query.values);
+    return result.rows.map(row => ({
+      placeId: row.placeId,
+      placeName: row.placeName,
+      categoryId: row.categoryId,
+      categoryLabel: row.categoryLabel,
+      district: row.district,
+      imageUrl: row.imageUrl,
+      ...formatTelemetrySnapshot(row)
+    }));
+  });
+}
+
+async function getDeviceState(connectionString, deviceId) {
+  const queries = buildDeviceStateQueries(deviceId);
+
+  return withPostgres(connectionString, async client => {
+    const deviceResult = await client.query(queries.device.text, queries.device.values);
+    const device = deviceResult.rows[0];
+
+    if (!device) {
+      return null;
+    }
+
+    const hoursResult = await client.query(queries.openingHours.text, [device.placeId]);
+    const led = computeDeviceLedState({
+      openingHours: hoursResult.rows,
+      ledOverride: device.ledOverride,
+      ledOverrideUntil: device.ledOverrideUntil
+    });
+    const snapshot = formatTelemetrySnapshot(device);
+
+    return {
+      deviceId: device.deviceId,
+      deviceName: device.deviceName,
+      placeId: device.placeId,
+      placeName: device.placeName,
+      placeNameEn: device.placeNameEn,
+      bleName: device.bleName,
+      macauTime: led.macauNow.timeString,
+      macauDateTime: led.macauNow.displayText,
+      openingState: led.liveStatus.state,
+      openingLabel: led.liveStatus.summary,
+      ledMode: led.ledMode,
+      ledColor: led.ledColor,
+      blink: led.blink,
+      overrideRemainingSec: led.overrideRemainingSec,
+      latestTelemetry: snapshot
+    };
+  });
+}
+
+async function triggerDeviceLocate(connectionString, deviceId) {
+  const query = buildTriggerDeviceLocateQuery(deviceId);
+
+  return withPostgres(connectionString, async client => {
+    const result = await client.query(query.text, query.values);
+    return result.rows[0] || null;
+  });
+}
+
 function extractPlaceIdPath(pathname) {
   const prefix = "/api/v1/places/";
 
@@ -234,6 +366,17 @@ function extractPlaceIdPath(pathname) {
   }
 
   return remainder;
+}
+
+function extractDeviceActionPath(pathname) {
+  const match = pathname.match(/^\/api\/v1\/devices\/([^/]+)\/(state|locate)$/);
+  if (!match) {
+    return null;
+  }
+  return {
+    rawDeviceId: match[1],
+    action: match[2]
+  };
 }
 
 export default {
@@ -251,6 +394,192 @@ export default {
     }
 
     const connectionString = getConnectionString(env);
+
+    if (url.pathname === "/api/v1/telemetry") {
+      if (request.method !== "POST") {
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "METHOD_NOT_ALLOWED",
+            message: "硬體感測數據上報只支援 POST 請求。"
+          }
+        }, 405, { Allow: "POST, OPTIONS" });
+      }
+
+      const telemetryLimit = rateLimiter.check(
+        `telemetry:${getClientIdentifier(request)}`,
+        TELEMETRY_RATE_LIMIT
+      );
+
+      if (!telemetryLimit.allowed) {
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "TOO_MANY_REQUESTS",
+            message: "感測器上報過於頻繁，請稍候再試。"
+          }
+        }, 429, {
+          "Retry-After": String(telemetryLimit.retryAfterSeconds),
+          "X-RateLimit-Limit": String(telemetryLimit.limit),
+          "X-RateLimit-Remaining": "0"
+        });
+      }
+
+      const deviceKey = request.headers.get("X-Device-Key") || "";
+      if (!deviceKey.trim()) {
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "UNAUTHORIZED",
+            message: "缺少 X-Device-Key 裝置驗證標頭。"
+          }
+        }, 401);
+      }
+
+      let body = null;
+      try {
+        body = await request.json();
+      } catch {
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "INVALID_ARGUMENT",
+            message: "請求內容必須為有效的 JSON。"
+          }
+        }, 400);
+      }
+
+      const parsed = parseTelemetryBody(body);
+      if (!parsed.ok) {
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "INVALID_ARGUMENT",
+            message: parsed.message
+          }
+        }, parsed.status);
+      }
+
+      if (!connectionString) {
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "DATABASE_NOT_CONFIGURED",
+            message: "API 尚未設定資料庫連線。"
+          }
+        }, 503);
+      }
+
+      try {
+        const result = await ingestTelemetry(connectionString, parsed.telemetry, deviceKey);
+        if (!result.ok) {
+          return jsonResponse({
+            ok: false,
+            error: {
+              code: result.code,
+              message: result.message
+            }
+          }, result.status);
+        }
+
+        return jsonResponse({
+          ok: true,
+          data: result.data
+        }, 201);
+      } catch (error) {
+        console.error("[telemetry] Insert failed:", error.message);
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "INTERNAL_ERROR",
+            message: "暫時無法寫入硬體感測數據，請稍後再試。"
+          }
+        }, 500);
+      }
+    }
+
+    const deviceAction = extractDeviceActionPath(url.pathname);
+    if (deviceAction && deviceAction.action === "locate") {
+      if (request.method !== "POST") {
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "METHOD_NOT_ALLOWED",
+            message: "遠端亮燈定位只支援 POST 請求。"
+          }
+        }, 405, { Allow: "POST, OPTIONS" });
+      }
+
+      const locateLimit = rateLimiter.check(
+        `locate:${getClientIdentifier(request)}`,
+        LOCATE_RATE_LIMIT
+      );
+      if (!locateLimit.allowed) {
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "TOO_MANY_REQUESTS",
+            message: "亮燈定位指令過於頻繁，請稍候再試。"
+          }
+        }, 429, {
+          "Retry-After": String(locateLimit.retryAfterSeconds),
+          "X-RateLimit-Limit": String(locateLimit.limit),
+          "X-RateLimit-Remaining": "0"
+        });
+      }
+
+      const parsedDevice = parseDeviceId(deviceAction.rawDeviceId);
+      if (!parsedDevice.ok) {
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "INVALID_ARGUMENT",
+            message: parsedDevice.message
+          }
+        }, parsedDevice.status);
+      }
+
+      if (!connectionString) {
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "DATABASE_NOT_CONFIGURED",
+            message: "API 尚未設定資料庫連線。"
+          }
+        }, 503);
+      }
+
+      try {
+        const updated = await triggerDeviceLocate(connectionString, parsedDevice.deviceId);
+        if (!updated) {
+          return jsonResponse({
+            ok: false,
+            error: {
+              code: "NOT_FOUND",
+              message: "找不到這個啟用中的硬體節點。"
+            }
+          }, 404);
+        }
+
+        return jsonResponse({
+          ok: true,
+          data: {
+            ...updated,
+            ledColor: "blue",
+            durationSeconds: 20
+          }
+        });
+      } catch (error) {
+        console.error("[device-locate] Update failed:", error.message);
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "INTERNAL_ERROR",
+            message: "暫時無法發送亮燈定位指令，請稍後再試。"
+          }
+        }, 500);
+      }
+    }
 
     if (url.pathname === "/api/v1/reports") {
       if (request.method !== "POST") {
@@ -473,6 +802,106 @@ export default {
             message: "目前無法連接資料庫。"
           }
         }, 503);
+      }
+    }
+
+    if (url.pathname === "/api/v1/devices") {
+      const devicesLimit = rateLimiter.check(
+        `places:${getClientIdentifier(request)}`,
+        PLACES_RATE_LIMIT
+      );
+      if (!devicesLimit.allowed) {
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "TOO_MANY_REQUESTS",
+            message: "請求過於頻繁，請稍候再試。"
+          }
+        }, 429, {
+          "Retry-After": String(devicesLimit.retryAfterSeconds),
+          "X-RateLimit-Limit": String(devicesLimit.limit),
+          "X-RateLimit-Remaining": "0"
+        });
+      }
+
+      if (!connectionString) {
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "DATABASE_NOT_CONFIGURED",
+            message: "API 尚未設定資料庫連線。"
+          }
+        }, 503);
+      }
+
+      try {
+        const items = await listHardwareDevices(connectionString);
+        return jsonResponse({
+          ok: true,
+          data: {
+            items,
+            total: items.length
+          }
+        });
+      } catch (error) {
+        console.error("[devices] Query failed:", error.message);
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "INTERNAL_ERROR",
+            message: "暫時無法取得硬體節點列表，請稍後再試。"
+          }
+        }, 500);
+      }
+    }
+
+    if (deviceAction && deviceAction.action === "state") {
+      const parsedDevice = parseDeviceId(deviceAction.rawDeviceId);
+      if (!parsedDevice.ok) {
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "INVALID_ARGUMENT",
+            message: parsedDevice.message
+          }
+        }, parsedDevice.status);
+      }
+
+      if (!connectionString) {
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "DATABASE_NOT_CONFIGURED",
+            message: "API 尚未設定資料庫連線。"
+          }
+        }, 503);
+      }
+
+      try {
+        const state = await getDeviceState(connectionString, parsedDevice.deviceId);
+        if (!state) {
+          return jsonResponse({
+            ok: false,
+            error: {
+              code: "NOT_FOUND",
+              message: "找不到這個啟用中的硬體節點。"
+            }
+          }, 404);
+        }
+
+        return jsonResponse({
+          ok: true,
+          data: state
+        });
+      } catch (error) {
+        console.error("[device-state] Query failed:", error.message);
+        return jsonResponse({
+          ok: false,
+          error: {
+            code: "INTERNAL_ERROR",
+            message: "暫時無法取得節點狀態，請稍後再試。"
+          }
+        }, 500);
       }
     }
 

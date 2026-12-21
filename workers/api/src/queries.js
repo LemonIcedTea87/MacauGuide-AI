@@ -356,3 +356,282 @@ export function buildCreateReportQueries(report) {
 
   return { verifyPlace, insertReport };
 }
+
+export function buildDeviceAuthQuery(deviceId) {
+  return {
+    text: [
+      "SELECT",
+      "  device_id AS \"deviceId\",",
+      "  place_id AS \"placeId\",",
+      "  device_name AS \"deviceName\",",
+      "  token_hash AS \"tokenHash\",",
+      "  is_active AS \"isActive\"",
+      "FROM place_devices",
+      "WHERE device_id = $1",
+      "LIMIT 1"
+    ].join("\n"),
+    values: [deviceId]
+  };
+}
+
+export function buildInsertTelemetryQueries(telemetry, placeId) {
+  const insertTelemetry = {
+    text: [
+      "INSERT INTO place_telemetry (",
+      "  device_id,",
+      "  place_id,",
+      "  temperature_c,",
+      "  humidity_pct,",
+      "  crowd_level,",
+      "  distance_cm,",
+      "  button_pressed,",
+      "  source_mode",
+      ")",
+      "VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
+      "RETURNING",
+      "  telemetry_id AS \"telemetryId\",",
+      "  device_id AS \"deviceId\",",
+      "  place_id AS \"placeId\",",
+      "  temperature_c AS \"temperatureC\",",
+      "  humidity_pct AS \"humidityPct\",",
+      "  crowd_level AS \"crowdLevel\",",
+      "  distance_cm AS \"distanceCm\",",
+      "  button_pressed AS \"buttonPressed\",",
+      "  source_mode AS \"sourceMode\",",
+      "  recorded_at AS \"recordedAt\""
+    ].join("\n"),
+    values: [
+      telemetry.deviceId,
+      placeId,
+      telemetry.temperatureC,
+      telemetry.humidityPct,
+      telemetry.crowdLevel,
+      telemetry.distanceCm,
+      telemetry.buttonPressed,
+      telemetry.sourceMode
+    ]
+  };
+
+  const touchDevice = {
+    text: [
+      "UPDATE place_devices",
+      "SET last_seen_at = NOW()",
+      "WHERE device_id = $1"
+    ].join("\n"),
+    values: [telemetry.deviceId]
+  };
+
+  return { insertTelemetry, touchDevice };
+}
+
+export function buildLatestTelemetryForPlaceQuery(placeId) {
+  return {
+    text: [
+      "SELECT",
+      "  d.device_id AS \"deviceId\",",
+      "  d.place_id AS \"placeId\",",
+      "  d.device_name AS \"deviceName\",",
+      "  d.hardware_model AS \"hardwareModel\",",
+      "  COALESCE(d.ble_name, '') AS \"bleName\",",
+      "  COALESCE(d.nfc_tag_uid, '') AS \"nfcTagUid\",",
+      "  d.last_seen_at AS \"lastSeenAt\",",
+      "  t.temperature_c AS \"temperatureC\",",
+      "  t.humidity_pct AS \"humidityPct\",",
+      "  t.crowd_level AS \"crowdLevel\",",
+      "  t.distance_cm AS \"distanceCm\",",
+      "  t.button_pressed AS \"buttonPressed\",",
+      "  t.source_mode AS \"sourceMode\",",
+      "  t.recorded_at AS \"recordedAt\"",
+      "FROM place_devices d",
+      "LEFT JOIN LATERAL (",
+      "  SELECT",
+      "    temperature_c,",
+      "    humidity_pct,",
+      "    crowd_level,",
+      "    distance_cm,",
+      "    button_pressed,",
+      "    source_mode,",
+      "    recorded_at",
+      "  FROM place_telemetry",
+      "  WHERE device_id = d.device_id",
+      "  ORDER BY recorded_at DESC",
+      "  LIMIT 1",
+      ") t ON TRUE",
+      "WHERE d.place_id = $1",
+      "  AND d.is_active = TRUE",
+      "ORDER BY t.recorded_at DESC NULLS LAST, d.last_seen_at DESC NULLS LAST, d.device_id ASC",
+      "LIMIT 1"
+    ].join("\n"),
+    values: [placeId]
+  };
+}
+
+export function buildLatestTelemetryBatchQuery(placeIds) {
+  return {
+    text: [
+      "SELECT DISTINCT ON (d.place_id)",
+      "  d.device_id AS \"deviceId\",",
+      "  d.place_id AS \"placeId\",",
+      "  d.device_name AS \"deviceName\",",
+      "  d.hardware_model AS \"hardwareModel\",",
+      "  COALESCE(d.ble_name, '') AS \"bleName\",",
+      "  COALESCE(d.nfc_tag_uid, '') AS \"nfcTagUid\",",
+      "  d.last_seen_at AS \"lastSeenAt\",",
+      "  t.temperature_c AS \"temperatureC\",",
+      "  t.humidity_pct AS \"humidityPct\",",
+      "  t.crowd_level AS \"crowdLevel\",",
+      "  t.distance_cm AS \"distanceCm\",",
+      "  t.button_pressed AS \"buttonPressed\",",
+      "  t.source_mode AS \"sourceMode\",",
+      "  t.recorded_at AS \"recordedAt\"",
+      "FROM place_devices d",
+      "LEFT JOIN LATERAL (",
+      "  SELECT",
+      "    temperature_c,",
+      "    humidity_pct,",
+      "    crowd_level,",
+      "    distance_cm,",
+      "    button_pressed,",
+      "    source_mode,",
+      "    recorded_at",
+      "  FROM place_telemetry",
+      "  WHERE device_id = d.device_id",
+      "  ORDER BY recorded_at DESC",
+      "  LIMIT 1",
+      ") t ON TRUE",
+      "WHERE d.place_id = ANY($1::text[])",
+      "  AND d.is_active = TRUE",
+      "ORDER BY d.place_id ASC, t.recorded_at DESC NULLS LAST, d.last_seen_at DESC NULLS LAST"
+    ].join("\n"),
+    values: [placeIds]
+  };
+}
+
+export function buildListDevicesQuery() {
+  return {
+    text: [
+      "SELECT",
+      "  d.device_id AS \"deviceId\",",
+      "  d.place_id AS \"placeId\",",
+      "  d.device_name AS \"deviceName\",",
+      "  d.hardware_model AS \"hardwareModel\",",
+      "  COALESCE(d.ble_name, '') AS \"bleName\",",
+      "  COALESCE(d.nfc_tag_uid, '') AS \"nfcTagUid\",",
+      "  d.last_seen_at AS \"lastSeenAt\",",
+      "  p.name_zh AS \"placeName\",",
+      "  p.category_id AS \"categoryId\",",
+      "  c.name_zh AS \"categoryLabel\",",
+      "  COALESCE(dist.name_zh, '') AS district,",
+      "  COALESCE(p.image_url, '') AS \"imageUrl\",",
+      "  t.temperature_c AS \"temperatureC\",",
+      "  t.humidity_pct AS \"humidityPct\",",
+      "  t.crowd_level AS \"crowdLevel\",",
+      "  t.distance_cm AS \"distanceCm\",",
+      "  t.button_pressed AS \"buttonPressed\",",
+      "  t.source_mode AS \"sourceMode\",",
+      "  t.recorded_at AS \"recordedAt\"",
+      "FROM place_devices d",
+      "INNER JOIN places p ON p.place_id = d.place_id",
+      "INNER JOIN categories c ON c.category_id = p.category_id",
+      "LEFT JOIN districts dist ON dist.district_id = p.district_id",
+      "LEFT JOIN LATERAL (",
+      "  SELECT",
+      "    temperature_c,",
+      "    humidity_pct,",
+      "    crowd_level,",
+      "    distance_cm,",
+      "    button_pressed,",
+      "    source_mode,",
+      "    recorded_at",
+      "  FROM place_telemetry",
+      "  WHERE device_id = d.device_id",
+      "  ORDER BY recorded_at DESC",
+      "  LIMIT 1",
+      ") t ON TRUE",
+      "WHERE d.is_active = TRUE",
+      "  AND p.publication_status = 'published'",
+      "ORDER BY t.recorded_at DESC NULLS LAST, d.device_name ASC"
+    ].join("\n"),
+    values: []
+  };
+}
+
+export function buildDeviceStateQueries(deviceId) {
+  const device = {
+    text: [
+      "SELECT",
+      "  d.device_id AS \"deviceId\",",
+      "  d.place_id AS \"placeId\",",
+      "  d.device_name AS \"deviceName\",",
+      "  d.hardware_model AS \"hardwareModel\",",
+      "  COALESCE(d.ble_name, '') AS \"bleName\",",
+      "  d.led_override AS \"ledOverride\",",
+      "  d.led_override_until AS \"ledOverrideUntil\",",
+      "  d.last_seen_at AS \"lastSeenAt\",",
+      "  p.name_zh AS \"placeName\",",
+      "  COALESCE(p.name_en, '') AS \"placeNameEn\",",
+      "  t.temperature_c AS \"temperatureC\",",
+      "  t.humidity_pct AS \"humidityPct\",",
+      "  t.crowd_level AS \"crowdLevel\",",
+      "  t.source_mode AS \"sourceMode\",",
+      "  t.recorded_at AS \"recordedAt\"",
+      "FROM place_devices d",
+      "INNER JOIN places p ON p.place_id = d.place_id",
+      "LEFT JOIN LATERAL (",
+      "  SELECT",
+      "    temperature_c,",
+      "    humidity_pct,",
+      "    crowd_level,",
+      "    source_mode,",
+      "    recorded_at",
+      "  FROM place_telemetry",
+      "  WHERE device_id = d.device_id",
+      "  ORDER BY recorded_at DESC",
+      "  LIMIT 1",
+      ") t ON TRUE",
+      "WHERE d.device_id = $1",
+      "  AND d.is_active = TRUE",
+      "  AND p.publication_status = 'published'",
+      "LIMIT 1"
+    ].join("\n"),
+    values: [deviceId]
+  };
+
+  const openingHours = {
+    text: [
+      "SELECT",
+      "  day_of_week AS \"dayOfWeek\",",
+      "  TO_CHAR(specific_date, 'YYYY-MM-DD') AS \"specificDate\",",
+      "  is_closed AS \"isClosed\",",
+      "  TO_CHAR(open_time, 'HH24:MI') AS \"openTime\",",
+      "  TO_CHAR(close_time, 'HH24:MI') AS \"closeTime\",",
+      "  COALESCE(note, '') AS note",
+      "FROM place_opening_hours",
+      "WHERE place_id = $1",
+      "ORDER BY specific_date NULLS FIRST, day_of_week ASC, open_time ASC"
+    ].join("\n"),
+    values: []
+  };
+
+  return { device, openingHours };
+}
+
+export function buildTriggerDeviceLocateQuery(deviceId) {
+  return {
+    text: [
+      "UPDATE place_devices",
+      "SET",
+      "  led_override = 'locate',",
+      "  led_override_until = NOW() + INTERVAL '20 seconds'",
+      "WHERE device_id = $1",
+      "  AND is_active = TRUE",
+      "RETURNING",
+      "  device_id AS \"deviceId\",",
+      "  place_id AS \"placeId\",",
+      "  device_name AS \"deviceName\",",
+      "  led_override AS \"ledOverride\",",
+      "  led_override_until AS \"ledOverrideUntil\""
+    ].join("\n"),
+    values: [deviceId]
+  };
+}

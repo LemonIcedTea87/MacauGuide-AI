@@ -204,6 +204,180 @@ page {
   color: #A65E2E;
 }
 
+/* Live Open-Source Hardware Telemetry Card */
+
+.hardware-card {
+  margin-top: 28rpx;
+  padding: 24rpx;
+  border-radius: 22rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #D5E4F0;
+  border-left: 8rpx solid #1F6E58;
+  box-shadow: 0 6rpx 18rpx rgba(27, 40, 56, 0.05);
+}
+
+.hardware-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12rpx;
+}
+
+.hardware-title-group {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.hardware-title {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #1B2838;
+}
+
+.hardware-node-name {
+  margin-top: 6rpx;
+  font-size: 20rpx;
+  color: #708294;
+}
+
+.hardware-badges {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6rpx;
+  flex-shrink: 0;
+}
+
+.hw-pill {
+  padding: 5rpx 14rpx;
+  border-radius: 20rpx;
+  font-size: 18rpx;
+  font-weight: 600;
+}
+
+.hw-status-open {
+  background: #EAF5F0;
+  color: #1F6E58;
+}
+
+.hw-status-unknown {
+  background: #EEF1F5;
+  color: #6B7B8C;
+}
+
+.hw-source-hardware {
+  background: #EDF3F9;
+  color: #1E4D7B;
+}
+
+.hw-source-simulator {
+  background: #FBF2EA;
+  color: #B46A39;
+}
+
+.hardware-metrics {
+  margin-top: 20rpx;
+  display: flex;
+  gap: 12rpx;
+}
+
+.hw-metric {
+  flex: 1;
+  padding: 16rpx 12rpx;
+  border-radius: 16rpx;
+  background: #F6F8FB;
+  border: 1rpx solid #E4ECF4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.hw-metric-label {
+  font-size: 19rpx;
+  color: #7D8D9E;
+}
+
+.hw-metric-value {
+  margin-top: 8rpx;
+  font-size: 27rpx;
+  font-weight: 700;
+  color: #1B2838;
+}
+
+.hw-crowd-open {
+  color: #1F6E58;
+}
+
+.hw-crowd-warning {
+  color: #B45D28;
+}
+
+.hw-crowd-closed {
+  color: #C94A38;
+}
+
+.hardware-hint {
+  display: block;
+  margin-top: 14rpx;
+  font-size: 21rpx;
+  color: #4D6073;
+  line-height: 1.5;
+}
+
+.hardware-locate-msg {
+  display: block;
+  margin-top: 10rpx;
+  padding: 10rpx 14rpx;
+  border-radius: 12rpx;
+  background: #E8F2FC;
+  color: #1E4D7B;
+  font-size: 20rpx;
+  font-weight: 600;
+}
+
+.hardware-footer {
+  margin-top: 18rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid #EEF1F5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.hardware-freshness {
+  flex: 1;
+  font-size: 19rpx;
+  color: #8292A2;
+}
+
+.hardware-actions {
+  display: flex;
+  gap: 10rpx;
+  flex-shrink: 0;
+}
+
+.hw-action-btn {
+  padding: 10rpx 18rpx;
+  border-radius: 22rpx;
+  background: #EDF3F9;
+  color: #1E4D7B;
+  font-size: 20rpx;
+  font-weight: 600;
+}
+
+.hw-action-locate {
+  background: #1E4D7B;
+  color: #FFFFFF;
+}
+
+.hw-btn-disabled {
+  opacity: 0.6;
+}
+
 /* Sections */
 
 .section {
@@ -903,4 +1077,77 @@ page {
   background: #162231;
   border-color: #35506D;
   color: #7AB8F5;
+}
+
+.theme-dark .hardware-card {
+  background: #162231;
+  border-color: #26384D;
+  border-left-color: #49C39E;
+}
+
+.theme-dark .hardware-title,
+.theme-dark .hw-metric-value {
+  color: #EEF3F8;
+}
+
+.theme-dark .hardware-node-name,
+.theme-dark .hw-metric-label,
+.theme-dark .hardware-freshness {
+  color: #8498AE;
+}
+
+.theme-dark .hardware-hint {
+  color: #B2C2D4;
+}
+
+.theme-dark .hw-metric {
+  background: #1B2A3C;
+  border-color: #2A3D54;
+}
+
+.theme-dark .hw-status-open {
+  background: #132C26;
+  color: #49C39E;
+}
+
+.theme-dark .hw-status-unknown {
+  background: #223042;
+  color: #93A7BC;
+}
+
+.theme-dark .hw-source-hardware {
+  background: #1B2E45;
+  color: #7AB8F5;
+}
+
+.theme-dark .hw-source-simulator {
+  background: #2B2118;
+  color: #F0B98D;
+}
+
+.theme-dark .hw-crowd-open {
+  color: #49C39E;
+}
+
+.theme-dark .hw-crowd-warning {
+  color: #F0B98D;
+}
+
+.theme-dark .hw-crowd-closed {
+  color: #F27C68;
+}
+
+.theme-dark .hardware-footer {
+  border-top-color: #223347;
+}
+
+.theme-dark .hardware-locate-msg,
+.theme-dark .hw-action-btn {
+  background: #1C3550;
+  color: #7AB8F5;
+}
+
+.theme-dark .hw-action-locate {
+  background: #3B82C4;
+  color: #FFFFFF;
 }

@@ -406,5 +406,11 @@ Page({
     wx.redirectTo({
       url: `/pages/assistant/assistant?mode=${encodeURIComponent(this.data.mode)}&q=${encodeURIComponent(prompt)}`
     });
+  },
+
+  onOpenHardwareHub() {
+    wx.navigateTo({
+      url: "/pages/hardware/hardware"
+    });
   }
 });
