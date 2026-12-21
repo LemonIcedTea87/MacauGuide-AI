@@ -259,15 +259,18 @@ Page({
     const startLat = this._camera.latitude;
     const startLng = this._camera.longitude;
     const startScale = this._camera.scale;
-    const shouldZoomIn = targetScale > startScale + 0.05;
-    const totalSteps = 14;
-    const stepMs = 24;
+    const shouldAnimateScale = Math.abs(targetScale - startScale) > 0.01;
+    const totalSteps = 28;
+    const stepMs = 25;
     let step = 0;
 
     const tick = () => {
       step += 1;
-      const progress = Math.min(1, step / totalSteps);
-      const eased = 1 - Math.pow(1 - progress, 3);
+      const t = Math.min(1, step / totalSteps);
+      // Ease-in-out cubic: accelerate first, then smoothly decelerate.
+      const eased = t < 0.5
+        ? 4 * t * t * t
+        : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
       const nextLat = startLat + (targetLat - startLat) * eased;
       const nextLng = startLng + (targetLng - startLng) * eased;
@@ -276,7 +279,7 @@ Page({
         centerLng: nextLng
       };
 
-      if (shouldZoomIn) {
+      if (shouldAnimateScale) {
         const nextScale = startScale + (targetScale - startScale) * eased;
         this._camera.scale = nextScale;
         payload.scale = Math.round(nextScale * 100) / 100;
@@ -298,24 +301,6 @@ Page({
   },
 
   animateMapTo(targetLat, targetLng, targetScale) {
-    const isNativeDevice = this._platform === "ios" || this._platform === "android";
-
-    if (isNativeDevice && this._mapCtx && typeof this._mapCtx.moveToLocation === "function") {
-      this.stopCameraAnimation();
-      this._mapCtx.moveToLocation({
-        latitude: targetLat,
-        longitude: targetLng,
-        success: () => {
-          this._camera.latitude = targetLat;
-          this._camera.longitude = targetLng;
-        },
-        fail: () => {
-          this.runJsCameraGlide(targetLat, targetLng, targetScale);
-        }
-      });
-      return;
-    }
-
     this.runJsCameraGlide(targetLat, targetLng, targetScale);
   },
 
