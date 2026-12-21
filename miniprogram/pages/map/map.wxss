@@ -196,9 +196,17 @@ page {
   font-weight: 600;
 }
 
-.sheet-fav-btn {
-  width: 58rpx;
-  height: 58rpx;
+.sheet-icon-actions {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  flex-shrink: 0;
+}
+
+.sheet-fav-btn,
+.sheet-close-btn {
+  width: 56rpx;
+  height: 56rpx;
   border-radius: 50%;
   background: #F4F7FB;
   color: #8A99A8;
@@ -207,6 +215,11 @@ page {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+.sheet-close-btn {
+  font-size: 34rpx;
+  color: #6B7B8C;
 }
 
 .sheet-fav-active {
@@ -346,9 +359,14 @@ page {
 }
 
 .theme-dark .sheet-fav-btn,
+.theme-dark .sheet-close-btn,
 .theme-dark .secondary-btn {
   background: #1D2D40;
   border-color: #2F445D;
+}
+
+.theme-dark .sheet-close-btn {
+  color: #9EB1C5;
 }
 
 .theme-dark .sheet-fav-active {

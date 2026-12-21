@@ -9,6 +9,7 @@
     scale="{{scale}}"
     markers="{{markers}}"
     show-location
+    bindtap="onMapTap"
     bindmarkertap="onMarkerTap"
     bindcallouttap="onCalloutTap"
   />
@@ -93,7 +94,7 @@
     </scroll-view>
 
     <view wx:if="{{selectedPlace}}" class="sheet-card">
-      <view class="sheet-handle"></view>
+      <view class="sheet-handle" bindtap="onCloseSheet"></view>
       <view class="sheet-header">
         <image
           wx:if="{{selectedPlace.imageUrl}}"
@@ -107,11 +108,16 @@
           <text class="sheet-name">{{selectedPlace.name}}</text>
           <text class="sheet-meta">{{selectedPlace.categoryLabel}} · {{selectedPlace.district}} · {{selectedPlace.badgeLabel}}</text>
         </view>
-        <view
-          class="sheet-fav-btn {{selectedIsFavorited ? 'sheet-fav-active' : ''}}"
-          bindtap="onToggleSelectedFavorite"
-        >
-          <text>{{selectedIsFavorited ? '♥' : '♡'}}</text>
+        <view class="sheet-icon-actions">
+          <view
+            class="sheet-fav-btn {{selectedIsFavorited ? 'sheet-fav-active' : ''}}"
+            bindtap="onToggleSelectedFavorite"
+          >
+            <text>{{selectedIsFavorited ? '♥' : '♡'}}</text>
+          </view>
+          <view class="sheet-close-btn" bindtap="onCloseSheet">
+            <text>×</text>
+          </view>
         </view>
       </view>
       <text class="sheet-summary">{{selectedPlace.summary}}</text>

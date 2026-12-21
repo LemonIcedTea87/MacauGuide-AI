@@ -162,8 +162,7 @@ Page({
       }
     });
 
-    const firstSelected = mappedPlaces[0] || null;
-    const markers = this.buildMarkers(mappedPlaces, firstSelected ? firstSelected.markerId : -1);
+    const markers = this.buildMarkers(mappedPlaces, -1);
 
     this.setData({
       loading: false,
@@ -171,11 +170,11 @@ Page({
       mappedPlaces,
       unmappedPlaces,
       markers,
-      selectedPlace: firstSelected,
-      selectedIsFavorited: firstSelected ? isFavorite(firstSelected.id) : false,
-      centerLat: firstSelected ? firstSelected.mapLatitude : MACAU_DEFAULT_CENTER.latitude,
-      centerLng: firstSelected ? firstSelected.mapLongitude : MACAU_DEFAULT_CENTER.longitude,
-      scale: mappedPlaces.length > 1 ? 12 : 14
+      selectedPlace: null,
+      selectedIsFavorited: false,
+      centerLat: MACAU_DEFAULT_CENTER.latitude,
+      centerLng: MACAU_DEFAULT_CENTER.longitude,
+      scale: MACAU_DEFAULT_CENTER.scale
     });
   },
 
@@ -187,8 +186,8 @@ Page({
         latitude: place.mapLatitude,
         longitude: place.mapLongitude,
         title: place.name,
-        width: isSelected ? 34 : 26,
-        height: isSelected ? 34 : 26,
+        width: isSelected ? 34 : 24,
+        height: isSelected ? 34 : 24,
         callout: {
           content: `${place.symbol} ${place.name}`,
           color: isSelected ? "#FFFFFF" : "#1B2838",
@@ -196,7 +195,7 @@ Page({
           borderRadius: 14,
           bgColor: isSelected ? "#1E4D7B" : "#FFFFFF",
           padding: 7,
-          display: "ALWAYS",
+          display: isSelected ? "ALWAYS" : "BYCLICK",
           borderWidth: 1,
           borderColor: isSelected ? "#1E4D7B" : "#D6E0EB"
         }
@@ -204,9 +203,35 @@ Page({
     });
   },
 
+  clearSelection() {
+    if (!this.data.selectedPlace) {
+      return;
+    }
+
+    const markers = this.buildMarkers(this.data.mappedPlaces, -1);
+    this.setData({
+      selectedPlace: null,
+      selectedIsFavorited: false,
+      markers
+    });
+  },
+
+  onMapTap() {
+    this.clearSelection();
+  },
+
+  onCloseSheet() {
+    this.clearSelection();
+  },
+
   selectMarkerById(markerId) {
     const place = this.data.mappedPlaces.find(item => item.markerId === markerId);
     if (!place) {
+      return;
+    }
+
+    if (this.data.selectedPlace && this.data.selectedPlace.markerId === markerId) {
+      this.clearSelection();
       return;
     }
 
