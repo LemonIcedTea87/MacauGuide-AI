@@ -40,6 +40,22 @@ Page({
   onLoad(options) {
     this._requestSeq = 0;
     this._lastMarkerSelectAt = 0;
+    this._animTimer = null;
+    this._mapCtx = null;
+    this._camera = {
+      latitude: MACAU_DEFAULT_CENTER.latitude,
+      longitude: MACAU_DEFAULT_CENTER.longitude,
+      scale: MACAU_DEFAULT_CENTER.scale
+    };
+    this._platform = "";
+    try {
+      const info = typeof wx.getDeviceInfo === "function"
+        ? wx.getDeviceInfo()
+        : wx.getSystemInfoSync();
+      this._platform = (info && info.platform) || "";
+    } catch (e) {
+      this._platform = "";
+    }
 
     const app = getApp();
     const fallbackMode = app && typeof app.getMode === "function" ? app.getMode() : "all";
@@ -60,6 +76,14 @@ Page({
     }, () => {
       this.loadMapPlaces();
     });
+  },
+
+  onReady() {
+    this._mapCtx = wx.createMapContext("macau-map", this);
+  },
+
+  onUnload() {
+    this.stopCameraAnimation();
   },
 
   onShow() {
@@ -163,6 +187,13 @@ Page({
       }
     });
 
+    this.stopCameraAnimation();
+    this._camera = {
+      latitude: MACAU_DEFAULT_CENTER.latitude,
+      longitude: MACAU_DEFAULT_CENTER.longitude,
+      scale: MACAU_DEFAULT_CENTER.scale
+    };
+
     const markers = this.buildMarkers(mappedPlaces, -1);
 
     this.setData({
@@ -177,6 +208,120 @@ Page({
       centerLng: MACAU_DEFAULT_CENTER.longitude,
       scale: MACAU_DEFAULT_CENTER.scale
     });
+  },
+
+  stopCameraAnimation() {
+    if (this._animTimer) {
+      clearTimeout(this._animTimer);
+      this._animTimer = null;
+    }
+  },
+
+  onRegionChange(e) {
+    if (e && e.type === "begin" && e.causedBy === "gesture") {
+      this.stopCameraAnimation();
+      return;
+    }
+
+    if (e && e.type === "end" && this._mapCtx && typeof this._mapCtx.getCenterLocation === "function") {
+      this._mapCtx.getCenterLocation({
+        success: res => {
+          if (typeof res.latitude === "number" && typeof res.longitude === "number") {
+            this._camera.latitude = res.latitude;
+            this._camera.longitude = res.longitude;
+          }
+        }
+      });
+      if (typeof this._mapCtx.getScale === "function") {
+        this._mapCtx.getScale({
+          success: res => {
+            if (typeof res.scale === "number") {
+              this._camera.scale = res.scale;
+            }
+          }
+        });
+      }
+    }
+  },
+
+  runJsCameraGlide(targetLat, targetLng, targetScale) {
+    this.stopCameraAnimation();
+
+    const startLat = this._camera.latitude;
+    const startLng = this._camera.longitude;
+    const startScale = this._camera.scale;
+    const endScale = Math.max(startScale, targetScale);
+    const totalSteps = 12;
+    const stepMs = 28;
+    let step = 0;
+
+    const tick = () => {
+      step += 1;
+      const progress = Math.min(1, step / totalSteps);
+      const eased = 1 - Math.pow(1 - progress, 3);
+
+      const nextLat = startLat + (targetLat - startLat) * eased;
+      const nextLng = startLng + (targetLng - startLng) * eased;
+      const nextScale = startScale + (endScale - startScale) * eased;
+
+      this._camera = {
+        latitude: nextLat,
+        longitude: nextLng,
+        scale: nextScale
+      };
+
+      this.setData({
+        centerLat: nextLat,
+        centerLng: nextLng,
+        scale: Math.round(nextScale * 100) / 100
+      });
+
+      if (step < totalSteps) {
+        this._animTimer = setTimeout(tick, stepMs);
+      } else {
+        this._animTimer = null;
+      }
+    };
+
+    this._animTimer = setTimeout(tick, 16);
+  },
+
+  animateMapTo(targetLat, targetLng, targetScale) {
+    const isNativeDevice = this._platform === "ios" || this._platform === "android";
+
+    if (isNativeDevice && this._mapCtx && typeof this._mapCtx.moveToLocation === "function") {
+      this.stopCameraAnimation();
+      this._mapCtx.moveToLocation({
+        latitude: targetLat,
+        longitude: targetLng,
+        success: () => {
+          this._camera.latitude = targetLat;
+          this._camera.longitude = targetLng;
+        },
+        fail: () => {
+          this.runJsCameraGlide(targetLat, targetLng, targetScale);
+        }
+      });
+      return;
+    }
+
+    if (this._mapCtx && typeof this._mapCtx.getCenterLocation === "function") {
+      this._mapCtx.getCenterLocation({
+        success: res => {
+          if (typeof res.latitude === "number" && typeof res.longitude === "number") {
+            this._camera.latitude = res.latitude;
+            this._camera.longitude = res.longitude;
+          }
+          this.runJsCameraGlide(targetLat, targetLng, targetScale);
+        },
+        fail: () => {
+          this.runJsCameraGlide(targetLat, targetLng, targetScale);
+        }
+      });
+      return;
+    }
+
+    this.runJsCameraGlide(targetLat, targetLng, targetScale);
   },
 
   buildMarkers(mappedPlaces, activeMarkerId) {
@@ -247,11 +392,10 @@ Page({
     this.setData({
       selectedPlace: place,
       selectedIsFavorited: isFavorite(place.id),
-      markers,
-      centerLat: place.mapLatitude,
-      centerLng: place.mapLongitude,
-      scale: 15
+      markers
     });
+
+    this.animateMapTo(place.mapLatitude, place.mapLongitude, 15);
   },
 
   onMarkerTap(e) {
