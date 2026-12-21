@@ -19,8 +19,8 @@ Only `publication_status = 'published'` records and active categories are return
 
 This Worker uses `pg` (node-postgres) with Cloudflare Hyperdrive in deployed environments. Hyperdrive owns connection pooling, so the Worker creates a short-lived `pg.Client` per request and closes it after the query.
 
-- Production: `env.HYPERDRIVE.connectionString` from the Hyperdrive binding.
-- Local development: `env.DATABASE_URL` from the ignored `.dev.vars` file.
+- Production & default local development: `env.HYPERDRIVE.connectionString` from the `HYPERDRIVE` binding in `wrangler.jsonc` (configured with `"remote": true` for local `wrangler dev`).
+- Local-only fallback (when Hyperdrive is not used): `env.DATABASE_URL` from the ignored `.dev.vars` file.
 
 Do not set a production `DATABASE_URL` secret when Hyperdrive is configured. Never commit `.dev.vars` or connection strings.
 
@@ -34,13 +34,13 @@ npm.cmd test
 npm.cmd run build
 ```
 
-Create a local-only `.dev.vars` file:
+Because `wrangler.jsonc` already binds `HYPERDRIVE` with `"remote": true`, `npm.cmd run dev` connects to Neon through Cloudflare Hyperdrive without needing `.dev.vars`. Only create a local-only `.dev.vars` file if you want to bypass Hyperdrive and connect directly from your machine:
 
 ```dotenv
 DATABASE_URL=postgresql://...
 ```
 
-Then start:
+Start the local Worker:
 
 ```powershell
 npm.cmd run dev
@@ -54,16 +54,17 @@ Invoke-RestMethod "http://localhost:8787/api/v1/places?audience=tourist"
 Invoke-RestMethod "http://localhost:8787/api/v1/places?audience=resident&q=%E5%9C%96%E6%9B%B8%E9%A4%A8"
 ```
 
-These are end-to-end database tests once the schema exists and `.dev.vars` is configured.
+When connected to the current Neon `production` schema (8 categories seeded, 0 places imported), `/health` returns `ok: true` with `connection: "hyperdrive"` and `/api/v1/places?audience=tourist` returns `items: []` and `total: 0`.
 
-## Configure Hyperdrive for deployment
+## Hyperdrive and deployment
 
-1. Sign in to Cloudflare Wrangler.
-2. Create a Hyperdrive configuration using the **direct / unpooled** Neon connection string (`DATABASE_URL_UNPOOLED`). Hyperdrive manages pooling itself.
-3. Add the returned ID as a `HYPERDRIVE` binding in `wrangler.jsonc`.
-4. Run `npm.cmd run cf-typegen`.
-5. Deploy with `npm.cmd run deploy`.
-6. Verify the deployed `/health` and `/api/v1/places` endpoints.
+`wrangler.jsonc` already configures the `HYPERDRIVE` binding (`b34a697670d24ff098e22d4aacff793a`). Before deploying to production:
+
+1. Verify in the Cloudflare Dashboard that the Hyperdrive configuration uses the least-privilege read-only role (`macauguide_api_reader`) and the **direct / unpooled** Neon connection string (`DATABASE_URL_UNPOOLED`). Hyperdrive manages pooling itself.
+2. Confirm your Cloudflare account with `npx.cmd wrangler whoami`.
+3. Run `npm.cmd run cf-typegen`, `npm.cmd test`, and `npm.cmd run build`.
+4. Deploy with `npm.cmd run deploy` once ready.
+5. Verify the deployed `/health` and `/api/v1/places` endpoints.
 
 The Neon CLI provisions Neon services only; it does not create Cloudflare Hyperdrive or deploy this Worker.
 
