@@ -88,23 +88,33 @@ Neon CLI 不會建立 Hyperdrive。登入 Cloudflare 後，使用 Wrangler 建�
 "hyperdrive": [
   {
     "binding": "HYPERDRIVE",
-    "id": "YOUR_HYPERDRIVE_ID"
+    "id": "YOUR_HYPERDRIVE_ID",
+    "remote": true
   }
 ]
 ```
 
-不要把 connection string 放進 `wrangler.jsonc`。正式環境只使用 Hyperdrive binding，不要把 `DATABASE_URL` 當成公開 Worker variable。
+本專案目前使用 Wrangler 4.176。這裡的 `remote: true` 是 **本機開發時的 remote binding**：Worker 程式仍在本機執行，但 `HYPERDRIVE` 會連到 Cloudflare 上已建立的 Hyperdrive configuration。這和 `wrangler dev --remote` 不同；後者會把整個 Worker 放到 Cloudflare 的 remote preview 環境執行。
 
-然後執行：
+本機測試請在 `workers/api` 執行：
+
+```powershell
+npm.cmd run dev
+```
+
+然後測試 `http://localhost:8787/health` 和 `/api/v1/places`。若需要直接連 Neon 而不經 Hyperdrive，才使用本機 `.dev.vars` 的 `DATABASE_URL`，並移除/停用該 binding 的 remote 模式。
+
+不要把 connection string 放進 `wrangler.jsonc`。正式環境使用 Hyperdrive binding，不要把 `DATABASE_URL` 當成公開 Worker variable。
+
+部署前執行：
 
 ```powershell
 npm.cmd run cf-typegen
 npm.cmd run build
-npx.cmd wrangler login
-npm.cmd run deploy
+npx.cmd wrangler whoami
 ```
 
-部署後，測試公開 Worker URL 的 `/health` 及 `/api/v1/places`。
+確認帳號及部署環境無誤後，才執行 `npm.cmd run deploy`。部署後，測試公開 Worker URL 的 `/health` 及 `/api/v1/places`。
 
 ## 尚未完成
 
