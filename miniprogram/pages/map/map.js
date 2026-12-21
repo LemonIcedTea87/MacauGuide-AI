@@ -39,6 +39,7 @@ Page({
 
   onLoad(options) {
     this._requestSeq = 0;
+    this._lastMarkerSelectAt = 0;
 
     const app = getApp();
     const fallbackMode = app && typeof app.getMode === "function" ? app.getMode() : "all";
@@ -217,6 +218,10 @@ Page({
   },
 
   onMapTap() {
+    // WeChat <map> often fires bindtap immediately after bindmarkertap/bindcallouttap.
+    if (Date.now() - (this._lastMarkerSelectAt || 0) < 450) {
+      return;
+    }
     this.clearSelection();
   },
 
@@ -224,13 +229,16 @@ Page({
     this.clearSelection();
   },
 
-  selectMarkerById(markerId) {
+  selectMarkerById(markerId, options) {
+    const allowToggle = Boolean(options && options.allowToggle);
     const place = this.data.mappedPlaces.find(item => item.markerId === markerId);
     if (!place) {
       return;
     }
 
-    if (this.data.selectedPlace && this.data.selectedPlace.markerId === markerId) {
+    this._lastMarkerSelectAt = Date.now();
+
+    if (allowToggle && this.data.selectedPlace && this.data.selectedPlace.markerId === markerId) {
       this.clearSelection();
       return;
     }
@@ -248,17 +256,17 @@ Page({
 
   onMarkerTap(e) {
     const markerId = Number(e.detail && e.detail.markerId);
-    this.selectMarkerById(markerId);
+    this.selectMarkerById(markerId, { allowToggle: false });
   },
 
   onCalloutTap(e) {
     const markerId = Number(e.detail && e.detail.markerId);
-    this.selectMarkerById(markerId);
+    this.selectMarkerById(markerId, { allowToggle: false });
   },
 
   onChipTap(e) {
     const markerId = Number(e.currentTarget.dataset.markerId);
-    this.selectMarkerById(markerId);
+    this.selectMarkerById(markerId, { allowToggle: true });
   },
 
   onToggleSelectedFavorite() {
