@@ -108,12 +108,12 @@ page {
 .floating-bottom {
   position: fixed;
   z-index: 40;
-  left: 20rpx;
-  right: 20rpx;
+  left: 0;
+  right: 0;
   bottom: calc(120rpx + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
-  gap: 14rpx;
+  gap: 4rpx;
 }
 
 .place-strip {
@@ -122,8 +122,9 @@ page {
 }
 
 .strip-list {
-  display: flex;
-  padding-bottom: 4rpx;
+  display: inline-flex;
+  align-items: center;
+  padding: 8rpx 20rpx 12rpx;
 }
 
 .strip-chip {
@@ -131,11 +132,15 @@ page {
   padding: 12rpx 20rpx;
   margin-right: 10rpx;
   border-radius: 30rpx;
-  background: rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.96);
   border: 1rpx solid #DCE3EC;
   color: #2B3D50;
   font-size: 21rpx;
-  box-shadow: 0 4rpx 12rpx rgba(20, 53, 86, 0.1);
+  box-shadow: 0 3rpx 8rpx rgba(20, 53, 86, 0.12);
+}
+
+.strip-chip:last-child {
+  margin-right: 0;
 }
 
 .strip-chip-active {
@@ -157,6 +162,7 @@ page {
 }
 
 .sheet-card {
+  margin: 0 20rpx;
   padding: 16rpx 24rpx 24rpx;
   border-radius: 26rpx;
   background: rgba(255, 255, 255, 0.97);
@@ -328,12 +334,18 @@ page {
 
 .theme-dark .floating-switch,
 .theme-dark .unmapped-dropdown,
-.theme-dark .strip-chip,
 .theme-dark .sheet-card {
   background: rgba(22, 34, 49, 0.95);
   border-color: #2A3D54;
   color: #EEF3F8;
   box-shadow: 0 12rpx 32rpx rgba(0, 0, 0, 0.45);
+}
+
+.theme-dark .strip-chip {
+  background: rgba(22, 34, 49, 0.95);
+  border-color: #2A3D54;
+  color: #EEF3F8;
+  box-shadow: 0 3rpx 8rpx rgba(0, 0, 0, 0.28);
 }
 
 .theme-dark .mode-option {
