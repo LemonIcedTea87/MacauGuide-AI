@@ -23,6 +23,8 @@ const MACAU_DEFAULT_CENTER = {
   scale: 12
 };
 
+const PIN_LABEL_MIN_SCALE = 14;
+
 Page({
   data: {
     theme: "light",
@@ -50,6 +52,7 @@ Page({
     this._animTimer = null;
     this._animSeq = 0;
     this._isAnimating = false;
+    this._showPinLabels = false;
     this._mapCtx = null;
     this._camera = {
       latitude: MACAU_DEFAULT_CENTER.latitude,
@@ -111,6 +114,7 @@ Page({
     wx.setNavigationBarTitle({ title: t.navMap });
     const favorites = listFavorites();
     const langChanged = lang !== this.data.lang;
+    const themeChanged = theme !== this.data.theme;
     this.setData({
       theme,
       themeClass: `theme-${theme}`,
@@ -123,6 +127,11 @@ Page({
     }, () => {
       if (langChanged) {
         this.loadMapPlaces();
+      } else if (themeChanged && this._showPinLabels && this.data.mappedPlaces.length > 0) {
+        const activeId = this.data.selectedPlace ? this.data.selectedPlace.markerId : -1;
+        this.setData({
+          markers: this.buildMarkers(this.data.mappedPlaces, activeId)
+        });
       }
     });
   },
@@ -213,6 +222,7 @@ Page({
     });
 
     this.stopCameraAnimation();
+    this._showPinLabels = MACAU_DEFAULT_CENTER.scale >= PIN_LABEL_MIN_SCALE;
     this._camera = {
       latitude: MACAU_DEFAULT_CENTER.latitude,
       longitude: MACAU_DEFAULT_CENTER.longitude,
@@ -323,14 +333,33 @@ Page({
       }
       if (typeof detail.scale === "number" && detail.scale >= 3 && detail.scale <= 20) {
         this._camera.scale = detail.scale;
+        this.syncPinLabelsForScale(detail.scale);
       }
 
       this.readLiveCamera().then(cam => {
         if (!this._isAnimating) {
           this._camera = cam;
+          this.syncPinLabelsForScale(cam.scale);
         }
       });
     }
+  },
+
+  syncPinLabelsForScale(scale) {
+    if (typeof scale !== "number" || !this.data.mappedPlaces || this.data.mappedPlaces.length === 0) {
+      return;
+    }
+
+    const shouldShow = scale >= PIN_LABEL_MIN_SCALE;
+    if (shouldShow === Boolean(this._showPinLabels)) {
+      return;
+    }
+
+    this._showPinLabels = shouldShow;
+    const activeId = this.data.selectedPlace ? this.data.selectedPlace.markerId : -1;
+    this.setData({
+      markers: this.buildMarkers(this.data.mappedPlaces, activeId)
+    });
   },
 
   runJsCameraGlide(targetLat, targetLng, targetScale, animId) {
@@ -380,6 +409,7 @@ Page({
       } else {
         this._animTimer = null;
         this._isAnimating = false;
+        this.syncPinLabelsForScale(this._camera.scale);
       }
     };
 
@@ -403,9 +433,12 @@ Page({
   },
 
   buildMarkers(mappedPlaces, activeMarkerId) {
+    const showLabels = Boolean(this._showPinLabels);
+    const isDark = this.data.theme === "dark";
+
     return mappedPlaces.map(place => {
       const isSelected = place.markerId === activeMarkerId;
-      return {
+      const marker = {
         id: place.markerId,
         latitude: place.mapLatitude,
         longitude: place.mapLongitude,
@@ -424,6 +457,24 @@ Page({
           borderColor: isSelected ? "#1E4D7B" : "#D6E0EB"
         }
       };
+
+      if (showLabels && !isSelected) {
+        marker.label = {
+          content: place.name,
+          color: isDark ? "#EEF3F8" : "#1B2838",
+          fontSize: 11,
+          anchorX: 16,
+          anchorY: -20,
+          borderRadius: 10,
+          bgColor: isDark ? "#162231" : "#FFFFFF",
+          borderWidth: 1,
+          borderColor: isDark ? "#2E445D" : "#D6E0EB",
+          padding: 4,
+          textAlign: "left"
+        };
+      }
+
+      return marker;
     });
   },
 
