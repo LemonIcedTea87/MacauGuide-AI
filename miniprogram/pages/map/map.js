@@ -32,6 +32,7 @@ const MACAU_DEFAULT_CENTER = {
   longitude: 113.553,
   scale: 12
 };
+const SELECT_TARGET_SCALE = 17;
 
 Page({
   data: {
@@ -1551,7 +1552,7 @@ Page({
     }
 
     this.animateMarkerMorph(transitions, basePatch);
-    this.runJsCameraGlide(place.mapLatitude, place.mapLongitude, 15, animId);
+    this.runJsCameraGlide(place.mapLatitude, place.mapLongitude, SELECT_TARGET_SCALE, animId);
   },
 
   onMarkerTap(e) {
