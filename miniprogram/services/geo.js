@@ -92,19 +92,61 @@ function toWeChatMapCoords(place) {
   return null;
 }
 
-function buildGoogleMapsUrl(place, mapCoords) {
-  const lat = place && place.latitude !== null && place.latitude !== undefined && place.latitude !== ""
-    ? Number(place.latitude)
-    : (mapCoords ? Number(mapCoords.latitude) : NaN);
-  const lng = place && place.longitude !== null && place.longitude !== undefined && place.longitude !== ""
-    ? Number(place.longitude)
-    : (mapCoords ? Number(mapCoords.longitude) : NaN);
+function gcj02ToWgs84(lat, lng) {
+  if (outOfChinaRegion(lat, lng)) {
+    return { latitude: lat, longitude: lng };
+  }
 
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+  const shifted = wgs84ToGcj02(lat, lng);
+  return {
+    latitude: Number((lat * 2 - shifted.latitude).toFixed(6)),
+    longitude: Number((lng * 2 - shifted.longitude).toFixed(6))
+  };
+}
+
+function toWgs84Coords(place, mapCoords) {
+  if (
+    place &&
+    place.latitude !== null &&
+    place.latitude !== undefined &&
+    place.latitude !== "" &&
+    place.longitude !== null &&
+    place.longitude !== undefined &&
+    place.longitude !== ""
+  ) {
+    const lat = Number(place.latitude);
+    const lng = Number(place.longitude);
+    if (Number.isFinite(lat) && Number.isFinite(lng)) {
+      if (place.coordinateSystem === "GCJ-02") {
+        return gcj02ToWgs84(lat, lng);
+      }
+      return { latitude: lat, longitude: lng };
+    }
+  }
+
+  if (mapCoords && Number.isFinite(Number(mapCoords.latitude)) && Number.isFinite(Number(mapCoords.longitude))) {
+    return gcj02ToWgs84(Number(mapCoords.latitude), Number(mapCoords.longitude));
+  }
+
+  return null;
+}
+
+function buildGoogleMapsUrl(place, mapCoords) {
+  if (place && place.name) {
+    const parts = [place.name];
+    if (place.nameEn && place.nameEn !== place.name) {
+      parts.push(place.nameEn);
+    }
+    const query = `${parts.join(" ")}, Macau`;
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+  }
+
+  const wgs = toWgs84Coords(place, mapCoords);
+  if (!wgs) {
     return "";
   }
 
-  return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+  return `https://www.google.com/maps/search/?api=1&query=${wgs.latitude},${wgs.longitude}`;
 }
 
 function openWeChatMapPreview(mapCoords, place) {
@@ -121,15 +163,17 @@ function openWeChatMapPreview(mapCoords, place) {
   });
 }
 
-function openNativeMapApp({ mapCtx, mapCoords, place }) {
-  if (!mapCoords || !place) {
+function openNativeMapApp({ mapCtx, targetCoords, mapCoords, place }) {
+  const launchCoords = targetCoords || mapCoords;
+  const fallbackCoords = mapCoords || targetCoords;
+  if (!launchCoords || !place) {
     return;
   }
 
   if (mapCtx && typeof mapCtx.openMapApp === "function") {
     mapCtx.openMapApp({
-      latitude: mapCoords.latitude,
-      longitude: mapCoords.longitude,
+      latitude: launchCoords.latitude,
+      longitude: launchCoords.longitude,
       destination: place.name || place.address || "Macao",
       fail(err) {
         const msg = String((err && err.errMsg) || "").toLowerCase();
@@ -138,13 +182,13 @@ function openNativeMapApp({ mapCtx, mapCoords, place }) {
         }
         // Avoid calling wx.showToast synchronously right before wx.openLocation,
         // which can interfere with full-screen presentation in WeChat DevTools.
-        openWeChatMapPreview(mapCoords, place);
+        openWeChatMapPreview(fallbackCoords, place);
       }
     });
     return;
   }
 
-  openWeChatMapPreview(mapCoords, place);
+  openWeChatMapPreview(fallbackCoords, place);
 }
 
 function copyGoogleMapsLink(place, mapCoords, messages) {
@@ -171,8 +215,10 @@ function openNavigationMenu({ mapCtx, mapCoords, place, messages }) {
   }
 
   const t = messages || {};
+  const wgs84Coords = toWgs84Coords(place, mapCoords) || mapCoords;
   const itemList = [
-    t.navSheetNativeApp || "跳轉本機地圖 App（Apple / 高德 / 百度 / 騰訊）",
+    t.navSheetNativeAppWgs84 || "Apple / Google 地圖（澳門精準 WGS84）",
+    t.navSheetNativeAppGcj02 || "高德 / 騰訊 / 百度地圖（GCJ-02）",
     t.navSheetWeChatMap || "微信內建地圖預覽",
     t.navSheetCopyGoogleMaps || "複製 Google Maps 導航連結"
   ];
@@ -184,13 +230,27 @@ function openNavigationMenu({ mapCtx, mapCoords, place, messages }) {
       // launching native map views so full-screen rendering is never clipped.
       if (res.tapIndex === 0) {
         setTimeout(() => {
-          openNativeMapApp({ mapCtx, mapCoords, place });
+          openNativeMapApp({
+            mapCtx,
+            targetCoords: wgs84Coords,
+            mapCoords,
+            place
+          });
         }, 200);
       } else if (res.tapIndex === 1) {
         setTimeout(() => {
-          openWeChatMapPreview(mapCoords, place);
+          openNativeMapApp({
+            mapCtx,
+            targetCoords: mapCoords,
+            mapCoords,
+            place
+          });
         }, 200);
       } else if (res.tapIndex === 2) {
+        setTimeout(() => {
+          openWeChatMapPreview(mapCoords, place);
+        }, 200);
+      } else if (res.tapIndex === 3) {
         copyGoogleMapsLink(place, mapCoords, t);
       }
     }
@@ -199,7 +259,9 @@ function openNavigationMenu({ mapCtx, mapCoords, place, messages }) {
 
 module.exports = {
   toWeChatMapCoords,
+  toWgs84Coords,
   wgs84ToGcj02,
+  gcj02ToWgs84,
   buildGoogleMapsUrl,
   openWeChatMapPreview,
   openNativeMapApp,

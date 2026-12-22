@@ -15,7 +15,8 @@ const {
 const {
   buildGoogleMapsUrl,
   openNativeMapApp,
-  toWeChatMapCoords
+  toWeChatMapCoords,
+  toWgs84Coords
 } = require("../miniprogram/services/geo.js");
 const {
   isFavorite,
@@ -644,27 +645,34 @@ test("i18n service provides complete trilingual UI strings, tabs, hours, and har
   assert.equal(ptTelemetry.statusBadge, "Em linha");
 });
 
-test("geo native map helpers build WGS84 Google Maps URL and handle openMapApp fallback cleanly", () => {
+test("geo native map helpers build POI-accurate Google Maps URL and handle WGS84/GCJ-02 openMapApp cleanly", () => {
   const place = {
-    name: "倫敦人購物中心",
-    address: "澳門路氹連貫公路",
-    latitude: 22.144969,
-    longitude: 113.564652,
+    name: "澳門科學館",
+    nameEn: "Macao Science Center",
+    address: "澳門孫逸仙大馬路",
+    latitude: 22.18625,
+    longitude: 113.55708,
     coordinateSystem: "WGS84"
   };
   const mapCoords = toWeChatMapCoords(place);
+  const wgs84 = toWgs84Coords(place, mapCoords);
 
+  assert.deepEqual(wgs84, { latitude: 22.18625, longitude: 113.55708 });
   assert.equal(
     buildGoogleMapsUrl(place, mapCoords),
-    "https://www.google.com/maps/search/?api=1&query=22.144969,113.564652"
+    "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80%E7%A7%91%E5%AD%B8%E9%A4%A8%20Macao%20Science%20Center%2C%20Macau"
   );
 
   // Mock wx global for openNativeMapApp cancel vs non-cancel fallback checks.
   const prevWx = globalThis.wx;
   let openLocationCalls = 0;
+  let lastOpenedLat = null;
   let toastCalls = 0;
   globalThis.wx = {
-    openLocation: () => { openLocationCalls += 1; },
+    openLocation: opts => {
+      openLocationCalls += 1;
+      lastOpenedLat = opts.latitude;
+    },
     showToast: () => { toastCalls += 1; }
   };
 
@@ -674,23 +682,24 @@ test("geo native map helpers build WGS84 Google Maps URL and handle openMapApp f
       mapCtx: {
         openMapApp: opts => opts.fail({ errMsg: "openMapApp:fail cancel" })
       },
+      targetCoords: wgs84,
       mapCoords,
-      place,
-      messages: getMessages("zh")
+      place
     });
     assert.equal(openLocationCalls, 0);
     assert.equal(toastCalls, 0);
 
-    // 2. Unsupported environment (e.g. simulator) -> falls back gracefully to wx.openLocation without conflicting toast
+    // 2. Unsupported environment (e.g. simulator) -> falls back gracefully to wx.openLocation using GCJ-02 mapCoords
     openNativeMapApp({
       mapCtx: {
         openMapApp: opts => opts.fail({ errMsg: "openMapApp:fail not supported on devtools" })
       },
+      targetCoords: wgs84,
       mapCoords,
-      place,
-      messages: getMessages("zh")
+      place
     });
     assert.equal(openLocationCalls, 1);
+    assert.equal(lastOpenedLat, mapCoords.latitude);
     assert.equal(toastCalls, 0);
   } finally {
     if (prevWx === undefined) {

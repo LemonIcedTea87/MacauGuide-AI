@@ -10,7 +10,6 @@ const {
 
 const {
   toWeChatMapCoords,
-  openNativeMapApp,
   copyGoogleMapsLink,
   openNavigationMenu
 } = require("../../services/geo");
@@ -302,17 +301,7 @@ Page({
   },
 
   onOpenNativeMapApp() {
-    const { place, mapCoords, t } = this.data;
-    if (!place || !mapCoords) {
-      return;
-    }
-
-    openNativeMapApp({
-      mapCtx: this.getDetailMapContext(),
-      mapCoords,
-      place,
-      messages: t
-    });
+    this.onOpenMapLocation();
   },
 
   onCopyGoogleMapsUrl() {
