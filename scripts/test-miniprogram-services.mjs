@@ -660,7 +660,11 @@ test("geo native map helpers build POI-accurate Google Maps URL and handle WGS84
   assert.deepEqual(wgs84, { latitude: 22.18625, longitude: 113.55708 });
   assert.equal(
     buildGoogleMapsUrl(place, mapCoords),
-    "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80%E7%A7%91%E5%AD%B8%E9%A4%A8%20Macao%20Science%20Center%2C%20Macau"
+    "https://www.google.com/maps/search/?api=1&query=%E6%BE%B3%E9%96%80%E7%A7%91%E5%AD%B8%E9%A4%A8"
+  );
+  assert.equal(
+    buildGoogleMapsUrl({ name: "大三巴牌坊" }, mapCoords),
+    "https://www.google.com/maps/search/?api=1&query=%E5%A4%A7%E4%B8%89%E5%B7%B4%E7%89%8C%E5%9D%8A%2C%20Macau"
   );
 
   // Mock wx global for openNativeMapApp cancel vs non-cancel fallback checks.

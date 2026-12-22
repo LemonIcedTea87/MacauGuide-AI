@@ -133,11 +133,9 @@ function toWgs84Coords(place, mapCoords) {
 
 function buildGoogleMapsUrl(place, mapCoords) {
   if (place && place.name) {
-    const parts = [place.name];
-    if (place.nameEn && place.nameEn !== place.name) {
-      parts.push(place.nameEn);
-    }
-    const query = `${parts.join(" ")}, Macau`;
+    const query = /澳門|澳门|macau|macao/i.test(place.name)
+      ? place.name
+      : `${place.name}, Macau`;
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
   }
 
