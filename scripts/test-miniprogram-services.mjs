@@ -41,6 +41,8 @@ const {
 } = require("../miniprogram/services/i18n.js");
 const {
   computePinLabelLayout,
+  computeActiveCalloutPlacement,
+  estimateRegionForCenter,
   formatPinLabelText,
   withAlphaHex,
   calibrateScaleModel,
@@ -813,4 +815,47 @@ test("calibrateScaleModel and derivePropScale cancel getScale offsets and intege
 
   // Fallback when region is unavailable still applies calibrated rawScale offset.
   assert.equal(derivePropScale(null, viewportWidth, 12, cal, 12), 13);
+});
+
+test("computeActiveCalloutPlacement shifts selected pill off neighboring pins (e.g. Science Center)", () => {
+  const viewport = { width: 390, height: 700 };
+  const scienceCenter = {
+    markerId: 1,
+    id: "macao_science_center",
+    symbol: "🔬",
+    name: "澳門科學館",
+    mapLatitude: 22.18625,
+    mapLongitude: 113.55708
+  };
+  const northPinA = {
+    markerId: 2,
+    id: "macao_museum_of_art",
+    name: "澳門藝術博物館",
+    mapLatitude: 22.1886,
+    mapLongitude: 113.5565
+  };
+  const northPinB = {
+    markerId: 3,
+    id: "kun_iam_ecumenical_centre",
+    name: "觀音蓮花苑",
+    mapLatitude: 22.1881,
+    mapLongitude: 113.5553
+  };
+  const destRegion = estimateRegionForCenter(
+    scienceCenter.mapLatitude,
+    scienceCenter.mapLongitude,
+    15,
+    viewport,
+    null
+  );
+  assert.ok(destRegion);
+
+  const placement = computeActiveCalloutPlacement(
+    [scienceCenter, northPinA, northPinB],
+    scienceCenter,
+    { scale: 15, region: destRegion, viewport, hasSheet: true }
+  );
+  // TOP collides with the two pins immediately north -> automatically shifts RIGHT into open space!
+  assert.equal(placement.side, "right");
+  assert.ok(placement.anchorX > 40);
 });

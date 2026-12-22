@@ -19,6 +19,8 @@ const {
 
 const {
   computePinLabelLayout,
+  computeActiveCalloutPlacement,
+  estimateRegionForCenter,
   estimateLabelSize,
   areLayoutsEqual,
   calibrateScaleModel,
@@ -57,6 +59,8 @@ Page({
     this._lastMarkerSelectAt = 0;
     this._lastMapTapAt = 0;
     this._lastRegionChangeAt = 0;
+    this._lastGlideEndAt = 0;
+    this._activeCalloutPlacement = null;
     this._animTimer = null;
     this._postGlideTimer = null;
     this._calibrationTimer = null;
@@ -71,6 +75,7 @@ Page({
     this._stageTouch = null;
     this._labelPlacements = {};
     this._targetLabelPlacements = {};
+    this._activeCalloutPlacement = null;
     this._labelFadeDirty = false;
     this._labelAnimTimer = null;
     this._labelAnimSeq = 0;
@@ -322,6 +327,7 @@ Page({
     this.clearRegionSyncTimers();
     this._labelPlacements = {};
     this._targetLabelPlacements = {};
+    this._activeCalloutPlacement = null;
     this._labelFadeDirty = false;
     this._hasManualCameraChange = false;
     this._pendingCalibrationPropScale = MACAU_DEFAULT_CENTER.scale;
@@ -703,12 +709,15 @@ Page({
       if (this._isAnimating) {
         return;
       }
-      if (causedBy !== "update") {
-        this._hasManualCameraChange = true;
-        this._pendingCalibrationPropScale = null;
-        this._lastRegionChangeAt = Date.now();
-        this.clearBlankTapTimer();
+      // Programmatic glide/setData updates run their own single post-glide label sync;
+      // ignoring causedBy="update" and straggling post-glide end events prevents label flicker.
+      if (causedBy === "update" || Date.now() - (this._lastGlideEndAt || 0) < 350) {
+        return;
       }
+      this._hasManualCameraChange = true;
+      this._pendingCalibrationPropScale = null;
+      this._lastRegionChangeAt = Date.now();
+      this.clearBlankTapTimer();
 
       let hasDirectRegion = false;
 
@@ -740,18 +749,53 @@ Page({
     }
   },
 
+  syncActiveCalloutPlacement(scale, region) {
+    const activePlace = this.data.selectedPlace;
+    if (!activePlace || !this.data.mappedPlaces || this.data.mappedPlaces.length === 0) {
+      this._activeCalloutPlacement = null;
+      return null;
+    }
+
+    const nextActive = computeActiveCalloutPlacement(this.data.mappedPlaces, activePlace, {
+      scale,
+      region: region || this._region,
+      viewport: this._viewport,
+      hasSheet: true
+    });
+    const prev = this._activeCalloutPlacement;
+    this._activeCalloutPlacement = nextActive;
+
+    const markers = this.data.markers || [];
+    const idx = markers.findIndex(m => m.id === activePlace.markerId);
+    if (
+      idx >= 0 &&
+      (!prev || prev.anchorX !== nextActive.anchorX || prev.anchorY !== nextActive.anchorY)
+    ) {
+      this.setData({
+        [`markers[${idx}].customCallout`]: {
+          display: "ALWAYS",
+          anchorX: nextActive.anchorX,
+          anchorY: nextActive.anchorY
+        }
+      });
+    }
+    return nextActive;
+  },
+
   syncPinLabels(scale, region) {
     if (typeof scale !== "number" || !this.data.mappedPlaces || this.data.mappedPlaces.length === 0) {
       return;
     }
 
     const activeId = this.data.selectedPlace ? this.data.selectedPlace.markerId : -1;
+    const activePlacement = activeId > 0 ? this.syncActiveCalloutPlacement(scale, region) : null;
     const prevRef = this._targetLabelPlacements || this._labelPlacements || {};
     const nextLayout = computePinLabelLayout(this.data.mappedPlaces, {
       scale,
       region: region || this._region,
       viewport: this._viewport,
       activeMarkerId: activeId,
+      activePlacement,
       hasSheet: Boolean(this.data.selectedPlace),
       prevLayout: prevRef
     });
@@ -842,6 +886,7 @@ Page({
           const nextOp = Number((fromOp + (1 - fromOp) * eased).toFixed(2));
           if (needsAnchorUpdate) {
             const w = placement.width || estimateLabelSize(placement.content, false).pillWidth;
+            patch[`markers[${idx}].zIndex`] = 20;
             patch[`markers[${idx}].calloutText`] = placement.content;
             patch[`markers[${idx}].calloutWidth`] = w;
             patch[`markers[${idx}].customCallout`] = {
@@ -874,6 +919,7 @@ Page({
         }
         for (let i = 0; i < exiting.length; i += 1) {
           const idx = exiting[i].idx;
+          patch[`markers[${idx}].zIndex`] = 1;
           patch[`markers[${idx}].calloutOpacity`] = 0;
           patch[`markers[${idx}].customCallout`] = {
             display: "BYCLICK",
@@ -939,17 +985,23 @@ Page({
         this._animTimer = setTimeout(tick, stepMs);
       } else {
         this._animTimer = null;
-        this._isAnimating = false;
         if (shouldAnimateScale) {
           this._pendingCalibrationPropScale = targetScale;
         }
+        // Keep _isAnimating=true during the 160ms settle window so Step 28's own
+        // regionchange 'end' event cannot trigger competing duplicate syncPinLabels() calls.
         this._postGlideTimer = setTimeout(() => {
           this._postGlideTimer = null;
-          if (this._isAnimating || this._isUserGesturing) {
+          if (animId !== this._animSeq) {
+            return;
+          }
+          this._isAnimating = false;
+          this._lastGlideEndAt = Date.now();
+          if (this._isUserGesturing) {
             return;
           }
           this.readLiveCamera().then(cam => {
-            if (this._isAnimating || this._isUserGesturing) {
+            if (animId !== this._animSeq || this._isAnimating || this._isUserGesturing) {
               return;
             }
             if (shouldAnimateScale && this._pendingCalibrationPropScale === targetScale) {
@@ -966,7 +1018,7 @@ Page({
             }
             this.syncPinLabels(cam.scale, this._region);
           });
-        }, 120);
+        }, 160);
       }
     };
 
@@ -1005,10 +1057,11 @@ Page({
       let calloutOpacity;
 
       if (isSelected) {
+        const activePos = this._activeCalloutPlacement || { anchorX: 0, anchorY: -4 };
         customCallout = {
           display: "ALWAYS",
-          anchorX: 0,
-          anchorY: -4
+          anchorX: activePos.anchorX,
+          anchorY: activePos.anchorY
         };
         calloutText = `${place.symbol} ${place.name}`;
         calloutWidth = estimateLabelSize(calloutText, true).pillWidth;
@@ -1040,6 +1093,7 @@ Page({
         title: place.name,
         width: isSelected ? 34 : 24,
         height: isSelected ? 34 : 24,
+        zIndex: isSelected ? 999 : (showSidePill ? 20 : 1),
         isSelected,
         calloutText,
         calloutWidth,
@@ -1056,7 +1110,8 @@ Page({
     }
 
     const applyClear = liveCam => {
-      if (!this.data.selectedPlace) {
+      const prevSelected = this.data.selectedPlace;
+      if (!prevSelected) {
         return;
       }
       if (liveCam) {
@@ -1069,29 +1124,51 @@ Page({
           this._region = liveCam.region;
         }
       }
+      const hadPendingFade = Boolean(this._labelAnimTimer) || this._labelFadeDirty;
       this.stopLabelAnimation();
-      this._labelFadeDirty = false;
-      const prevRef = this._labelPlacements || {};
+      this._labelFadeDirty = hadPendingFade;
+      this._activeCalloutPlacement = null;
+
+      const prevKey = String(prevSelected.markerId);
+      const nextPlacements = { ...(this._labelPlacements || {}) };
+      delete nextPlacements[prevKey];
+      this._labelPlacements = nextPlacements;
+      this._targetLabelPlacements = nextPlacements;
+
       const nextLayout = computePinLabelLayout(this.data.mappedPlaces, {
         scale: this._camera.scale,
         region: this._region,
         viewport: this._viewport,
         activeMarkerId: -1,
         hasSheet: false,
-        prevLayout: prevRef
+        prevLayout: nextPlacements
       });
+
       const payload = {
         selectedPlace: null,
-        selectedIsFavorited: false,
-        markers: this.buildMarkers(this.data.mappedPlaces, -1)
+        selectedIsFavorited: false
       };
+      const markers = this.data.markers || [];
+      const prevIdx = markers.findIndex(m => m.id === prevSelected.markerId);
+      if (prevIdx >= 0) {
+        payload[`markers[${prevIdx}].width`] = 24;
+        payload[`markers[${prevIdx}].height`] = 24;
+        payload[`markers[${prevIdx}].zIndex`] = 1;
+        payload[`markers[${prevIdx}].isSelected`] = false;
+        payload[`markers[${prevIdx}].calloutOpacity`] = 0;
+        payload[`markers[${prevIdx}].customCallout`] = {
+          display: "BYCLICK",
+          anchorX: 0,
+          anchorY: -4
+        };
+      }
       if (liveCam) {
         payload.centerLat = liveCam.latitude;
         payload.centerLng = liveCam.longitude;
         payload.scale = liveCam.scale;
       }
       this.setData(payload, () => {
-        if (!areLayoutsEqual(prevRef, nextLayout)) {
+        if (this._labelFadeDirty || !areLayoutsEqual(nextPlacements, nextLayout)) {
           this.animatePinLabelsTo(nextLayout, -1);
         }
       });
@@ -1128,16 +1205,18 @@ Page({
     this._lastMarkerSelectAt = Date.now();
     this.clearBlankTapTimer();
 
-    if (allowToggle && this.data.selectedPlace && this.data.selectedPlace.markerId === markerId) {
+    const prevSelected = this.data.selectedPlace;
+    if (allowToggle && prevSelected && prevSelected.markerId === markerId) {
       this.clearSelection();
       return;
     }
 
     const wasAnimating = this._isAnimating;
+    const hadPendingFade = Boolean(this._labelAnimTimer) || this._labelFadeDirty;
     this.stopCameraAnimation();
     this.stopLabelAnimation();
     this.clearRegionSyncTimers();
-    this._labelFadeDirty = false;
+    this._labelFadeDirty = hadPendingFade;
     this._isAnimating = true;
     const animId = this._animSeq;
 
@@ -1161,16 +1240,73 @@ Page({
       }
     }
 
-    const markers = this.buildMarkers(this.data.mappedPlaces, place.markerId);
-    this.setData({
+    // Predict the destination viewport at scale 15 so the active blue pill immediately
+    // opens on its collision-free side (TOP/RIGHT/LEFT/BOTTOM) without jumping later.
+    const destRegion = estimateRegionForCenter(
+      place.mapLatitude,
+      place.mapLongitude,
+      15,
+      this._viewport,
+      this._scaleCalibration
+    ) || this._region;
+    const activePlacement = computeActiveCalloutPlacement(this.data.mappedPlaces, place, {
+      scale: 15,
+      region: destRegion,
+      viewport: this._viewport,
+      hasSheet: true
+    });
+    this._activeCalloutPlacement = activePlacement;
+
+    // Surgically update ONLY the previously selected marker and newly selected marker
+    // so neighboring markers' side pills NEVER rebuild or flicker on iOS!
+    const nextPlacements = { ...(this._labelPlacements || {}) };
+    if (prevSelected) {
+      delete nextPlacements[String(prevSelected.markerId)];
+    }
+    delete nextPlacements[String(place.markerId)];
+    this._labelPlacements = nextPlacements;
+    this._targetLabelPlacements = nextPlacements;
+
+    const markers = this.data.markers || [];
+    const prevIdx = prevSelected ? markers.findIndex(m => m.id === prevSelected.markerId) : -1;
+    const nextIdx = markers.findIndex(m => m.id === place.markerId);
+    const patch = {
       selectedPlace: place,
       selectedIsFavorited: isFavorite(place.id),
-      markers,
       centerLat: this._camera.latitude,
       centerLng: this._camera.longitude,
       scale: this._camera.scale
-    });
+    };
 
+    if (prevIdx >= 0 && prevIdx !== nextIdx) {
+      patch[`markers[${prevIdx}].width`] = 24;
+      patch[`markers[${prevIdx}].height`] = 24;
+      patch[`markers[${prevIdx}].zIndex`] = 1;
+      patch[`markers[${prevIdx}].isSelected`] = false;
+      patch[`markers[${prevIdx}].calloutOpacity`] = 0;
+      patch[`markers[${prevIdx}].customCallout`] = {
+        display: "BYCLICK",
+        anchorX: 0,
+        anchorY: -4
+      };
+    }
+
+    if (nextIdx >= 0) {
+      patch[`markers[${nextIdx}].width`] = 34;
+      patch[`markers[${nextIdx}].height`] = 34;
+      patch[`markers[${nextIdx}].zIndex`] = 999;
+      patch[`markers[${nextIdx}].isSelected`] = true;
+      patch[`markers[${nextIdx}].calloutText`] = activePlacement.text;
+      patch[`markers[${nextIdx}].calloutWidth`] = activePlacement.width;
+      patch[`markers[${nextIdx}].calloutOpacity`] = 1;
+      patch[`markers[${nextIdx}].customCallout`] = {
+        display: "ALWAYS",
+        anchorX: activePlacement.anchorX,
+        anchorY: activePlacement.anchorY
+      };
+    }
+
+    this.setData(patch);
     this.runJsCameraGlide(place.mapLatitude, place.mapLongitude, 15, animId);
   },
 

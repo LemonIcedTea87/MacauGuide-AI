@@ -74,6 +74,35 @@ function mercatorNormY(lat) {
   return 0.5 - Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI);
 }
 
+function invMercatorLat(normY) {
+  const clampedY = Math.max(0.0001, Math.min(0.9999, normY));
+  return (Math.atan(Math.sinh(Math.PI * (1 - 2 * clampedY))) * 180) / Math.PI;
+}
+
+function estimateRegionForCenter(centerLat, centerLng, scale, viewport, calibration) {
+  const width = viewport && viewport.width > 0 ? viewport.width : 375;
+  const height = viewport && viewport.height > 0 ? viewport.height : 640;
+  const lngSpan = calibration && typeof calibration.regionScaleConst === "number"
+    ? width * Math.pow(2, calibration.regionScaleConst - scale)
+    : (360 * width) / (128 * Math.pow(2, scale));
+  if (!Number.isFinite(lngSpan) || lngSpan <= 1e-6 || lngSpan >= 180) {
+    return null;
+  }
+  const halfLng = lngSpan / 2;
+  const centerY = mercatorNormY(centerLat);
+  const halfNormY = ((lngSpan / 360) * (height / width)) / 2;
+  return {
+    southwest: {
+      latitude: invMercatorLat(centerY + halfNormY),
+      longitude: centerLng - halfLng
+    },
+    northeast: {
+      latitude: invMercatorLat(centerY - halfNormY),
+      longitude: centerLng + halfLng
+    }
+  };
+}
+
 function projectMercatorFallbackPx(lat, lng, scale) {
   // Calibrated to Tencent Map logical screen pt (~128 * 2^scale world width).
   const worldPt = 128 * Math.pow(2, scale);
@@ -196,6 +225,160 @@ function fitsInsideViewport(rect, bounds) {
   );
 }
 
+function buildActiveCalloutCandidates(px, py, pillWidth, pillHeight) {
+  const halfW = Math.ceil(pillWidth / 2);
+  const sideGapX = 20; // Selected marker half-width (17px) + 3px clearance
+  return [
+    {
+      side: "top",
+      anchorX: 0,
+      anchorY: -4,
+      rect: {
+        x1: px - halfW,
+        y1: py - 34 - 4 - pillHeight,
+        x2: px + halfW,
+        y2: py - 38
+      }
+    },
+    {
+      side: "right",
+      anchorX: halfW + sideGapX,
+      anchorY: 25,
+      rect: {
+        x1: px + sideGapX,
+        y1: py - 34 + 25 - pillHeight,
+        x2: px + sideGapX + pillWidth,
+        y2: py - 34 + 25
+      }
+    },
+    {
+      side: "left",
+      anchorX: -(halfW + sideGapX),
+      anchorY: 25,
+      rect: {
+        x1: px - sideGapX - pillWidth,
+        y1: py - 34 + 25 - pillHeight,
+        x2: px - sideGapX,
+        y2: py - 34 + 25
+      }
+    },
+    {
+      side: "bottom",
+      anchorX: 0,
+      anchorY: 66,
+      rect: {
+        x1: px - halfW,
+        y1: py + 4,
+        x2: px + halfW,
+        y2: py + 4 + pillHeight
+      }
+    }
+  ];
+}
+
+function computeActiveCalloutPlacement(mappedPlaces, activePlace, options) {
+  const calloutText = `${activePlace.symbol || ""} ${activePlace.name || ""}`.trim();
+  const { pillWidth, height } = estimateLabelSize(calloutText, true);
+  const fallback = {
+    side: "top",
+    anchorX: 0,
+    anchorY: -4,
+    width: pillWidth,
+    text: calloutText,
+    rect: null
+  };
+
+  if (!Array.isArray(mappedPlaces) || mappedPlaces.length === 0 || !activePlace) {
+    return fallback;
+  }
+
+  const opts = options || {};
+  const scale = typeof opts.scale === "number" ? opts.scale : 15;
+  const region = opts.region || null;
+  const viewport = opts.viewport || null;
+  const hasSheet = opts.hasSheet !== false;
+
+  const hasExactScreenBounds = Boolean(
+    region && region.southwest && region.northeast && viewport && viewport.width > 0 && viewport.height > 0
+  );
+  const bounds = hasExactScreenBounds
+    ? {
+      minX: SCREEN_EDGE_EXIT,
+      maxX: viewport.width - SCREEN_EDGE_EXIT,
+      minY: 92,
+      maxY: Math.max(140, viewport.height - (hasSheet ? 250 : 72))
+    }
+    : null;
+
+  const activePos = projectToScreenPx(activePlace.mapLatitude, activePlace.mapLongitude, scale, region, viewport);
+  const otherPinRects = [];
+  for (let i = 0; i < mappedPlaces.length; i += 1) {
+    const p = mappedPlaces[i];
+    if (p.markerId === activePlace.markerId) {
+      continue;
+    }
+    const pos = projectToScreenPx(p.mapLatitude, p.mapLongitude, scale, region, viewport);
+    if (
+      hasExactScreenBounds &&
+      (pos.x < -60 || pos.x > viewport.width + 60 || pos.y < -60 || pos.y > viewport.height + 60)
+    ) {
+      continue;
+    }
+    otherPinRects.push({
+      isPin: true,
+      ownerMarkerId: p.markerId,
+      x1: pos.x - 14,
+      y1: pos.y - 30,
+      x2: pos.x + 14,
+      y2: pos.y + 2
+    });
+  }
+
+  const candidates = buildActiveCalloutCandidates(activePos.x, activePos.y, pillWidth, height);
+  let best = null;
+  let bestScore = Infinity;
+
+  for (let i = 0; i < candidates.length; i += 1) {
+    const c = candidates[i];
+    const inBounds = fitsInsideViewport(c.rect, bounds);
+    let overlaps = 0;
+    for (let j = 0; j < otherPinRects.length; j += 1) {
+      if (rectsOverlap(c.rect, otherPinRects[j], 3)) {
+        overlaps += 1;
+      }
+    }
+
+    if (inBounds && overlaps === 0) {
+      return {
+        side: c.side,
+        anchorX: c.anchorX,
+        anchorY: c.anchorY,
+        width: pillWidth,
+        text: calloutText,
+        rect: c.rect
+      };
+    }
+
+    // Score prefers in-bounds first, then fewest pin overlaps, then TOP > RIGHT > LEFT > BOTTOM.
+    const score = (inBounds ? 0 : 100) + overlaps * 10 + i * 0.1;
+    if (score < bestScore) {
+      bestScore = score;
+      best = c;
+    }
+  }
+
+  return best
+    ? {
+      side: best.side,
+      anchorX: best.anchorX,
+      anchorY: best.anchorY,
+      width: pillWidth,
+      text: calloutText,
+      rect: best.rect
+    }
+    : fallback;
+}
+
 function computePinLabelLayout(mappedPlaces, options) {
   const scale = Number(options && options.scale);
   const activeMarkerId = options && options.activeMarkerId !== undefined ? options.activeMarkerId : -1;
@@ -250,33 +433,43 @@ function computePinLabelLayout(mappedPlaces, options) {
     )
     : projected;
 
-  // 1. Reserve EVERY visible pin's visual head hitbox so no label covers a neighbor's pin,
-  //    without over-inflating pin bounds into nearby free space on the opposite side.
+  // 1. Reserve EVERY visible pin's visual head hitbox so no label covers a neighbor's pin
+  //    on iOS/Android (sized to match native red teardrop pins including shadow margin).
   const occupiedRects = visibleProjected.map(({ place, px, py }) => {
     const isSelected = place.markerId === activeMarkerId;
-    const halfW = isSelected ? 16 : 11;
-    const topH = isSelected ? 34 : 23;
+    const halfW = isSelected ? 19 : 14;
+    const topH = isSelected ? 38 : 30;
     return {
       isPin: true,
       ownerMarkerId: place.markerId,
       x1: px - halfW,
       y1: py - topH,
       x2: px + halfW,
-      y2: py + 1
+      y2: py + 2
     };
   });
 
-  // 2. Reserve the active marker's bold pill above its pin.
+  // 2. Reserve the active marker's bold pill in its actual chosen side (TOP/RIGHT/LEFT/BOTTOM).
   const activeEntry = visibleProjected.find(item => item.place.markerId === activeMarkerId);
   if (activeEntry) {
-    const calloutSize = estimateLabelSize(`${activeEntry.place.symbol || ""} ${activeEntry.place.name || ""}`, true);
-    const halfCallout = Math.ceil(calloutSize.pillWidth / 2);
-    occupiedRects.push({
-      x1: activeEntry.px - halfCallout,
-      y1: activeEntry.py - 70,
-      x2: activeEntry.px + halfCallout,
-      y2: activeEntry.py - 34
+    const activePlacement = opts.activePlacement || computeActiveCalloutPlacement(mappedPlaces, activeEntry.place, {
+      scale,
+      region,
+      viewport,
+      hasSheet
     });
+    if (activePlacement && activePlacement.rect) {
+      occupiedRects.push(activePlacement.rect);
+    } else {
+      const calloutSize = estimateLabelSize(`${activeEntry.place.symbol || ""} ${activeEntry.place.name || ""}`, true);
+      const halfCallout = Math.ceil(calloutSize.pillWidth / 2);
+      occupiedRects.push({
+        x1: activeEntry.px - halfCallout,
+        y1: activeEntry.py - 70,
+        x2: activeEntry.px + halfCallout,
+        y2: activeEntry.py - 34
+      });
+    }
   }
 
   // 3. Sort visible places by landmark importance (Tier 1 icons/hubs first, then Tier 2, then Tier 3)
@@ -445,6 +638,8 @@ function derivePropScale(region, viewportWidth, rawScale, calibration, fallbackS
 
 module.exports = {
   computePinLabelLayout,
+  computeActiveCalloutPlacement,
+  estimateRegionForCenter,
   estimateLabelSize,
   getPlacePriority,
   areLayoutsEqual,
