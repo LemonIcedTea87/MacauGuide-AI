@@ -255,6 +255,128 @@ function openNavigationMenu({ mapCtx, mapCoords, place, messages }) {
   });
 }
 
+const USER_LOCATION_CACHE_TTL_MS = 30000;
+let cachedUserLocation = null;
+
+function formatDistanceShort(meters, lang) {
+  const num = Number(meters);
+  if (!Number.isFinite(num) || num < 0) {
+    return "";
+  }
+  if (num < 1000) {
+    const rounded = num < 50 ? Math.max(10, Math.round(num)) : Math.round(num / 10) * 10;
+    if (lang === "en") return `~${rounded} m`;
+    if (lang === "pt") return `~${rounded} m`;
+    return `約 ${rounded} 公尺`;
+  }
+  const km = num >= 10000 ? (num / 1000).toFixed(1) : (num / 1000).toFixed(2);
+  if (lang === "en") return `~${km} km`;
+  if (lang === "pt") return `~${km} km`;
+  return `約 ${km} 公里`;
+}
+
+function requestWxLocation(type, timeoutMs) {
+  return new Promise(resolve => {
+    if (typeof wx === "undefined" || typeof wx.getLocation !== "function") {
+      resolve(null);
+      return;
+    }
+
+    let settled = false;
+    const finish = val => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(val);
+    };
+
+    const timer = setTimeout(() => finish(null), timeoutMs || 3000);
+
+    try {
+      wx.getLocation({
+        type,
+        success(res) {
+          const lat = Number(res && res.latitude);
+          const lng = Number(res && res.longitude);
+          if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+            finish(null);
+            return;
+          }
+          if (type === "gcj02") {
+            const converted = gcj02ToWgs84(lat, lng);
+            finish({ latitude: converted.latitude, longitude: converted.longitude });
+            return;
+          }
+          finish({
+            latitude: Number(lat.toFixed(6)),
+            longitude: Number(lng.toFixed(6))
+          });
+        },
+        fail() {
+          finish(null);
+        }
+      });
+    } catch {
+      finish(null);
+    }
+  });
+}
+
+function isLocationAuthorizedSilently() {
+  return new Promise(resolve => {
+    if (typeof wx === "undefined" || typeof wx.getSetting !== "function") {
+      resolve(false);
+      return;
+    }
+    try {
+      wx.getSetting({
+        success(res) {
+          resolve(Boolean(res && res.authSetting && res.authSetting["scope.userLocation"]));
+        },
+        fail() {
+          resolve(false);
+        }
+      });
+    } catch {
+      resolve(false);
+    }
+  });
+}
+
+async function getCurrentUserWgs84Location(options) {
+  const promptIfNeeded = Boolean(options && options.promptIfNeeded);
+  const maxAgeMs = (options && options.maxAgeMs) || USER_LOCATION_CACHE_TTL_MS;
+
+  if (cachedUserLocation && (Date.now() - cachedUserLocation.ts) < maxAgeMs) {
+    return {
+      latitude: cachedUserLocation.latitude,
+      longitude: cachedUserLocation.longitude
+    };
+  }
+
+  if (!promptIfNeeded) {
+    const authorized = await isLocationAuthorizedSilently();
+    if (!authorized) {
+      return null;
+    }
+  }
+
+  let coords = await requestWxLocation("wgs84", 3000);
+  if (!coords) {
+    coords = await requestWxLocation("gcj02", 2500);
+  }
+
+  if (coords) {
+    cachedUserLocation = {
+      latitude: coords.latitude,
+      longitude: coords.longitude,
+      ts: Date.now()
+    };
+  }
+
+  return coords;
+}
+
 module.exports = {
   toWeChatMapCoords,
   toWgs84Coords,
@@ -264,5 +386,7 @@ module.exports = {
   openWeChatMapPreview,
   openNativeMapApp,
   copyGoogleMapsLink,
-  openNavigationMenu
+  openNavigationMenu,
+  formatDistanceShort,
+  getCurrentUserWgs84Location
 };

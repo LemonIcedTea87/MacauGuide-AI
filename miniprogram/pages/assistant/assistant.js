@@ -11,6 +11,12 @@ const {
   getThemeState
 } = require("../../services/theme");
 
+const {
+  getCurrentUserWgs84Location
+} = require("../../services/geo");
+
+const PROXIMITY_HINT_PATTERN = /最近|附近|距離|距离|離我|离我|身邊|身边|周圍|周围|周邊|周边|邊間近|邊個近|哪間近|哪家近|哪個近|多遠|多远|幾遠|几远|\b(nearest|closest|nearby|near me|around me|how far|distance|mais proximo|mais proxima|mais perto|perto de mim|distancia)\b/i;
+
 function buildHistoryPayload(messages) {
   const history = [];
 
@@ -247,11 +253,17 @@ Page({
       scrollTarget: aiId
     });
 
+    const wantsProximity = PROXIMITY_HINT_PATTERN.test(trimmed);
+    const userLocation = await getCurrentUserWgs84Location({
+      promptIfNeeded: wantsProximity
+    });
+
     const response = await askAiAssistant({
       query: trimmed,
       audience: this.data.audience,
       lang: this.data.lang,
-      history
+      history,
+      userLocation
     });
 
     const updated = this.data.messages.map(msg => {

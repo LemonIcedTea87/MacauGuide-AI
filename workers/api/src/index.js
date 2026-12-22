@@ -752,6 +752,7 @@ export default {
           catalogPlaces,
           history: parsed.request.history,
           lang: parsed.request.lang,
+          userLocation: parsed.request.userLocation,
           aiBinding: env.AI
         });
 

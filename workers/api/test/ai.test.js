@@ -568,3 +568,83 @@ test("generateGroundedAnswer preserves all 3 DSI venues and passes summaries to 
   assert.equal(semanticRes.sufficientData, false);
   assert.match(resolverPrompt, /專責辦理澳門居民身份證續期/);
 });
+
+test("parseAiSearchBody validates optional userLocation coordinates", () => {
+  const withLoc = parseAiSearchBody({
+    query: "距離我最近的醫院",
+    userLocation: { latitude: 22.1985, longitude: 113.5421 }
+  });
+  assert.equal(withLoc.ok, true);
+  assert.deepEqual(withLoc.request.userLocation, { latitude: 22.1985, longitude: 113.5421 });
+
+  assert.equal(parseAiSearchBody({ query: "最近醫院", userLocation: { latitude: 99, longitude: 113.5 } }).ok, false);
+  assert.equal(parseAiSearchBody({ query: "最近醫院", userLocation: "bad" }).ok, false);
+});
+
+test("rankRelevantPlaces and generateGroundedAnswer sort by GPS distance and inject distance context", async () => {
+  const geoCatalog = PUBLIC_SERVICE_CATALOG.map(place => {
+    if (place.id === "conde_s_januario_hospital") return { ...place, latitude: "22.1937700", longitude: "113.5464700" };
+    if (place.id === "kiang_wu_hospital") return { ...place, latitude: "22.1991400", longitude: "113.5426400" };
+    if (place.id === "macau_union_hospital") return { ...place, latitude: "22.1362100", longitude: "113.5653800" };
+    if (place.id === "ruins_of_st_paul") return { ...place, latitude: "22.1975000", longitude: "113.5405600" };
+    return place;
+  });
+
+  // User near Ruins of St. Paul's -> Kiang Wu Hospital is closest (~280m), then CHCSJ (~730m), then Union (~7.3km).
+  const userNearStPaul = { latitude: 22.1975, longitude: 113.54056 };
+  const rankedPeninsula = rankRelevantPlaces(geoCatalog, "距離我最近的醫院", {
+    userLocation: userNearStPaul
+  });
+  assert.deepEqual(
+    rankedPeninsula.matchedPlaces.map(p => p.id),
+    ["kiang_wu_hospital", "conde_s_januario_hospital", "macau_union_hospital"]
+  );
+  assert.ok(rankedPeninsula.matchedPlaces[0].distanceMeters < 400);
+  assert.ok(rankedPeninsula.matchedPlaces[0].distanceMeters < rankedPeninsula.matchedPlaces[1].distanceMeters);
+
+  // User in Cotai -> Macao Union Hospital is closest!
+  const userInCotai = { latitude: 22.145, longitude: 113.562 };
+  const rankedCotai = rankRelevantPlaces(geoCatalog, "Nearest hospital to me", {
+    userLocation: userInCotai
+  });
+  assert.equal(rankedCotai.matchedPlaces[0].id, "macau_union_hospital");
+
+  // Broad "what's near me?" discovery returns nearest catalog places sorted by distance.
+  const nearbyBroad = rankRelevantPlaces(geoCatalog, "我附近有咩地方？", {
+    userLocation: userNearStPaul
+  });
+  assert.equal(nearbyBroad.matchType, "nearby_discovery");
+  assert.equal(nearbyBroad.matchedPlaces[0].id, "ruins_of_st_paul");
+
+  // Verify grounding prompt receives exact computed distances and returns distanceMeters in matchedPlaces.
+  let capturedUserPrompt = "";
+  const aiRes = await generateGroundedAnswer({
+    query: "距離我最近的醫院",
+    catalogPlaces: geoCatalog,
+    userLocation: userNearStPaul,
+    aiBinding: {
+      async run(_model, input) {
+        capturedUserPrompt = input.messages[1].content;
+        return { response: "距離你最近的醫院是鏡湖醫院（直線距離約 280 公尺），其次是仁伯爵綜合醫院。" };
+      }
+    }
+  });
+  assert.match(capturedUserPrompt, /與使用者目前定位之直線距離/);
+  assert.match(capturedUserPrompt, /已取得使用者即時 GPS 定位/);
+  assert.equal(aiRes.matchedPlaces[0].id, "kiang_wu_hospital");
+  assert.ok(typeof aiRes.matchedPlaces[0].distanceMeters === "number");
+
+  // Without userLocation, prompt explicitly forbids dumping raw coordinates for user to calculate.
+  let noLocPrompt = "";
+  await generateGroundedAnswer({
+    query: "距離我最近的醫院",
+    catalogPlaces: geoCatalog,
+    aiBinding: {
+      async run(_model, input) {
+        noLocPrompt = input.messages[1].content;
+        return { response: "目前未能取得您的定位，無法判斷哪間最近。" };
+      }
+    }
+  });
+  assert.match(noLocPrompt, /切勿輸出原始經緯度叫使用者自行計算/);
+});

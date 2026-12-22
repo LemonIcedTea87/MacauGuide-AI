@@ -129,7 +129,7 @@
                 <text wx:else class="mini-place-symbol">{{place.symbol}}</text>
                 <view class="mini-place-info">
                   <text class="mini-place-name">{{place.name}}</text>
-                  <text class="mini-place-meta">{{place.categoryLabel}} · {{place.district}}</text>
+                  <text class="mini-place-meta">{{place.categoryLabel}} · {{place.district}}{{place.distanceLabel ? ' · ' + place.distanceLabel : ''}}</text>
                 </view>
                 <text class="mini-place-arrow">›</text>
               </view>

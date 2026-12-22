@@ -597,12 +597,17 @@ function getAiModeMeta(mode, sufficientData, lang) {
   return { modeLabel: copy.ai, modeTone: "verified" };
 }
 
+const {
+  formatDistanceShort
+} = require("./geo");
+
 async function askAiAssistant(params) {
   const {
     query = "",
     audience = "all",
     lang,
     history = [],
+    userLocation = null,
     requester,
     baseUrl
   } = params || {};
@@ -628,15 +633,28 @@ async function askAiAssistant(params) {
     }))
     : [];
 
+  const requestData = {
+    query: trimmedQuery,
+    audience,
+    lang: resolvedLang,
+    history: sanitizedHistory
+  };
+
+  if (
+    userLocation &&
+    Number.isFinite(Number(userLocation.latitude)) &&
+    Number.isFinite(Number(userLocation.longitude))
+  ) {
+    requestData.userLocation = {
+      latitude: Number(userLocation.latitude),
+      longitude: Number(userLocation.longitude)
+    };
+  }
+
   const response = await requestJson({
     path: "/api/v1/ai/search",
     method: "POST",
-    data: {
-      query: trimmedQuery,
-      audience,
-      lang: resolvedLang,
-      history: sanitizedHistory
-    },
+    data: requestData,
     timeout: 20000,
     requester,
     baseUrl
@@ -655,7 +673,17 @@ async function askAiAssistant(params) {
   const modeMeta = getAiModeMeta(payload.mode, sufficientData, resolvedLang);
 
   const matchedPlaces = Array.isArray(payload.matchedPlaces)
-    ? payload.matchedPlaces.map(item => normalizePlaceSummary(item, { isDemo: false, lang: resolvedLang }))
+    ? payload.matchedPlaces.map(item => {
+      const normalized = normalizePlaceSummary(item, { isDemo: false, lang: resolvedLang });
+      const distanceMeters = typeof item.distanceMeters === "number" && Number.isFinite(item.distanceMeters)
+        ? item.distanceMeters
+        : null;
+      return {
+        ...normalized,
+        distanceMeters,
+        distanceLabel: distanceMeters !== null ? formatDistanceShort(distanceMeters, resolvedLang) : ""
+      };
+    })
     : [];
 
   const citations = Array.isArray(payload.citations)

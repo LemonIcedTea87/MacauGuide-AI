@@ -298,13 +298,47 @@ export function parseAiSearchBody(body) {
     return langResult;
   }
 
+  let userLocation = null;
+  if (body.userLocation !== undefined && body.userLocation !== null) {
+    if (typeof body.userLocation !== "object" || Array.isArray(body.userLocation)) {
+      return {
+        ok: false,
+        status: 400,
+        message: "userLocation must be an object."
+      };
+    }
+
+    const lat = Number(body.userLocation.latitude);
+    const lng = Number(body.userLocation.longitude);
+    if (
+      !Number.isFinite(lat) ||
+      !Number.isFinite(lng) ||
+      lat < -90 ||
+      lat > 90 ||
+      lng < -180 ||
+      lng > 180
+    ) {
+      return {
+        ok: false,
+        status: 400,
+        message: "userLocation must contain valid latitude and longitude."
+      };
+    }
+
+    userLocation = {
+      latitude: Number(lat.toFixed(6)),
+      longitude: Number(lng.toFixed(6))
+    };
+  }
+
   return {
     ok: true,
     request: {
       query,
       audience: rawAudience,
       lang: langResult.lang,
-      history
+      history,
+      userLocation
     }
   };
 }

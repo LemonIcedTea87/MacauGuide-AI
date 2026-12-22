@@ -900,6 +900,50 @@ test("computeActiveCalloutPlacement keeps active pill fixed above pin and reserv
   assert.equal(interpolateHexColor("#000000", "#FFFFFF", 0.5), "#808080");
 });
 
+test("askAiAssistant forwards userLocation and formats returned distanceMeters", async () => {
+  let sentBody = null;
+  const res = await askAiAssistant({
+    query: "距離我最近的醫院",
+    audience: "all",
+    lang: "zh",
+    userLocation: { latitude: 22.1975, longitude: 113.54056 },
+    requester: mockRequester(opts => {
+      sentBody = opts.data;
+      return {
+        success: {
+          statusCode: 200,
+          data: {
+            ok: true,
+            data: {
+              answer: "最近的是鏡湖醫院。",
+              sufficientData: true,
+              mode: "ai",
+              macauTime: "2026-12-23 03:40",
+              matchedPlaces: [
+                {
+                  id: "kiang_wu_hospital",
+                  name: "鏡湖醫院",
+                  categoryId: "public_service",
+                  categoryLabel: "公共服務",
+                  district: "澳門半島",
+                  dataStatus: "verified",
+                  distanceMeters: 280
+                }
+              ],
+              citations: []
+            }
+          }
+        }
+      };
+    })
+  });
+
+  assert.equal(res.ok, true);
+  assert.deepEqual(sentBody.userLocation, { latitude: 22.1975, longitude: 113.54056 });
+  assert.equal(res.result.matchedPlaces[0].distanceMeters, 280);
+  assert.equal(res.result.matchedPlaces[0].distanceLabel, "約 280 公尺");
+});
+
 test("theme service resolves dark/light page backgrounds without flashing default light", () => {
   const prevWx = globalThis.wx;
   const prevGetApp = globalThis.getApp;

@@ -198,6 +198,50 @@ const SENSOR_KEYWORDS = [
   "movimento"
 ];
 
+const PROXIMITY_KEYWORDS = [
+  "最近",
+  "離我最近",
+  "离我最近",
+  "距離我",
+  "距离我",
+  "離我",
+  "离我",
+  "我附近",
+  "附近",
+  "身邊",
+  "身边",
+  "周圍",
+  "周围",
+  "周邊",
+  "周边",
+  "邊間近",
+  "邊個近",
+  "哪間近",
+  "哪家近",
+  "哪個近",
+  "最近嘅",
+  "最近的",
+  "有多遠",
+  "有多远",
+  "幾遠",
+  "几远",
+  "距離",
+  "距离",
+  "nearest",
+  "closest",
+  "near me",
+  "nearby",
+  "around me",
+  "how far",
+  "distance",
+  "mais proximo",
+  "mais proxima",
+  "mais perto",
+  "perto de mim",
+  "nas proximidades",
+  "distancia"
+];
+
 const FOLLOWUP_PRONOUNS = [
   "那它",
   "它",
@@ -492,6 +536,7 @@ const BROAD_ASCII_STOPWORDS = new Set([
   "place", "places", "attraction", "attractions", "spot", "spots", "sight", "sights",
   "sightseeing", "visit", "visiting", "recommend", "recommended", "recommendation",
   "things", "go", "see", "have", "has", "live", "online", "tourist", "tourists", "resident", "residents",
+  "nearest", "closest", "nearby", "distance", "far", "my",
   // Portuguese question / grammar / time / broad discovery terms
   "os", "as", "um", "uma", "uns", "umas", "de", "do", "da", "dos", "das", "em",
   "no", "na", "nos", "nas", "por", "para", "com", "ou", "que", "qual", "quais",
@@ -500,7 +545,8 @@ const BROAD_ASCII_STOPWORDS = new Set([
   "horario", "horarios", "horas", "hora", "agora", "hoje", "neste", "momento", "ainda",
   "local", "locais", "lugar", "lugares", "atracao", "atracoes", "sitio", "sitios",
   "ponto", "pontos", "visitar", "recomendar", "recomenda", "recomendacoes",
-  "ha", "tem", "algum", "alguma", "alguns", "algumas", "todos", "todas", "turistas", "residentes"
+  "ha", "tem", "algum", "alguma", "alguns", "algumas", "todos", "todas", "turistas", "residentes",
+  "mais", "proximo", "proxima", "perto", "mim", "proximidades", "distancia"
 ]);
 
 const SENSOR_ASCII_TERMS = new Set(
@@ -539,8 +585,70 @@ const GENERIC_QUESTION_BIGRAMS = new Set([
   "休馆", "地址", "在哪", "哪裡", "哪里", "邊度", "边度", "點去", "怎么", "怎麼",
   "請問", "请问", "可以", "有沒有", "有没有", "是否", "提供", "免費", "免费", "星期",
   "週一", "週二", "週三", "週四", "週五", "週六", "週日", "今日", "今天", "晚上",
-  "夜晚", "下午", "上午", "早上", "附近", "服務", "服务", "中心", "資料", "资料"
+  "夜晚", "下午", "上午", "早上", "附近", "最近", "距離", "距离", "離我", "离我", "身邊", "身边", "服務", "服务", "中心", "資料", "资料"
 ]);
+
+export function haversineMeters(lat1, lng1, lat2, lng2) {
+  const toRad = deg => (deg * Math.PI) / 180;
+  const R = 6371000;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+    Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+}
+
+export function formatDistanceLabel(meters, lang = "zh") {
+  if (!Number.isFinite(meters) || meters < 0) {
+    return "";
+  }
+  if (meters < 1000) {
+    const rounded = meters < 50 ? Math.max(10, Math.round(meters)) : Math.round(meters / 10) * 10;
+    if (lang === "en") return `approx. ${rounded} m`;
+    if (lang === "pt") return `cerca de ${rounded} m`;
+    return `約 ${rounded} 公尺`;
+  }
+  const km = meters >= 10000 ? (meters / 1000).toFixed(1) : (meters / 1000).toFixed(2);
+  if (lang === "en") return `approx. ${km} km`;
+  if (lang === "pt") return `cerca de ${km} km`;
+  return `約 ${km} 公里`;
+}
+
+function computePlaceDistanceMeters(place, userLocation) {
+  if (!userLocation || !place) {
+    return null;
+  }
+  if (place.latitude === null || place.latitude === undefined || place.longitude === null || place.longitude === undefined) {
+    return null;
+  }
+  const lat = Number(place.latitude);
+  const lng = Number(place.longitude);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+    return null;
+  }
+  return haversineMeters(userLocation.latitude, userLocation.longitude, lat, lng);
+}
+
+function sortByNearest(places) {
+  return [...places].sort((a, b) => {
+    const da = Number.isFinite(a.distanceMeters) ? a.distanceMeters : Number.POSITIVE_INFINITY;
+    const db = Number.isFinite(b.distanceMeters) ? b.distanceMeters : Number.POSITIVE_INFINITY;
+    return da - db;
+  });
+}
+
+function isProximityQuery(compactQuery, normalizedQuery) {
+  return PROXIMITY_KEYWORDS.some(keyword => {
+    const lower = keyword.toLowerCase();
+    if (/^[a-z0-9\s]+$/i.test(lower)) {
+      const escaped = lower.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return new RegExp(`\\b${escaped}\\b`).test(normalizedQuery);
+    }
+    return compactQuery.includes(lower);
+  });
+}
 
 function isLiveTimeQuery(compactQuery, normalizedQuery) {
   return LIVE_TIME_KEYWORDS.some(keyword =>
@@ -592,7 +700,7 @@ function getLastHistoryPlaceIds(history) {
 }
 
 export function rankRelevantPlaces(places, query, options = {}) {
-  const { history = [], nowDate } = options;
+  const { history = [], nowDate, userLocation = null } = options;
   const typoNormalizedRaw = applyCommonTypoFixes(query);
   const normalizedQuery = normalizeText(typoNormalizedRaw);
   const compactQuery = normalizedQuery.replace(/\s+/g, "");
@@ -602,10 +710,12 @@ export function rankRelevantPlaces(places, query, options = {}) {
   );
   const wantsLiveOpen = isLiveTimeQuery(compactQuery, normalizedQuery);
   const wantsSensor = isSensorQuery(compactQuery, normalizedQuery);
+  const wantsProximity = isProximityQuery(compactQuery, normalizedQuery);
 
   const enrichedPlaces = (places || []).map(place => ({
     ...place,
-    liveStatus: evaluatePlaceLiveStatus(place.openingHours, nowDate)
+    liveStatus: evaluatePlaceLiveStatus(place.openingHours, nowDate),
+    distanceMeters: computePlaceDistanceMeters(place, userLocation)
   }));
 
   const matchedTaskRules = TASK_INTENT_RULES.filter(rule =>
@@ -736,11 +846,15 @@ export function rankRelevantPlaces(places, query, options = {}) {
   }
 
   if (matched.length > 0) {
+    if (wantsProximity && userLocation) {
+      matched = sortByNearest(matched);
+    }
     return {
       matchedPlaces: matched,
       matchType: matchedByFuzzy ? "fuzzy" : "specific",
       wantsLiveOpen,
-      wantsSensor
+      wantsSensor,
+      wantsProximity
     };
   }
 
@@ -750,11 +864,13 @@ export function rankRelevantPlaces(places, query, options = {}) {
     const prevSet = new Set(prevPlaceIds);
     const carried = enrichedPlaces.filter(place => prevSet.has(place.id));
     if (carried.length > 0) {
+      const ordered = wantsProximity && userLocation ? sortByNearest(carried) : carried;
       return {
-        matchedPlaces: carried.slice(0, 5),
+        matchedPlaces: ordered.slice(0, 5),
         matchType: "followup",
         wantsLiveOpen,
-        wantsSensor
+        wantsSensor,
+        wantsProximity
       };
     }
   }
@@ -775,13 +891,37 @@ export function rankRelevantPlaces(places, query, options = {}) {
           matchedPlaces: sensorPlaces.slice(0, 6),
           matchType: "sensor_discovery",
           wantsLiveOpen,
-          wantsSensor: true
+          wantsSensor: true,
+          wantsProximity
         };
       }
     }
   }
 
   const unknownBroadTokens = getUnknownAsciiTokens(asciiTokens);
+
+  // Broad "what's near me?" discovery when userLocation is provided without naming an uncatalogued place.
+  if (wantsProximity && userLocation && unknownBroadTokens.length === 0 && enrichedPlaces.length > 0) {
+    const cjkRemainder = getCjkRemainder(
+      compactQuery,
+      [...DISCOVERY_KEYWORDS, ...GENERIC_QUESTION_BIGRAMS, ...LIVE_TIME_KEYWORDS, ...PROXIMITY_KEYWORDS],
+      /[的嗎吗呢呀啦啊喔吧好玩去仲還还開开著着緊紧邊边啲些有我係喺個間家]/g
+    );
+
+    if (cjkRemainder.length <= 2) {
+      const candidates = wantsLiveOpen
+        ? enrichedPlaces.filter(place => place.liveStatus.isOpen === true && Number.isFinite(place.distanceMeters))
+        : enrichedPlaces.filter(place => Number.isFinite(place.distanceMeters));
+      const nearby = sortByNearest(candidates.length > 0 ? candidates : enrichedPlaces);
+      return {
+        matchedPlaces: nearby.slice(0, 6),
+        matchType: "nearby_discovery",
+        wantsLiveOpen,
+        wantsSensor,
+        wantsProximity: true
+      };
+    }
+  }
 
   // Broad "what's open right now?" query without naming an uncatalogued place (zh / en / pt).
   if (wantsLiveOpen && unknownBroadTokens.length === 0 && enrichedPlaces.length > 0) {
@@ -793,11 +933,14 @@ export function rankRelevantPlaces(places, query, options = {}) {
 
     if (cjkRemainder.length <= 2) {
       const openNowPlaces = enrichedPlaces.filter(place => place.liveStatus.isOpen === true);
+      const base = openNowPlaces.length > 0 ? openNowPlaces : enrichedPlaces;
+      const ordered = wantsProximity && userLocation ? sortByNearest(base) : base;
       return {
-        matchedPlaces: (openNowPlaces.length > 0 ? openNowPlaces : enrichedPlaces).slice(0, 8),
+        matchedPlaces: ordered.slice(0, 8),
         matchType: "live_open_discovery",
         wantsLiveOpen: true,
-        wantsSensor
+        wantsSensor,
+        wantsProximity
       };
     }
   }
@@ -814,11 +957,13 @@ export function rankRelevantPlaces(places, query, options = {}) {
     );
 
     if (cjkRemainder.length <= 2) {
+      const ordered = wantsProximity && userLocation ? sortByNearest(enrichedPlaces) : enrichedPlaces;
       return {
-        matchedPlaces: enrichedPlaces.slice(0, 6),
+        matchedPlaces: ordered.slice(0, 6),
         matchType: "discovery",
         wantsLiveOpen,
-        wantsSensor
+        wantsSensor,
+        wantsProximity
       };
     }
   }
@@ -827,7 +972,8 @@ export function rankRelevantPlaces(places, query, options = {}) {
     matchedPlaces: [],
     matchType: "none",
     wantsLiveOpen,
-    wantsSensor
+    wantsSensor,
+    wantsProximity
   };
 }
 
@@ -895,18 +1041,23 @@ function summarizeTelemetry(liveTelemetry) {
   return `${metrics.join("、") || "在線連線中"}（${ageText}；節點：${liveTelemetry.deviceName}；來源：${modeLabel}）`;
 }
 
-function formatGroundingContext(places) {
+function formatGroundingContext(places, options = {}) {
+  const { userLocation = null, lang = "zh" } = options;
   return places
     .map((p, index) => {
       const sources = (p.fieldSources || [])
         .map(s => `${s.fieldKey}=${s.sourceName}(${s.publisher || ""}${s.checkedAt ? `, ${String(s.checkedAt).slice(0, 10)}` : ""})`)
         .join("；");
+      const distanceLine = userLocation && Number.isFinite(p.distanceMeters)
+        ? `- 與使用者目前定位之直線距離：${formatDistanceLabel(p.distanceMeters, lang)}（${p.distanceMeters} 公尺）`
+        : null;
 
       return [
         `[${index + 1}] ${p.name}（ID: ${p.id}）`,
         `- 類別：${p.categoryLabel}｜地區：${p.district || "澳門"}｜對象：${p.audience}`,
         `- 核實狀態：${p.dataStatus}${p.lastVerifiedAt ? `（核實日期：${String(p.lastVerifiedAt).slice(0, 10)}）` : ""}`,
         `- 地址：${p.address || "尚未提供"}`,
+        distanceLine,
         `- 目前即時開放狀態：${p.liveStatus ? p.liveStatus.summary : "尚未核實"}`,
         `- 現場開源硬體感測數據：${summarizeTelemetry(p.liveTelemetry)}`,
         `- 簡介與介紹：${p.description || p.summary || "尚未提供"}`,
@@ -914,7 +1065,7 @@ function formatGroundingContext(places) {
         `- 設施資訊：${summarizeFacilities(p.facilities)}`,
         `- 座標：${p.latitude !== null && p.longitude !== null ? `${p.latitude}, ${p.longitude} (${p.coordinateSystem})` : "尚未核實"}`,
         `- 官方來源：${sources || "尚未提供"}`
-      ].join("\n");
+      ].filter(Boolean).join("\n");
     })
     .join("\n\n");
 }
@@ -975,13 +1126,17 @@ export function toPlaceCardSummary(place) {
     sourcedFieldCount: fieldKeys.size,
     verifiedFieldCount: verifiedKeys.size,
     hasHardwareNode: Boolean(place.liveTelemetry),
-    hardwareOnline: Boolean(place.liveTelemetry && place.liveTelemetry.isOnline)
+    hardwareOnline: Boolean(place.liveTelemetry && place.liveTelemetry.isOnline),
+    distanceMeters: Number.isFinite(place.distanceMeters) ? place.distanceMeters : null
   };
 }
 
 export function buildDeterministicGroundedAnswer(matchedPlaces, lang = "zh") {
   const lines = matchedPlaces.slice(0, 3).map(place => {
-    const parts = [`【${place.name}】（${place.categoryLabel} · ${place.district || "Macao"}）`];
+    const distPart = Number.isFinite(place.distanceMeters)
+      ? ` · ${formatDistanceLabel(place.distanceMeters, lang)}`
+      : "";
+    const parts = [`【${place.name}】（${place.categoryLabel} · ${place.district || "Macao"}${distPart}）`];
     if (place.address) {
       const addrPrefix = lang === "en" ? "Address: " : (lang === "pt" ? "Morada: " : "地址：");
       parts.push(`${addrPrefix}${place.address}`);
@@ -1113,7 +1268,7 @@ function filterPlacesMentionedInAnswer(places, answerText) {
     .map(item => item.place);
 }
 
-async function resolvePlacesWithAi({ query, catalogPlaces, nowDate, aiBinding }) {
+async function resolvePlacesWithAi({ query, catalogPlaces, nowDate, userLocation = null, aiBinding }) {
   if (!aiBinding || typeof aiBinding.run !== "function" || !Array.isArray(catalogPlaces) || catalogPlaces.length === 0) {
     return [];
   }
@@ -1170,7 +1325,8 @@ async function resolvePlacesWithAi({ query, catalogPlaces, nowDate, aiBinding })
         const place = byId.get(id);
         resolved.push({
           ...place,
-          liveStatus: evaluatePlaceLiveStatus(place.openingHours, nowDate)
+          liveStatus: evaluatePlaceLiveStatus(place.openingHours, nowDate),
+          distanceMeters: computePlaceDistanceMeters(place, userLocation)
         });
         if (resolved.length >= 3) {
           break;
@@ -1185,12 +1341,13 @@ async function resolvePlacesWithAi({ query, catalogPlaces, nowDate, aiBinding })
   }
 }
 
-export async function generateGroundedAnswer({ query, catalogPlaces, history = [], nowDate, aiBinding, lang = "zh" }) {
+export async function generateGroundedAnswer({ query, catalogPlaces, history = [], nowDate, userLocation = null, aiBinding, lang = "zh" }) {
   const macauNow = getMacauNow(nowDate, lang);
   const disclaimer = getDisclaimer(lang);
-  let { matchedPlaces, matchType, wantsLiveOpen, wantsSensor } = rankRelevantPlaces(catalogPlaces, query, {
+  let { matchedPlaces, matchType, wantsLiveOpen, wantsSensor, wantsProximity } = rankRelevantPlaces(catalogPlaces, query, {
     history,
-    nowDate
+    nowDate,
+    userLocation
   });
 
   if (matchedPlaces.length === 0 && aiBinding && typeof aiBinding.run === "function") {
@@ -1198,10 +1355,11 @@ export async function generateGroundedAnswer({ query, catalogPlaces, history = [
       query,
       catalogPlaces,
       nowDate,
+      userLocation,
       aiBinding
     });
     if (aiResolved.length > 0) {
-      matchedPlaces = aiResolved;
+      matchedPlaces = wantsProximity && userLocation ? sortByNearest(aiResolved) : aiResolved;
       matchType = "ai_fuzzy";
     }
   }
@@ -1247,8 +1405,9 @@ export async function generateGroundedAnswer({ query, catalogPlaces, history = [
     "2. 若使用者問到「現在／而家是否開放」或即時狀態，請嚴格依據每筆地點的「目前即時開放狀態」與目前澳門時間回答，切勿自行估算錯誤。",
     "3. 若使用者問到現場溫度、濕度或人流，只能依據「現場開源硬體感測數據」回答；若顯示未部署或離線，必須明確說明目前沒有即時感測數據，絕不可猜測；若標註為「開發模擬節點測試數據」，須如實說明其為測試模擬數據。",
     "4. 若使用者問到「在哪裡辦理／更換／申請某項服務」（例如更換澳門居民身份證、特區護照、急診、寄件等），請條理分明地列出資料中所有適用的已核實地點（含正式名稱、地址、辦公時間），以及資料內有記載的官方網上或自助辦理渠道（如「一戶通」、政府 24 小時自助辦證機等）；但絕不可補充資料中未記載的收費、電話、文件清單或未列出的地點。",
-    "5. 若使用者問到資料中未涵蓋的細節（例如設施標示為「尚未核實」或「未知」，或座標尚未核實），請明確告知「目前資料尚未核實／暫無官方紀錄」，切勿猜測。",
-    languageDirective.replace(/^5\./, "6.")
+    "5. 若使用者問到「最近／附近／距離我」，且資料中已提供「與使用者目前定位之直線距離」，請直接以第 1 筆最近地點作為首選回答，明確標出直線距離、地址與目前開放狀態，並可依距離順序列出其他鄰近備選；若沒有提供定位距離，請直接簡潔說明目前尚未取得定位而無法計算最近地點，再列出符合條件的地點與地址——除非使用者明確詢問經緯度，否則切勿傾倒原始經緯度數字要使用者自行計算！",
+    "6. 若使用者問到資料中未涵蓋的細節（例如設施標示為「尚未核實」或「未知」，或座標尚未核實），請明確告知「目前資料尚未核實／暫無官方紀錄」，切勿猜測。",
+    languageDirective.replace(/^5\./, "7.")
   ].join("\n");
 
   const historyMessages = (history || [])
@@ -1258,16 +1417,23 @@ export async function generateGroundedAnswer({ query, catalogPlaces, history = [
       content: item.content
     }));
 
+  const proximityHint = wantsProximity
+    ? (userLocation
+      ? "（提示：系統已取得使用者即時 GPS 定位並依直線距離由近至遠排序，[1] 即為距離使用者最近的地點；請直接指出最近地點與直線距離，切勿輸出原始經緯度要使用者自行判斷。）"
+      : "（提示：使用者正詢問最近／附近地點，但系統目前未能取得使用者的定位座標；請簡潔告知未能取得定位無法判斷最近，並直接列出候選地點與地址，切勿輸出原始經緯度叫使用者自行計算。）")
+    : "";
+
   const userPrompt = [
     `使用者問題：${query}`,
     (matchType === "fuzzy" || matchType === "ai_fuzzy")
       ? "（提示：使用者輸入可能含錯字、同音字或口語別稱，系統已推斷最接近的官方核實地點；請在回答開頭自然確認該正式地點名稱後，嚴格依據官方資料回答。）"
       : "",
+    proximityHint,
     wantsLiveOpen ? `（提示：使用者正詢問目前澳門時間 ${macauNow.timeString} 的即時開放狀態）` : "",
     wantsSensor ? "（提示：使用者正詢問現場溫濕度、人流或硬體感測數據，請嚴格依據「現場開源硬體感測數據」欄位作答）" : "",
     "",
     "已核實官方地點資料：",
-    formatGroundingContext(matchedPlaces)
+    formatGroundingContext(matchedPlaces, { userLocation, lang })
   ].filter(Boolean).join("\n");
 
   try {
