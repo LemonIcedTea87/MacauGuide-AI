@@ -6,7 +6,8 @@ const PIN_LABEL_MIN_SCALE = 14;
 const PIN_CLEARANCE_X = 15; // Pin radius (12px) + 3px snug gap so pill hugs pin without covering it
 const PIN_SIDE_ANCHOR_Y = 18; // Aligns 24px tall pill horizontally level with pin head on iOS/Android
 const COLLISION_PAD = 6;
-const SCREEN_EDGE_MARGIN = 10;
+const SCREEN_EDGE_ENTER = 14; // Generous margin required for a label to appear / flip
+const SCREEN_EDGE_EXIT = 6;   // Smaller exit margin (8px hysteresis) to prevent edge flicker
 
 function mercatorNormY(lat) {
   const clampedLat = Math.max(-85, Math.min(85, lat));
@@ -141,6 +142,7 @@ function computePinLabelLayout(mappedPlaces, options) {
   const region = options && options.region ? options.region : null;
   const viewport = options && options.viewport ? options.viewport : null;
   const hasSheet = Boolean(options && options.hasSheet);
+  const prevLayout = (options && options.prevLayout) || null;
 
   if (!Array.isArray(mappedPlaces) || mappedPlaces.length === 0 || !Number.isFinite(scale) || scale < PIN_LABEL_MIN_SCALE) {
     return {};
@@ -155,12 +157,21 @@ function computePinLabelLayout(mappedPlaces, options) {
     viewport.height > 0
   );
 
-  const safeBounds = hasExactScreenBounds
+  const enterBounds = hasExactScreenBounds
     ? {
-      minX: SCREEN_EDGE_MARGIN,
-      maxX: viewport.width - SCREEN_EDGE_MARGIN,
+      minX: SCREEN_EDGE_ENTER,
+      maxX: viewport.width - SCREEN_EDGE_ENTER,
       minY: 96, // Below floating top audience filter & count pill
       maxY: Math.max(140, viewport.height - (hasSheet ? 250 : 72)) // Above bottom chip strip / sheet card
+    }
+    : null;
+
+  const stayBounds = hasExactScreenBounds
+    ? {
+      minX: SCREEN_EDGE_EXIT,
+      maxX: viewport.width - SCREEN_EDGE_EXIT,
+      minY: 88,
+      maxY: Math.max(140, viewport.height - (hasSheet ? 242 : 64))
     }
     : null;
 
@@ -226,6 +237,10 @@ function computePinLabelLayout(mappedPlaces, options) {
     const y1 = py - 14 - Math.ceil(height / 2);
     const y2 = y1 + height;
 
+    const prevPlacement = prevLayout && prevLayout[place.markerId];
+    const rightBounds = prevPlacement && prevPlacement.side === "right" ? stayBounds : enterBounds;
+    const leftBounds = prevPlacement && prevPlacement.side === "left" ? stayBounds : enterBounds;
+
     const rightRect = {
       x1: px + PIN_CLEARANCE_X,
       y1,
@@ -233,7 +248,7 @@ function computePinLabelLayout(mappedPlaces, options) {
       y2
     };
 
-    if (fitsInsideViewport(rightRect, safeBounds) && !hasCollision(rightRect, occupiedRects, place.markerId)) {
+    if (fitsInsideViewport(rightRect, rightBounds) && !hasCollision(rightRect, occupiedRects, place.markerId)) {
       occupiedRects.push(rightRect);
       layout[place.markerId] = {
         side: "right",
@@ -252,7 +267,7 @@ function computePinLabelLayout(mappedPlaces, options) {
       y2
     };
 
-    if (fitsInsideViewport(leftRect, safeBounds) && !hasCollision(leftRect, occupiedRects, place.markerId)) {
+    if (fitsInsideViewport(leftRect, leftBounds) && !hasCollision(leftRect, occupiedRects, place.markerId)) {
       occupiedRects.push(leftRect);
       layout[place.markerId] = {
         side: "left",

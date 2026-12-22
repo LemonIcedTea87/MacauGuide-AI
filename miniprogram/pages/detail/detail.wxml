@@ -222,6 +222,7 @@
             longitude="{{mapCoords.longitude}}"
             scale="16"
             markers="{{detailMarkers}}"
+            enable-poi="{{false}}"
             enable-scroll="{{false}}"
             enable-zoom="{{false}}"
             bindtap="onOpenNativeMapApp"

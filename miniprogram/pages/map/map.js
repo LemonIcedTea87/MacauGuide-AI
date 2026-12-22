@@ -57,6 +57,7 @@ Page({
     this._animSeq = 0;
     this._isAnimating = false;
     this._labelPlacements = {};
+    this._targetLabelPlacements = {};
     this._labelAnimTimer = null;
     this._labelAnimSeq = 0;
     this._regionSyncTimers = [];
@@ -284,6 +285,7 @@ Page({
     this.stopLabelAnimation();
     this.clearRegionSyncTimers();
     this._labelPlacements = {};
+    this._targetLabelPlacements = {};
     this._region = null;
     this._camera = {
       latitude: MACAU_DEFAULT_CENTER.latitude,
@@ -321,6 +323,7 @@ Page({
     if (this._labelAnimTimer) {
       clearTimeout(this._labelAnimTimer);
       this._labelAnimTimer = null;
+      this._targetLabelPlacements = this._labelPlacements || {};
     }
   },
 
@@ -508,15 +511,19 @@ Page({
     }
 
     const activeId = this.data.selectedPlace ? this.data.selectedPlace.markerId : -1;
+    const prevRef = this._targetLabelPlacements || this._labelPlacements || {};
     const nextLayout = computePinLabelLayout(this.data.mappedPlaces, {
       scale,
       region: region || this._region,
       viewport: this._viewport,
       activeMarkerId: activeId,
-      hasSheet: Boolean(this.data.selectedPlace)
+      hasSheet: Boolean(this.data.selectedPlace),
+      prevLayout: prevRef
     });
 
-    if (areLayoutsEqual(this._labelPlacements, nextLayout)) {
+    // Compare against the in-flight target layout so follow-up settle checks
+    // never restart an already-running fade animation (eliminates edge flicker).
+    if (areLayoutsEqual(prevRef, nextLayout)) {
       return;
     }
 
@@ -526,6 +533,7 @@ Page({
   animatePinLabelsTo(nextLayout, activeMarkerId) {
     const prevLayout = this._labelPlacements || {};
     this.stopLabelAnimation();
+    this._targetLabelPlacements = nextLayout;
     const animId = this._labelAnimSeq;
     const totalSteps = 6;
     const stepMs = 28;
@@ -740,18 +748,20 @@ Page({
       return;
     }
 
+    const prevRef = this._targetLabelPlacements || this._labelPlacements || {};
     const nextLayout = computePinLabelLayout(this.data.mappedPlaces, {
       scale: this._camera.scale,
       region: this._region,
       viewport: this._viewport,
       activeMarkerId: -1,
-      hasSheet: false
+      hasSheet: false,
+      prevLayout: prevRef
     });
     this.setData({
       selectedPlace: null,
       selectedIsFavorited: false
     });
-    if (areLayoutsEqual(this._labelPlacements, nextLayout)) {
+    if (areLayoutsEqual(prevRef, nextLayout)) {
       this.setData({
         markers: this.buildMarkers(this.data.mappedPlaces, -1)
       });

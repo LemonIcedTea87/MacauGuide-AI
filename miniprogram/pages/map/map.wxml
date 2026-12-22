@@ -9,6 +9,7 @@
     scale="{{scale}}"
     markers="{{markers}}"
     show-location
+    enable-poi="{{false}}"
     bindtap="onMapTap"
     bindtouchend="onMapTouchEnd"
     bindregionchange="onRegionChange"
