@@ -419,31 +419,31 @@ page {
   opacity: 0.6;
 }
 
-/* Warm Macau Evening Dark Mode */
+/* Neutral Charcoal Dark Mode (GitHub / Discord inspired) */
 
 .theme-dark.assistant-page {
-  background: #151210;
-  color: #F5EFE8;
+  background: #111214;
+  color: #F2F3F5;
 }
 
 .theme-dark .top-controls {
-  background: #151210;
-  border-bottom-color: #2F2822;
+  background: #111214;
+  border-bottom-color: #26292E;
 }
 
 .theme-dark .scope-switch {
-  background: #251F1A;
+  background: #202226;
 }
 
 .theme-dark .scope-option {
-  color: #A89A8B;
+  color: #9A9FA8;
 }
 
 .theme-dark .scope-option.active,
 .theme-dark .user-bubble,
 .theme-dark .dock-send,
 .theme-dark .ai-retry-btn {
-  background: #C8793B;
+  background: #3B82C4;
   color: #FFFFFF;
 }
 
@@ -451,17 +451,17 @@ page {
 .theme-dark .welcome-card,
 .theme-dark .ai-bubble,
 .theme-dark .dock-input {
-  background: #1F1B17;
-  border-color: #393129;
-  color: #F5EFE8;
+  background: #1A1C1F;
+  border-color: #2E3136;
+  color: #F2F3F5;
 }
 
 .theme-dark .welcome-badge,
 .theme-dark .suggestion-chip,
 .theme-dark .copy-answer-btn {
-  background: #3A2A1D;
-  border-color: #594330;
-  color: #EEB77D;
+  background: #1E2E42;
+  border-color: #2F4F73;
+  color: #6EB2F7;
 }
 
 .theme-dark .welcome-title,
@@ -469,7 +469,7 @@ page {
 .theme-dark .mini-place-name,
 .theme-dark .ai-loading-title,
 .theme-dark .ai-error-title {
-  color: #F5EFE8;
+  color: #F2F3F5;
 }
 
 .theme-dark .welcome-desc,
@@ -481,46 +481,46 @@ page {
 .theme-dark .citation-line,
 .theme-dark .macau-time-tag,
 .theme-dark .ai-disclaimer {
-  color: #A89A8B;
+  color: #9A9FA8;
 }
 
 .theme-dark .citations-arrow {
-  color: #EEB77D;
+  color: #6EB2F7;
 }
 
 .theme-dark .mini-place-card,
 .theme-dark .citations-body {
-  background: #2A241E;
-  border-color: #3F362D;
+  background: #23262A;
+  border-color: #32363C;
 }
 
 .theme-dark .welcome-suggestions,
 .theme-dark .bubble-citations,
 .theme-dark .ai-disclaimer {
-  border-top-color: #2F2822;
+  border-top-color: #26292E;
 }
 
 .theme-dark .pill-verified {
-  background: #1C2D22;
-  color: #7AD09B;
+  background: #162B22;
+  color: #4AC28B;
 }
 
 .theme-dark .pill-pending {
-  background: #2E2318;
-  color: #F2C08D;
+  background: #262119;
+  color: #E8B27A;
 }
 
 .theme-dark .ai-insufficient {
-  background: #282018;
-  border-color: #523C28;
+  background: #221E18;
+  border-color: #473A28;
 }
 
 .theme-dark .ai-error {
-  background: #311E1B;
-  border-color: #5E342D;
+  background: #2B1B1B;
+  border-color: #522E2E;
 }
 
 .theme-dark .input-dock {
-  background: rgba(21, 18, 16, 0.96);
-  border-top-color: #2F2822;
+  background: rgba(17, 18, 20, 0.96);
+  border-top-color: #26292E;
 }

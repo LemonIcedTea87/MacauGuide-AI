@@ -491,12 +491,12 @@ page {
   text-align: center;
 }
 
-/* Warm Macau Evening Dark Mode */
+/* Neutral Charcoal Dark Mode (GitHub / Discord inspired) */
 
 .theme-dark.page-shell {
   min-height: 100vh;
-  background: #151210;
-  color: #F5EFE8;
+  background: #111214;
+  color: #F2F3F5;
 }
 
 .theme-dark .page-title,
@@ -506,22 +506,22 @@ page {
 .theme-dark .search-input,
 .theme-dark .state-title,
 .theme-dark .empty-title {
-  color: #F5EFE8;
+  color: #F2F3F5;
 }
 
 .theme-dark .mode-switch {
-  background: #251F1A;
+  background: #202226;
 }
 
 .theme-dark .mode-option {
-  color: #A89A8B;
+  color: #9A9FA8;
 }
 
 .theme-dark .mode-option.active,
 .theme-dark .filter-active,
 .theme-dark .action-primary {
-  background: #C8793B;
-  border-color: #C8793B;
+  background: #3B82C4;
+  border-color: #3B82C4;
   color: #FFFFFF;
 }
 
@@ -529,19 +529,19 @@ page {
 .theme-dark .filter-chip,
 .theme-dark .place-card,
 .theme-dark .state-card {
-  background: #1F1B17;
-  border-color: #393129;
+  background: #1A1C1F;
+  border-color: #2E3136;
 }
 
 .theme-dark .filter-chip {
-  color: #CBBFB2;
+  color: #C5C8CE;
 }
 
 .theme-dark .place-category,
 .theme-dark .reset-button,
 .theme-dark .empty-reset,
 .theme-dark .action-secondary {
-  color: #EEB77D;
+  color: #6EB2F7;
 }
 
 .theme-dark .place-description,
@@ -551,47 +551,47 @@ page {
 .theme-dark .state-description,
 .theme-dark .empty-description,
 .theme-dark .data-notice {
-  color: #A89A8B;
+  color: #9A9FA8;
 }
 
 .theme-dark .card-fav-btn {
-  background: #2A241E;
-  color: #A89A8B;
+  background: #23262A;
+  color: #9A9FA8;
 }
 
 .theme-dark .card-fav-active {
-  background: #3A211D;
-  color: #F0856F;
+  background: #331F20;
+  color: #F27C68;
 }
 
 .theme-dark .photo-badge,
 .theme-dark .sample-label,
 .theme-dark .inline-status-badge {
-  background: #2A241E;
-  color: #CBBFB2;
+  background: #23262A;
+  color: #C5C8CE;
 }
 
 .theme-dark .inline-status-badge.status-verified {
-  background: #1C2D22;
-  color: #7AD09B !important;
+  background: #162B22;
+  color: #4AC28B !important;
 }
 
 .theme-dark .inline-status-badge.status-outdated {
-  background: #2E2318;
-  color: #F2C08D;
+  background: #262119;
+  color: #E8B27A;
 }
 
 .theme-dark .status-verified {
-  color: #7AD09B !important;
+  color: #4AC28B !important;
 }
 
 .theme-dark .empty-reset,
 .theme-dark .action-secondary {
-  background: #1F1B17;
-  border-color: #594330;
+  background: #1A1C1F;
+  border-color: #2F4F73;
 }
 
 .theme-dark .error-card {
-  background: #311E1B;
-  border-color: #5E342D;
+  background: #2B1B1B;
+  border-color: #522E2E;
 }

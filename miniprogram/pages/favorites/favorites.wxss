@@ -224,58 +224,58 @@ page {
   font-weight: 600;
 }
 
-/* Warm Macau Evening Dark Mode */
+/* Neutral Charcoal Dark Mode (GitHub / Discord inspired) */
 
 .theme-dark.page-shell {
   min-height: 100vh;
-  background: #151210;
-  color: #F5EFE8;
+  background: #111214;
+  color: #F2F3F5;
 }
 
 .theme-dark .page-title,
 .theme-dark .place-name,
 .theme-dark .empty-title {
-  color: #F5EFE8;
+  color: #F2F3F5;
 }
 
 .theme-dark .theme-toggle-chip {
-  background: #3A2A1D;
-  color: #EEB77D;
+  background: #1E2E42;
+  color: #6EB2F7;
 }
 
 .theme-dark .place-card {
-  background: #1F1B17;
-  border-color: #393129;
+  background: #1A1C1F;
+  border-color: #2E3136;
   box-shadow: 0 8rpx 22rpx rgba(0, 0, 0, 0.32);
 }
 
 .theme-dark .place-category {
-  color: #EEB77D;
+  color: #6EB2F7;
 }
 
 .theme-dark .page-subtitle,
 .theme-dark .place-description,
 .theme-dark .empty-description,
 .theme-dark .storage-note {
-  color: #A89A8B;
+  color: #9A9FA8;
 }
 
 .theme-dark .remove-btn {
-  background: #2A241E;
-  border-color: #453B32;
-  color: #CBBFB2;
+  background: #23262A;
+  border-color: #34383F;
+  color: #C5C8CE;
 }
 
 .theme-dark .explore-btn {
-  background: #C8793B;
+  background: #3B82C4;
 }
 
 .theme-dark .photo-badge,
 .theme-dark .sample-label {
-  background: rgba(21, 18, 16, 0.88) !important;
-  color: #CBBFB2;
+  background: rgba(17, 18, 20, 0.88) !important;
+  color: #C5C8CE;
 }
 
 .theme-dark .status-verified {
-  color: #7AD09B !important;
+  color: #4AC28B !important;
 }

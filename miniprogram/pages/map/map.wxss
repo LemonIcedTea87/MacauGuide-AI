@@ -44,12 +44,12 @@ page {
 }
 
 .map-pin-pill-dark {
-  background-color: rgba(31, 27, 23, 0.96);
-  border-color: #453B32;
+  background-color: rgba(26, 28, 31, 0.96);
+  border-color: #32363C;
 }
 
 .map-pin-pill-dark .map-pin-pill-text {
-  color: #F5EFE8;
+  color: #F2F3F5;
 }
 
 .map-pin-pill-active {
@@ -68,8 +68,8 @@ page {
 }
 
 .map-pin-pill-dark.map-pin-pill-active {
-  background-color: #C8793B;
-  border-color: #C8793B;
+  background-color: #3B82C4;
+  border-color: #3B82C4;
 }
 
 /* Floating Top Bar */
@@ -383,85 +383,85 @@ page {
   font-weight: 600;
 }
 
-/* Warm Macau Evening Dark Mode */
+/* Neutral Charcoal Dark Mode (GitHub / Discord inspired) */
 
 .theme-dark.map-fullscreen {
-  background: #151210;
+  background: #111214;
 }
 
 .theme-dark .floating-switch,
 .theme-dark .unmapped-dropdown,
 .theme-dark .sheet-card {
-  background: rgba(31, 27, 23, 0.96);
-  border-color: #393129;
-  color: #F5EFE8;
+  background: rgba(26, 28, 31, 0.96);
+  border-color: #2E3136;
+  color: #F2F3F5;
   box-shadow: 0 12rpx 32rpx rgba(0, 0, 0, 0.48);
 }
 
 .theme-dark .strip-chip {
-  background: rgba(31, 27, 23, 0.96);
-  border-color: #393129;
-  color: #F5EFE8;
+  background: rgba(26, 28, 31, 0.96);
+  border-color: #2E3136;
+  color: #F2F3F5;
   box-shadow: 0 3rpx 8rpx rgba(0, 0, 0, 0.3);
 }
 
 .theme-dark .mode-option {
-  color: #A89A8B;
+  color: #9A9FA8;
 }
 
 .theme-dark .mode-option.active,
 .theme-dark .strip-chip-active,
 .theme-dark .primary-btn,
 .theme-dark .retry-btn {
-  background: #C8793B;
-  border-color: #C8793B;
+  background: #3B82C4;
+  border-color: #3B82C4;
   color: #FFFFFF;
 }
 
 .theme-dark .sheet-name,
 .theme-dark .unmapped-item,
 .theme-dark .error-title {
-  color: #F5EFE8;
+  color: #F2F3F5;
 }
 
 .theme-dark .sheet-meta,
 .theme-dark .unmapped-arrow,
 .theme-dark .secondary-btn {
-  color: #EEB77D;
+  color: #6EB2F7;
 }
 
 .theme-dark .sheet-summary,
 .theme-dark .error-desc {
-  color: #BEB1A3;
+  color: #A8ADB6;
 }
 
 .theme-dark .sheet-handle {
-  background: #4A4036;
+  background: #3A3E45;
 }
 
 .theme-dark .sheet-fav-btn,
 .theme-dark .sheet-close-btn,
 .theme-dark .secondary-btn {
-  background: #2A241E;
-  border-color: #453B32;
+  background: #23262A;
+  border-color: #34383F;
 }
 
 .theme-dark .sheet-close-btn {
-  color: #BEB1A3;
+  color: #A8ADB6;
 }
 
 .theme-dark .sheet-fav-active {
-  background: #3A211D;
-  color: #F0856F;
+  background: #331F20;
+  color: #F27C68;
 }
 
 .theme-dark .unmapped-pill {
-  background: rgba(46, 35, 24, 0.96);
-  border-color: #523C28;
-  color: #F2C08D;
+  background: rgba(38, 33, 25, 0.96);
+  border-color: #473A28;
+  color: #E8B27A;
 }
 
 .theme-dark .floating-error {
-  background: rgba(49, 30, 27, 0.96);
-  border-color: #5E342D;
+  background: rgba(43, 27, 27, 0.96);
+  border-color: #522E2E;
 }

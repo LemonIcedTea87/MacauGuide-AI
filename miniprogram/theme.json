@@ -6,9 +6,9 @@
     "bgTxtStyle": "dark"
   },
   "dark": {
-    "navBgColor": "#151210",
+    "navBgColor": "#111214",
     "navTxtStyle": "white",
-    "bgColor": "#151210",
+    "bgColor": "#111214",
     "bgTxtStyle": "light"
   }
 }

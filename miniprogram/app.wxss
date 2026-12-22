@@ -37,28 +37,28 @@ page {
 }
 
 .theme-dark {
-  --bg-page: #151210;
-  --bg-card: #1F1B17;
-  --bg-soft: #2A241E;
-  --bg-switch: #251F1A;
-  --bg-subtle: #241F1A;
-  --border: #393129;
-  --border-soft: #2F2822;
-  --text-main: #F5EFE8;
-  --text-sub: #CBBFB2;
-  --text-muted: #9E9082;
-  --accent: #C8793B;
-  --accent-soft: #3A2A1D;
-  --accent-text: #EEB77D;
-  --gold: #E8A666;
-  --gold-bg: #2E2318;
-  --gold-border: #523C28;
-  --gold-text: #F2C08D;
-  --verified: #7AD09B;
-  --verified-bg: #1C2D22;
-  --verified-border: #304D3B;
-  --danger-bg: #311E1B;
-  --danger-border: #5E342D;
+  --bg-page: #111214;
+  --bg-card: #1A1C1F;
+  --bg-soft: #23262A;
+  --bg-switch: #202226;
+  --bg-subtle: #1F2125;
+  --border: #2E3136;
+  --border-soft: #26292E;
+  --text-main: #F2F3F5;
+  --text-sub: #C5C8CE;
+  --text-muted: #8E929B;
+  --accent: #3B82C4;
+  --accent-soft: #1E2E42;
+  --accent-text: #6EB2F7;
+  --gold: #E09A67;
+  --gold-bg: #262119;
+  --gold-border: #473A28;
+  --gold-text: #E8B27A;
+  --verified: #4AC28B;
+  --verified-bg: #162B22;
+  --verified-border: #244A39;
+  --danger-bg: #2B1B1B;
+  --danger-border: #522E2E;
   --shadow-card: 0 8rpx 22rpx rgba(0, 0, 0, 0.34);
   --shadow-float: 0 12rpx 32rpx rgba(0, 0, 0, 0.48);
   background-color: var(--bg-page);
@@ -76,10 +76,10 @@ page {
 }
 
 .theme-dark .azulejo-surface {
-  background-color: #2B1F17;
+  background-color: #192330;
   background-image:
-    radial-gradient(circle at 20% 25%, rgba(238, 183, 125, 0.16) 0, rgba(238, 183, 125, 0.16) 3rpx, transparent 4rpx),
-    radial-gradient(circle at 80% 75%, rgba(214, 134, 74, 0.14) 0, rgba(214, 134, 74, 0.14) 3rpx, transparent 4rpx),
-    repeating-linear-gradient(45deg, rgba(255, 236, 214, 0.035) 0, rgba(255, 236, 214, 0.035) 2rpx, transparent 2rpx, transparent 26rpx),
-    repeating-linear-gradient(-45deg, rgba(255, 236, 214, 0.035) 0, rgba(255, 236, 214, 0.035) 2rpx, transparent 2rpx, transparent 26rpx);
+    radial-gradient(circle at 20% 25%, rgba(110, 178, 247, 0.14) 0, rgba(110, 178, 247, 0.14) 3rpx, transparent 4rpx),
+    radial-gradient(circle at 80% 75%, rgba(232, 178, 122, 0.1) 0, rgba(232, 178, 122, 0.1) 3rpx, transparent 4rpx),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.03) 0, rgba(255, 255, 255, 0.03) 2rpx, transparent 2rpx, transparent 26rpx),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.03) 0, rgba(255, 255, 255, 0.03) 2rpx, transparent 2rpx, transparent 26rpx);
 }

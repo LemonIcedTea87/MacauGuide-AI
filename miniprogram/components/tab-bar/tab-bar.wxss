@@ -72,28 +72,28 @@
   box-sizing: border-box;
 }
 
-/* Warm Macau Evening Dark Mode */
+/* Neutral Charcoal Dark Mode (GitHub / Discord inspired) */
 
 .tab-bar-dark {
-  background: rgba(24, 20, 17, 0.96);
-  border-top-color: #322A23;
+  background: rgba(17, 18, 20, 0.96);
+  border-top-color: #26292E;
   box-shadow: 0 -8rpx 28rpx rgba(0, 0, 0, 0.45);
 }
 
 .tab-bar-dark .tab-item {
-  color: #9E9082;
+  color: #8E929B;
 }
 
 .tab-bar-dark .tab-active .tab-pill {
-  background: #3A2A1D;
-  color: #EEB77D;
+  background: #1E2E42;
+  color: #6EB2F7;
 }
 
 .tab-bar-dark .tab-active .tab-label {
-  color: #EEB77D;
+  color: #6EB2F7;
 }
 
 .tab-bar-dark .tab-badge {
-  background: #E8A666;
-  color: #151210;
+  background: #E09A67;
+  color: #111214;
 }
