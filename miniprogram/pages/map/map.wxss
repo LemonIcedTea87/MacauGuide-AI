@@ -1,7 +1,6 @@
 page {
   height: 100vh;
   overflow: hidden;
-  background: #FAF8F4;
 }
 
 .map-fullscreen {

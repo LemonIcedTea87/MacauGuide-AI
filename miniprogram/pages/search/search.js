@@ -14,6 +14,10 @@ const {
   getMessages
 } = require("../../services/i18n");
 
+const {
+  getThemeState
+} = require("../../services/theme");
+
 function attachFavoriteFlags(places, favorites) {
   const favSet = {};
   (favorites || []).forEach(item => {
@@ -28,8 +32,7 @@ function attachFavoriteFlags(places, favorites) {
 
 Page({
   data: {
-    theme: "light",
-    themeClass: "theme-light",
+    ...getThemeState(),
     lang: "zh",
     t: getMessages("zh"),
     mode: "tourist",
@@ -69,8 +72,7 @@ Page({
     const validCategory = categories.some(item => item.id === requestedCategory);
 
     this.setData({
-      theme,
-      themeClass: `theme-${theme}`,
+      ...getThemeState(theme),
       lang,
       t,
       mode,
@@ -96,8 +98,7 @@ Page({
     const favorites = listFavorites();
     const langChanged = lang !== this.data.lang;
     this.setData({
-      theme,
-      themeClass: `theme-${theme}`,
+      ...getThemeState(theme),
       lang,
       t,
       categories: getCategories(this.data.mode, lang),

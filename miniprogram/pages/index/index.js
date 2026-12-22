@@ -15,6 +15,10 @@ const {
   getQuickAiPrompts
 } = require("../../services/i18n");
 
+const {
+  getThemeState
+} = require("../../services/theme");
+
 function attachFavoriteFlags(places, favorites) {
   const favSet = {};
   (favorites || []).forEach(item => {
@@ -29,8 +33,7 @@ function attachFavoriteFlags(places, favorites) {
 
 Page({
   data: {
-    theme: "light",
-    themeClass: "theme-light",
+    ...getThemeState(),
     lang: "zh",
     langOptions: LANG_OPTIONS,
     t: getMessages("zh"),
@@ -62,8 +65,7 @@ Page({
     }
 
     this.setData({
-      theme,
-      themeClass: `theme-${theme}`,
+      ...getThemeState(theme),
       lang,
       t: getMessages(lang),
       mode,
@@ -83,11 +85,13 @@ Page({
       app.syncNavigationBar({ isHero: true });
     }
     const favorites = listFavorites();
+    if (app && typeof app.syncTabBar === "function") {
+      app.syncTabBar(this, { active: "home", favoriteCount: favorites.length });
+    }
 
     if (appMode !== this.data.mode || appLang !== this.data.lang) {
       this.setData({
-        theme,
-        themeClass: `theme-${theme}`,
+        ...getThemeState(theme),
         lang: appLang,
         t: getMessages(appLang),
         mode: appMode,
@@ -103,8 +107,7 @@ Page({
     }
 
     this.setData({
-      theme,
-      themeClass: `theme-${theme}`,
+      ...getThemeState(theme),
       favoriteCount: favorites.length,
       visiblePlaces: attachFavoriteFlags(this.data.visiblePlaces, favorites)
     });
@@ -119,6 +122,9 @@ Page({
     const app = getApp();
     if (app && typeof app.setLang === "function") {
       app.setLang(nextLang);
+    }
+    if (app && typeof app.syncTabBar === "function") {
+      app.syncTabBar(this, { active: "home", favoriteCount: this.data.favoriteCount });
     }
 
     const t = getMessages(nextLang);
@@ -144,11 +150,13 @@ Page({
     }
 
     const theme = app.toggleTheme();
-    app.syncNavigationBar({ isHero: true });
+    app.syncNavigationBar({ isHero: true, animate: true });
+    if (typeof app.syncTabBar === "function") {
+      app.syncTabBar(this, { active: "home", favoriteCount: this.data.favoriteCount });
+    }
 
     this.setData({
-      theme,
-      themeClass: `theme-${theme}`
+      ...getThemeState(theme)
     });
 
     wx.showToast({
@@ -382,6 +390,10 @@ Page({
       favoriteCount: res.items.length,
       visiblePlaces: attachFavoriteFlags(this.data.visiblePlaces, res.items)
     });
+    const app = getApp();
+    if (app && typeof app.syncTabBar === "function") {
+      app.syncTabBar(this, { active: "home", favoriteCount: res.items.length });
+    }
 
     wx.showToast({
       title: res.saved ? this.data.t.toastFavAdded : this.data.t.toastFavRemoved,
@@ -422,7 +434,7 @@ Page({
   },
 
   onAiTap() {
-    wx.redirectTo({
+    wx.switchTab({
       url: "/pages/assistant/assistant"
     });
   },
@@ -433,8 +445,13 @@ Page({
       return;
     }
 
-    wx.redirectTo({
-      url: `/pages/assistant/assistant?q=${encodeURIComponent(prompt)}`
+    const app = getApp();
+    if (app && typeof app.setPendingAiQuery === "function") {
+      app.setPendingAiQuery(prompt);
+    }
+
+    wx.switchTab({
+      url: "/pages/assistant/assistant"
     });
   },
 

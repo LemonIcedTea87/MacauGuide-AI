@@ -1,6 +1,3 @@
 {
-  "navigationBarTitleText": "澳門地圖探索",
-  "usingComponents": {
-    "tab-bar": "../../components/tab-bar/tab-bar"
-  }
+  "navigationBarTitleText": "澳門地圖探索"
 }

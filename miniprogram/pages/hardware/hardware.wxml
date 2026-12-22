@@ -1,3 +1,9 @@
+<page-meta
+  background-color="{{pageBgColor}}"
+  background-color-top="{{theme === 'dark' ? '#192330' : '#1E4D7B'}}"
+  background-color-bottom="{{pageBgColor}}"
+  page-style="background-color: {{pageBgColor}};"
+/>
 <view class="page-root {{themeClass}}">
 
   <!-- Azulejo Header -->

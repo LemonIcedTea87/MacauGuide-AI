@@ -16,7 +16,34 @@
     "navigationBarBackgroundColor": "@navBgColor",
     "navigationBarTextStyle": "@navTxtStyle",
     "backgroundColor": "@bgColor",
+    "backgroundColorTop": "@bgColor",
+    "backgroundColorBottom": "@bgColor",
     "backgroundTextStyle": "@bgTxtStyle"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#8493A3",
+    "selectedColor": "#1E4D7B",
+    "backgroundColor": "@tabBgColor",
+    "borderStyle": "@tabBorderStyle",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首頁"
+      },
+      {
+        "pagePath": "pages/map/map",
+        "text": "地圖"
+      },
+      {
+        "pagePath": "pages/assistant/assistant",
+        "text": "AI 助手"
+      },
+      {
+        "pagePath": "pages/favorites/favorites",
+        "text": "收藏"
+      }
+    ]
   },
   "permission": {
     "scope.userLocation": {

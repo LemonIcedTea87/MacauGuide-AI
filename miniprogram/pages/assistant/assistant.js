@@ -7,6 +7,10 @@ const {
   getMessages
 } = require("../../services/i18n");
 
+const {
+  getThemeState
+} = require("../../services/theme");
+
 function buildHistoryPayload(messages) {
   const history = [];
 
@@ -30,8 +34,7 @@ function buildHistoryPayload(messages) {
 
 Page({
   data: {
-    theme: "light",
-    themeClass: "theme-light",
+    ...getThemeState(),
     lang: "zh",
     t: getMessages("zh"),
     audience: "all",
@@ -58,11 +61,12 @@ Page({
       ? requested
       : "all";
 
-    const initialQuery = options && options.q ? decodeURIComponent(options.q).trim() : "";
+    const initialQuery = options && options.q
+      ? decodeURIComponent(options.q).trim()
+      : (app && typeof app.consumePendingAiQuery === "function" ? app.consumePendingAiQuery() : "");
 
     this.setData({
-      theme,
-      themeClass: `theme-${theme}`,
+      ...getThemeState(theme),
       lang,
       t,
       audience,
@@ -83,13 +87,26 @@ Page({
     if (app && typeof app.syncNavigationBar === "function") {
       app.syncNavigationBar();
     }
+    if (app && typeof app.syncTabBar === "function") {
+      app.syncTabBar(this, { active: "assistant" });
+    }
     wx.setNavigationBarTitle({ title: t.navAssistant });
-    this.setData({
-      theme,
-      themeClass: `theme-${theme}`,
+    const pendingQuery = app && typeof app.consumePendingAiQuery === "function"
+      ? app.consumePendingAiQuery()
+      : "";
+    const nextData = {
+      ...getThemeState(theme),
       lang,
       t,
       suggestions: getAssistantSuggestions(this.data.audience, lang)
+    };
+    if (pendingQuery) {
+      nextData.query = pendingQuery;
+    }
+    this.setData(nextData, () => {
+      if (pendingQuery && !this.data.loading) {
+        this.submitQuery();
+      }
     });
   },
 

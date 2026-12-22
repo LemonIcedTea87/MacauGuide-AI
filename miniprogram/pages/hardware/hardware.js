@@ -10,10 +10,13 @@ const {
   getNfcSampleCards
 } = require("../../services/i18n");
 
+const {
+  getThemeState
+} = require("../../services/theme");
+
 Page({
   data: {
-    theme: "light",
-    themeClass: "theme-light",
+    ...getThemeState(),
     lang: "zh",
     t: getMessages("zh"),
     nfcSampleCards: getNfcSampleCards("zh"),
@@ -59,8 +62,7 @@ Page({
     wx.setNavigationBarTitle({ title: t.navHardware });
     const langChanged = lang !== this.data.lang;
     this.setData({
-      theme,
-      themeClass: `theme-${theme}`,
+      ...getThemeState(theme),
       lang,
       t,
       nfcSampleCards: getNfcSampleCards(lang)

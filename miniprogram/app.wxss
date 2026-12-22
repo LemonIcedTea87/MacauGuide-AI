@@ -7,6 +7,13 @@ page {
   -webkit-font-smoothing: antialiased;
 }
 
+@media (prefers-color-scheme: dark) {
+  page {
+    background-color: #111214;
+    color: #F2F3F5;
+  }
+}
+
 .theme-light {
   --bg-page: #FAF8F4;
   --bg-card: #FFFFFF;

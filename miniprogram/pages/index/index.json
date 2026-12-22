@@ -1,10 +1,7 @@
 {
   "enablePullDownRefresh": true,
-  "backgroundTextStyle": "dark",
-  "navigationBarBackgroundColor": "#1E4D7B",
+  "backgroundTextStyle": "@bgTxtStyle",
+  "navigationBarBackgroundColor": "@heroNavBgColor",
   "navigationBarTextStyle": "white",
-  "navigationBarTitleText": "MacauGuide AI",
-  "usingComponents": {
-    "tab-bar": "../../components/tab-bar/tab-bar"
-  }
+  "navigationBarTitleText": "MacauGuide AI"
 }

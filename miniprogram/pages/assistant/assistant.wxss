@@ -1,7 +1,5 @@
 page {
   height: 100vh;
-  background: #FAF8F4;
-  color: #1B2838;
 }
 
 .assistant-page {

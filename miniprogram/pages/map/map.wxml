@@ -1,3 +1,9 @@
+<page-meta
+  background-color="{{pageBgColor}}"
+  background-color-top="{{pageBgColor}}"
+  background-color-bottom="{{pageBgColor}}"
+  page-style="background-color: {{pageBgColor}};"
+/>
 <view class="map-fullscreen {{themeClass}}">
 
   <!-- Full-Viewport Interactive Map -->
@@ -152,7 +158,5 @@
       </view>
     </view>
   </view>
-
-  <tab-bar active="map" favoriteCount="{{favoriteCount}}" theme="{{theme}}" lang="{{lang}}" />
 
 </view>

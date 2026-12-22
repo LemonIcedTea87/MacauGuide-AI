@@ -30,7 +30,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.18s;
+  transition: background 0.16s;
 }
 
 .tab-active .tab-pill {
@@ -70,6 +70,15 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
+}
+
+/* Prevent white tab-bar flash before JS attaches on OS dark mode */
+@media (prefers-color-scheme: dark) {
+  .tab-bar:not(.tab-bar-light) {
+    background: rgba(17, 18, 20, 0.96);
+    border-top-color: #26292E;
+    box-shadow: 0 -8rpx 28rpx rgba(0, 0, 0, 0.45);
+  }
 }
 
 /* Neutral Charcoal Dark Mode (GitHub / Discord inspired) */

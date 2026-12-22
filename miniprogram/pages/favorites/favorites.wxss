@@ -1,10 +1,9 @@
 page {
   min-height: 100%;
-  background: #FAF8F4;
-  color: #1B2838;
 }
 
 .page-shell {
+  min-height: 100vh;
   padding: 28rpx 30rpx 190rpx;
   box-sizing: border-box;
 }

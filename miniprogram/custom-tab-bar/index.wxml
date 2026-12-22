@@ -1,4 +1,4 @@
-<view class="tab-bar {{resolvedTheme === 'dark' ? 'tab-bar-dark' : ''}}">
+<view class="tab-bar {{resolvedTheme === 'dark' ? 'tab-bar-dark' : 'tab-bar-light'}}">
   <view
     wx:for="{{items}}"
     wx:key="id"

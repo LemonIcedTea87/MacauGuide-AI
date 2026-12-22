@@ -1,3 +1,9 @@
+<page-meta
+  background-color="{{pageBgColor}}"
+  background-color-top="{{pageBgColor}}"
+  background-color-bottom="{{pageBgColor}}"
+  page-style="background-color: {{pageBgColor}};"
+/>
 <view class="assistant-page {{themeClass}}">
 
   <!-- Top Controls -->
@@ -171,7 +177,5 @@
       <text>{{loading ? '...' : t.sendBtn}}</text>
     </view>
   </view>
-
-  <tab-bar active="assistant" theme="{{theme}}" lang="{{lang}}" />
 
 </view>

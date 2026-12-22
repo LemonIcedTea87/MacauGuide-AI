@@ -1,32 +1,18 @@
-const MODE_STORAGE_KEY = "macauguide_mode_v1";
-const THEME_STORAGE_KEY = "macauguide_theme_v1";
-const LANG_STORAGE_KEY = "macauguide_lang_v1";
+const {
+  THEME_STORAGE_KEY,
+  detectSystemTheme,
+  getPageBgColor
+} = require("./services/theme");
 
-function detectSystemTheme() {
-  try {
-    if (typeof wx.getAppBaseInfo === "function") {
-      const info = wx.getAppBaseInfo();
-      if (info && info.theme === "dark") {
-        return "dark";
-      }
-    }
-    if (typeof wx.getSystemInfoSync === "function") {
-      const sys = wx.getSystemInfoSync();
-      if (sys && sys.theme === "dark") {
-        return "dark";
-      }
-    }
-  } catch {
-    // Fallback to light.
-  }
-  return "light";
-}
+const MODE_STORAGE_KEY = "macauguide_mode_v1";
+const LANG_STORAGE_KEY = "macauguide_lang_v1";
 
 App({
   globalData: {
     mode: "tourist",
     theme: "light",
-    lang: "zh"
+    lang: "zh",
+    pendingAiQuery: ""
   },
 
   onLaunch() {
@@ -133,9 +119,48 @@ App({
     return next;
   },
 
+  setPendingAiQuery(query) {
+    this.globalData.pendingAiQuery = String(query || "").trim();
+  },
+
+  consumePendingAiQuery() {
+    const query = String(this.globalData.pendingAiQuery || "").trim();
+    this.globalData.pendingAiQuery = "";
+    return query;
+  },
+
+  syncTabBar(pageInstance, options) {
+    try {
+      if (pageInstance && typeof pageInstance.getTabBar === "function") {
+        const bar = pageInstance.getTabBar();
+        if (bar && typeof bar.syncState === "function") {
+          bar.syncState(options);
+        }
+      }
+    } catch {
+      // Ignore if custom tab bar is not mounted on non-tab pages.
+    }
+  },
+
   syncNavigationBar(options) {
     const isHero = Boolean(options && options.isHero);
+    const animate = Boolean(options && options.animate);
     const dark = this.getTheme() === "dark";
+    const pageBg = getPageBgColor(dark ? "dark" : "light");
+
+    if (typeof wx.setBackgroundColor === "function") {
+      wx.setBackgroundColor({
+        backgroundColor: pageBg,
+        backgroundColorTop: isHero ? (dark ? "#192330" : "#1E4D7B") : pageBg,
+        backgroundColorBottom: pageBg
+      });
+    }
+
+    if (typeof wx.setBackgroundTextStyle === "function") {
+      wx.setBackgroundTextStyle({
+        textStyle: dark ? "light" : "dark"
+      });
+    }
 
     if (typeof wx.setNavigationBarColor !== "function") {
       return;
@@ -146,13 +171,17 @@ App({
       : (dark ? "#111214" : "#FAF8F4");
     const frontColor = isHero || dark ? "#ffffff" : "#000000";
 
-    wx.setNavigationBarColor({
+    const navPayload = {
       frontColor,
-      backgroundColor,
-      animation: {
+      backgroundColor
+    };
+    if (animate) {
+      navPayload.animation = {
         duration: 180,
         timingFunc: "easeInOut"
-      }
-    });
+      };
+    }
+
+    wx.setNavigationBarColor(navPayload);
   }
 });

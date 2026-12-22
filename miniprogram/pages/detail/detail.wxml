@@ -1,3 +1,9 @@
+<page-meta
+  background-color="{{pageBgColor}}"
+  background-color-top="{{pageBgColor}}"
+  background-color-bottom="{{pageBgColor}}"
+  page-style="background-color: {{pageBgColor}};"
+/>
 <view wx:if="{{loading}}" class="state-page {{themeClass}}">
   <view class="state-card">
     <text class="state-title">{{t.detailLoadingTitle}}</text>

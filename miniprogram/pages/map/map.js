@@ -18,6 +18,10 @@ const {
 } = require("../../services/i18n");
 
 const {
+  getThemeState
+} = require("../../services/theme");
+
+const {
   computePinLabelLayout,
   computeActiveCalloutPlacement,
   estimateLabelSize,
@@ -36,8 +40,7 @@ const SELECT_TARGET_SCALE = 17;
 
 Page({
   data: {
-    theme: "light",
-    themeClass: "theme-light",
+    ...getThemeState(),
     lang: "zh",
     t: getMessages("zh"),
     audience: "all",
@@ -129,8 +132,7 @@ Page({
       : fallbackMode;
 
     this.setData({
-      theme,
-      themeClass: `theme-${theme}`,
+      ...getThemeState(theme),
       lang,
       t,
       audience,
@@ -220,11 +222,13 @@ Page({
     }
     wx.setNavigationBarTitle({ title: t.navMap });
     const favorites = listFavorites();
+    if (app && typeof app.syncTabBar === "function") {
+      app.syncTabBar(this, { active: "map", favoriteCount: favorites.length });
+    }
     const langChanged = lang !== this.data.lang;
     const themeChanged = theme !== this.data.theme;
     this.setData({
-      theme,
-      themeClass: `theme-${theme}`,
+      ...getThemeState(theme),
       lang,
       t,
       favoriteCount: favorites.length,
@@ -1661,6 +1665,10 @@ Page({
       selectedIsFavorited: res.saved,
       favoriteCount: res.items.length
     });
+    const app = getApp();
+    if (app && typeof app.syncTabBar === "function") {
+      app.syncTabBar(this, { active: "map", favoriteCount: res.items.length });
+    }
 
     wx.showToast({
       title: res.saved ? this.data.t.toastFavAdded : this.data.t.toastFavRemoved,

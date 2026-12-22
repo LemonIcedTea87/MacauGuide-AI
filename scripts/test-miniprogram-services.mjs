@@ -40,6 +40,13 @@ const {
   normalizeLang
 } = require("../miniprogram/services/i18n.js");
 const {
+  DARK_PAGE_BG,
+  LIGHT_PAGE_BG,
+  getPageBgColor,
+  getThemeState,
+  resolveCurrentTheme
+} = require("../miniprogram/services/theme.js");
+const {
   computePinLabelLayout,
   computeActiveCalloutPlacement,
   estimateRegionForCenter,
@@ -891,4 +898,46 @@ test("computeActiveCalloutPlacement keeps active pill fixed above pin and reserv
   assert.equal(interpolateHexColor("#FFFFFF", "#1E4D7B", 0), "#FFFFFF");
   assert.equal(interpolateHexColor("#FFFFFF", "#1E4D7B", 1), "#1E4D7B");
   assert.equal(interpolateHexColor("#000000", "#FFFFFF", 0.5), "#808080");
+});
+
+test("theme service resolves dark/light page backgrounds without flashing default light", () => {
+  const prevWx = globalThis.wx;
+  const prevGetApp = globalThis.getApp;
+  try {
+    assert.equal(getPageBgColor("dark"), DARK_PAGE_BG);
+    assert.equal(getPageBgColor("light"), LIGHT_PAGE_BG);
+    assert.deepEqual(getThemeState("dark"), {
+      theme: "dark",
+      themeClass: "theme-dark",
+      pageBgColor: "#111214"
+    });
+    assert.deepEqual(getThemeState("light"), {
+      theme: "light",
+      themeClass: "theme-light",
+      pageBgColor: "#FAF8F4"
+    });
+
+    // Respects OS dark mode when no explicit user override is saved.
+    globalThis.getApp = undefined;
+    globalThis.wx = {
+      getStorageSync: () => "",
+      getAppBaseInfo: () => ({ theme: "dark" })
+    };
+    assert.equal(resolveCurrentTheme(), "dark");
+    assert.equal(getThemeState().themeClass, "theme-dark");
+
+    // Respects saved manual preference over OS dark mode.
+    globalThis.wx = {
+      getStorageSync: () => "light",
+      getAppBaseInfo: () => ({ theme: "dark" })
+    };
+    assert.equal(resolveCurrentTheme(), "light");
+
+    // Prefers live App instance state when initialized.
+    globalThis.getApp = () => ({ getTheme: () => "dark" });
+    assert.equal(resolveCurrentTheme(), "dark");
+  } finally {
+    globalThis.wx = prevWx;
+    globalThis.getApp = prevGetApp;
+  }
 });

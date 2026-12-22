@@ -23,6 +23,10 @@ const {
   getReportTypes
 } = require("../../services/i18n");
 
+const {
+  getThemeState
+} = require("../../services/theme");
+
 function buildAltNameLine(place, lang) {
   if (!place) return "";
   const candidates = lang === "en"
@@ -39,8 +43,7 @@ function buildAltNameLine(place, lang) {
 
 Page({
   data: {
-    theme: "light",
-    themeClass: "theme-light",
+    ...getThemeState(),
     lang: "zh",
     t: getMessages("zh"),
     placeId: "",
@@ -83,8 +86,7 @@ Page({
 
     if (!placeId) {
       this.setData({
-        theme,
-        themeClass: `theme-${theme}`,
+        ...getThemeState(theme),
         lang,
         t,
         reportTypes: getReportTypes(lang),
@@ -97,8 +99,7 @@ Page({
     }
 
     this.setData({
-      theme,
-      themeClass: `theme-${theme}`,
+      ...getThemeState(theme),
       lang,
       t,
       reportTypes: getReportTypes(lang),
@@ -119,8 +120,7 @@ Page({
 
     const langChanged = lang !== this.data.lang;
     const next = {
-      theme,
-      themeClass: `theme-${theme}`,
+      ...getThemeState(theme),
       lang,
       t: getMessages(lang),
       reportTypes: getReportTypes(lang)
@@ -363,8 +363,12 @@ Page({
       : (lang === "pt"
         ? `Qual é a morada e o horário de ${place.name}?`
         : `請問${place.name}的地址同開放時間係點？`);
-    wx.redirectTo({
-      url: `/pages/assistant/assistant?q=${encodeURIComponent(query)}`
+    const app = getApp();
+    if (app && typeof app.setPendingAiQuery === "function") {
+      app.setPendingAiQuery(query);
+    }
+    wx.switchTab({
+      url: "/pages/assistant/assistant"
     });
   },
 

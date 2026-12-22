@@ -1,3 +1,9 @@
+<page-meta
+  background-color="{{pageBgColor}}"
+  background-color-top="{{pageBgColor}}"
+  background-color-bottom="{{pageBgColor}}"
+  page-style="background-color: {{pageBgColor}};"
+/>
 <view class="page-shell {{themeClass}}">
 
   <view class="page-heading">
@@ -58,7 +64,5 @@
   <view class="storage-note">
     <text>{{t.favStorageNote}}</text>
   </view>
-
-  <tab-bar active="favorites" favoriteCount="{{favorites.length}}" theme="{{theme}}" lang="{{lang}}" />
 
 </view>

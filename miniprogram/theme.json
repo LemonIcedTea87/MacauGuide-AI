@@ -2,13 +2,19 @@
   "light": {
     "navBgColor": "#FAF8F4",
     "navTxtStyle": "black",
+    "heroNavBgColor": "#1E4D7B",
     "bgColor": "#FAF8F4",
-    "bgTxtStyle": "dark"
+    "bgTxtStyle": "dark",
+    "tabBgColor": "#FFFFFF",
+    "tabBorderStyle": "black"
   },
   "dark": {
     "navBgColor": "#111214",
     "navTxtStyle": "white",
+    "heroNavBgColor": "#192330",
     "bgColor": "#111214",
-    "bgTxtStyle": "light"
+    "bgTxtStyle": "light",
+    "tabBgColor": "#111214",
+    "tabBorderStyle": "white"
   }
 }
