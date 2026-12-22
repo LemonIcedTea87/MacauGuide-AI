@@ -424,6 +424,24 @@ const PUBLIC_SERVICE_CATALOG = [
     fieldSources: []
   },
   {
+    id: "kiang_wu_hospital",
+    name: "鏡湖醫院",
+    nameZh: "鏡湖醫院",
+    nameEn: "Kiang Wu Hospital",
+    namePt: "Hospital Kiang Wu",
+    categoryId: "public_service",
+    categoryLabel: "公共服務",
+    district: "澳門半島",
+    address: "澳門鏡湖馬路33號",
+    summary: "澳門非牟利綜合醫院，急診部 24 小時運作。",
+    description: "位於鏡湖馬路33號，設 24 小時急診與門診。",
+    audience: "resident",
+    dataStatus: "verified",
+    openingHours: [],
+    facilities: [],
+    fieldSources: []
+  },
+  {
     id: "macau_union_hospital",
     name: "澳門協和醫院",
     nameZh: "澳門協和醫院",
@@ -498,12 +516,15 @@ test("rankRelevantPlaces routes civic service task queries cleanly without cross
   const er = rankRelevantPlaces(PUBLIC_SERVICE_CATALOG, "半夜唔舒服去邊度睇急症？");
   assert.deepEqual(
     er.matchedPlaces.map(p => p.id).sort(),
-    ["conde_s_januario_hospital", "macau_union_hospital"]
+    ["conde_s_januario_hospital", "kiang_wu_hospital", "macau_union_hospital"]
   );
 
   // Direct hospital name match should keep ONLY that specific hospital
   const exactHospital = rankRelevantPlaces(PUBLIC_SERVICE_CATALOG, "仁伯爵綜合醫院地址在哪裡？");
   assert.deepEqual(exactHospital.matchedPlaces.map(p => p.id), ["conde_s_januario_hospital"]);
+
+  const exactKiangWu = rankRelevantPlaces(PUBLIC_SERVICE_CATALOG, "鏡湖醫院地址在哪裡？");
+  assert.deepEqual(exactKiangWu.matchedPlaces.map(p => p.id), ["kiang_wu_hospital"]);
 
   // Post office query must NOT pull in DSI or hospitals
   const mail = rankRelevantPlaces(PUBLIC_SERVICE_CATALOG, "邊度可以寄明信片同買郵票？");

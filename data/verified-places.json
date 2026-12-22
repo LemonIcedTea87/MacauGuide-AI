@@ -286,6 +286,15 @@
       "sourceUrl": "https://www.dsi.gov.mo/",
       "licenseInfo": "澳門特別行政區政府公開資訊，引用請註明官方來源並遵守原網站使用條款。",
       "notes": "用於核查身份證明局總辦事處及綜合服務中心身份證明服務專區之地址、辦公時間、澳門居民身份證續期／更換、特區護照及一戶通／24 小時自助辦證服務資訊。"
+    },
+    {
+      "sourceId": "kwh_hospital",
+      "name": "澳門鏡湖醫院官方網站",
+      "publisher": "鏡湖醫院慈善會／澳門鏡湖醫院",
+      "sourceType": "public_organization",
+      "sourceUrl": "https://www.kwh.org.mo/",
+      "licenseInfo": "機構官方公開醫療服務資訊，引用請註明官方來源。",
+      "notes": "用於核查澳門鏡湖醫院總院地址、24 小時急診及門診服務時間。"
     }
   ],
   "places": [
@@ -6410,6 +6419,125 @@
       "descriptionPt": "Sede da Direcção dos Serviços de Identificação (DSI) situada na Av. da Praia Grande, n.º 804, Edifício China Plaza, 1.º andar. Trata da emissão, renovação, substituição, alteração de dados e segunda via do Bilhete de Identidade de Residente (BIR), Passaporte da RAEM, documentos de viagem e certificado de registo criminal. Horário de atendimento: segunda a sexta-feira das 09:00 às 18:00 (encerrada aos fins de semana e feriados). Residentes permanentes elegíveis podem também renovar através da aplicação Conta Única de Macau (maiores de 18 anos sem alteração de dados) ou nos quiosques de autoatendimento 24 horas (alteração de dados ou extravio requerem atendimento ao balcão).",
       "addressEn": "1/F, China Plaza, No. 804 Avenida da Praia Grande, Macao",
       "addressPt": "Av. da Praia Grande, n.º 804, Edifício China Plaza, 1.º andar, Macau"
+    },
+    {
+      "placeId": "kiang_wu_hospital",
+      "nameZh": "鏡湖醫院",
+      "namePt": "Hospital Kiang Wu",
+      "nameEn": "Kiang Wu Hospital",
+      "categoryId": "public_service",
+      "districtId": "macau_peninsula",
+      "audience": "resident",
+      "summaryZh": "澳門歷史悠久的非牟利綜合醫院，位於鏡湖馬路 33 號（鄰近連勝馬路），急診部 24 小時運作，並設第一門診及專科門診。",
+      "descriptionZh": "鏡湖醫院創辦於 1871 年，位於澳門鏡湖馬路 33 號（鄰接連勝馬路一帶），為澳門具代表性的非牟利綜合醫療機構。急診部每日 24 小時全年無休運作（夜間急診每日 18:00–23:00，假期照常開診）；第一門診一般於星期一至六 08:00–13:00 及 14:30–18:00、星期日 09:00–13:00 應診，霍英東博士專科醫療大樓專科門診一般於星期一至六 08:30–12:30 及 14:30–18:00 應診（各專科排班以官方網站或「鏡湖通」公告為準）。",
+      "addressZh": "澳門鏡湖馬路33號（鄰近連勝馬路）",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Kiang_Wu_Hospital_09-02-2023.jpg/960px-Kiang_Wu_Hospital_09-02-2023.jpg",
+      "imageCredit": "Wikimedia Commons (CC BY-SA 4.0)",
+      "latitude": 22.19914,
+      "longitude": 113.54264,
+      "coordinateSystem": "WGS84",
+      "dataStatus": "verified",
+      "publicationStatus": "published",
+      "lastVerifiedAt": "2026-12-23T02:58:00Z",
+      "openingHours": [
+        {
+          "dayOfWeek": 0,
+          "specificDate": null,
+          "isClosed": false,
+          "openTime": "00:00",
+          "closeTime": "24:00",
+          "note": "急診部 24 小時運作；第一門診 09:00–13:00，夜間急診 18:00–23:00"
+        },
+        {
+          "dayOfWeek": 1,
+          "specificDate": null,
+          "isClosed": false,
+          "openTime": "00:00",
+          "closeTime": "24:00",
+          "note": "急診部 24 小時運作；第一門診 08:00–13:00 及 14:30–18:00，夜間急診 18:00–23:00"
+        },
+        {
+          "dayOfWeek": 2,
+          "specificDate": null,
+          "isClosed": false,
+          "openTime": "00:00",
+          "closeTime": "24:00",
+          "note": "急診部 24 小時運作；第一門診 08:00–13:00 及 14:30–18:00，夜間急診 18:00–23:00"
+        },
+        {
+          "dayOfWeek": 3,
+          "specificDate": null,
+          "isClosed": false,
+          "openTime": "00:00",
+          "closeTime": "24:00",
+          "note": "急診部 24 小時運作；第一門診 08:00–13:00 及 14:30–18:00，夜間急診 18:00–23:00"
+        },
+        {
+          "dayOfWeek": 4,
+          "specificDate": null,
+          "isClosed": false,
+          "openTime": "00:00",
+          "closeTime": "24:00",
+          "note": "急診部 24 小時運作；第一門診 08:00–13:00 及 14:30–18:00，夜間急診 18:00–23:00"
+        },
+        {
+          "dayOfWeek": 5,
+          "specificDate": null,
+          "isClosed": false,
+          "openTime": "00:00",
+          "closeTime": "24:00",
+          "note": "急診部 24 小時運作；第一門診 08:00–13:00 及 14:30–18:00，夜間急診 18:00–23:00"
+        },
+        {
+          "dayOfWeek": 6,
+          "specificDate": null,
+          "isClosed": false,
+          "openTime": "00:00",
+          "closeTime": "24:00",
+          "note": "急診部 24 小時運作；第一門診 08:00–13:00 及 14:30–18:00，夜間急診 18:00–23:00"
+        }
+      ],
+      "facilities": [],
+      "fieldSources": [
+        {
+          "fieldKey": "name_zh",
+          "sourceId": "dscc_mapgis",
+          "evidenceUrl": "https://webmap.gis.gov.mo/MapGIS/index.html",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-23T02:58:00Z",
+          "notes": "對照地圖繪製暨地籍局「澳門網上地圖」居民重點醫療設施收錄。"
+        },
+        {
+          "fieldKey": "address_zh",
+          "sourceId": "kwh_hospital",
+          "evidenceUrl": "https://www.kwh.org.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-23T02:58:00Z",
+          "notes": "核對澳門鏡湖醫院官方網站總院地址：澳門鏡湖馬路33號（鄰近連勝馬路）。"
+        },
+        {
+          "fieldKey": "opening_hours",
+          "sourceId": "kwh_hospital",
+          "evidenceUrl": "https://www.kwh.org.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-23T02:58:00Z",
+          "notes": "核對鏡湖醫院官方服務時間：急診部 24 小時開放，夜間急診 18:00-23:00；第一門診週一至六 08:00-13:00 及 14:30-18:00、週日 09:00-13:00；專科門診週一至六 08:30-12:30 及 14:30-18:00。"
+        },
+        {
+          "fieldKey": "coordinates",
+          "sourceId": "open_geo_osm_wikidata",
+          "evidenceUrl": "https://www.openstreetmap.org/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-23T02:58:00Z",
+          "notes": "WGS84 座標 22.19914, 113.54264（依 OpenStreetMap 鏡湖醫院位置核對）。"
+        }
+      ],
+      "summaryEn": "Historic non-profit general hospital at No. 33 Estrada do Repouso on the Macao Peninsula, with a 24-hour emergency department and outpatient/specialist clinics.",
+      "summaryPt": "Histórico hospital geral sem fins lucrativos na Estrada do Repouso n.º 33, Península de Macau, com serviço de urgência 24 horas e consultas externas e de especialidade.",
+      "descriptionEn": "Founded in 1871 at No. 33 Estrada do Repouso (near Estrada de Coelho do Amaral), Kiang Wu Hospital is one of Macao's major non-profit general hospitals. Its emergency department operates 24 hours daily year-round (evening emergency 18:00–23:00 including holidays). Outpatient Clinic 1 generally opens Monday–Saturday 08:00–13:00 and 14:30–18:00, and Sunday 09:00–13:00; Dr. Henry Fok Specialist Medical Building operates Monday–Saturday 08:30–12:30 and 14:30–18:00 (subject to official schedules).",
+      "descriptionPt": "Fundado em 1871 na Estrada do Repouso n.º 33, o Hospital Kiang Wu é um dos principais hospitais gerais sem fins lucrativos de Macau. O serviço de urgência funciona 24 horas por dia todo o ano (urgência noturna das 18:00 às 23:00, incluindo feriados). A 1.ª Consulta Externa funciona geralmente de segunda a sábado (08:00–13:00 e 14:30–18:00) e domingo (09:00–13:00), e o Edifício Médico de Especialidades Dr. Henry Fok de segunda a sábado (08:30–12:30 e 14:30–18:00).",
+      "addressEn": "No. 33 Estrada do Repouso, Macao",
+      "addressPt": "Estrada do Repouso, n.º 33, Macau"
     }
   ]
 }

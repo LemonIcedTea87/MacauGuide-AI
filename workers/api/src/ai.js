@@ -43,11 +43,11 @@ const TASK_INTENT_RULES = [
   },
   {
     id: "hospital_emergency",
-    placeIds: ["conde_s_januario_hospital", "macau_union_hospital"],
+    placeIds: ["conde_s_januario_hospital", "kiang_wu_hospital", "macau_union_hospital"],
     keywords: [
       "急診", "急诊", "急症", "睇醫生", "看醫生", "看医生", "看病", "求診", "求诊",
-      "醫院", "医院", "山頂", "山顶", "仁伯爵", "協和", "协和", "急救", "掛號", "挂号",
-      "hospital", "hospitals", "emergency", "urgent care", "doctor", "medical",
+      "醫院", "医院", "山頂", "山顶", "仁伯爵", "鏡湖", "镜湖", "協和", "协和", "急救", "掛號", "挂号",
+      "hospital", "hospitals", "kiang wu", "kwh", "emergency", "urgent care", "doctor", "medical",
       "urgencia", "urgencias", "medico"
     ]
   },
@@ -288,6 +288,8 @@ const TYPO_REPLACEMENTS = [
   ["石排彎", "石排灣"],
   ["聖方濟閣", "聖方濟各"],
   ["人伯爵", "仁伯爵"],
+  ["競湖", "鏡湖"],
+  ["境湖", "鏡湖"],
   ["正家大屋", "鄭家大屋"],
   ["中華廣塲", "中華廣場"],
   ["中花廣場", "中華廣場"]
@@ -1130,7 +1132,7 @@ async function resolvePlacesWithAi({ query, catalogPlaces, nowDate, aiBinding })
     "You are a strict Macau place-ID resolver for MacauGuide AI.",
     "Given the user's question and the verified catalog below, identify 1 to 3 matching place IDs when the user:",
     "1) clearly refers to a catalogued place via typos, homophones, Cantonese nicknames, abbreviations, or unique descriptive clues (e.g., '貝聿銘設計嗰間館' -> macao_science_center, '大三八' -> ruins_of_st_paul, '有鐵塔嗰間酒店' -> parisian_eiffel_tower); OR",
-    "2) asks where to handle a practical civic service, transport need, or activity that is explicitly covered by a catalogued place's summary (e.g., renewing/replacing a Macao ID card or passport -> dsi_headquarters, public_services_centre, islands_services_centre; seeing giant pandas -> seac_pai_van_park; emergency hospital -> conde_s_januario_hospital, macau_union_hospital; mailing parcels/stamps -> macao_post_headquarters).",
+    "2) asks where to handle a practical civic service, transport need, or activity that is explicitly covered by a catalogued place's summary (e.g., renewing/replacing a Macao ID card or passport -> dsi_headquarters, public_services_centre, islands_services_centre; seeing giant pandas -> seac_pai_van_park; emergency hospital -> conde_s_januario_hospital, kiang_wu_hospital, macau_union_hospital; mailing parcels/stamps -> macao_post_headquarters).",
     "CRITICAL ANTI-HALLUCINATION RULE: If the user asks about a place, brand, restaurant, hotel, attraction, or government procedure NOT explicitly covered in the catalog summaries (e.g. Starbucks, Disneyland, Tokyo Tower, McDonald's, or any uncatalogued venue/service), you MUST return {\"placeIds\":[]}. Never guess an unrelated place.",
     "Output ONLY valid minified JSON with no extra text: {\"placeIds\":[\"id1\"]}"
   ].join("\n");
