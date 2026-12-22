@@ -2,12 +2,71 @@
 // collision avoidance (pins + neighbor labels + screen edges), and alpha helpers
 // for WeChat Mini Program <map> customCallout pills.
 
-const PIN_LABEL_MIN_SCALE = 14;
 const PIN_CLEARANCE_X = 15; // Pin radius (12px) + 3px snug gap so pill hugs pin without covering it
 const PIN_SIDE_ANCHOR_Y = 18; // Aligns 24px tall pill horizontally level with pin head on iOS/Android
 const COLLISION_PAD = 6;
 const SCREEN_EDGE_ENTER = 14; // Generous margin required for a label to appear / flip
 const SCREEN_EDGE_EXIT = 6;   // Smaller exit margin (8px hysteresis) to prevent edge flicker
+
+// Landmark importance tiers (higher = shown first when space is limited, Google/Apple Maps style).
+const PLACE_PRIORITY_TIERS = {
+  // Tier 1: Iconic Macau landmarks, major hubs, hospitals & beaches (visible even in full-Macau overview)
+  ruins_of_st_paul: 100,
+  macau_tower: 98,
+  senado_square: 96,
+  a_ma_temple: 94,
+  shoppes_at_venetian: 93,
+  macau_international_airport: 92,
+  border_gate: 91,
+  hzmb_macao_port: 90,
+  macao_science_center: 89,
+  rua_do_cunha: 88,
+  shoppes_at_londoner: 87,
+  parisian_eiffel_tower: 86,
+  hac_sa_beach: 85,
+  seac_pai_van_park: 84,
+  public_services_centre: 83,
+  qingmao_port: 82,
+  hengqin_port_macao: 81,
+  outer_harbour_ferry_terminal: 80,
+  taipa_ferry_terminal: 79,
+  conde_s_januario_hospital: 78,
+  macau_union_hospital: 77,
+  // Tier 2: Major museums, heritage, parks & libraries
+  taipa_houses: 70,
+  macao_museum: 69,
+  mount_fortress: 68,
+  guia_fortress: 67,
+  st_dominics_church: 66,
+  fishermans_wharf: 65,
+  golden_lotus_square: 64,
+  macao_grand_prix_museum: 63,
+  macao_museum_of_art: 62,
+  maritime_museum: 61,
+  macao_central_library: 60,
+  taipa_library: 59,
+  taipa_central_park: 58,
+  lou_lim_ieoc_garden: 57,
+  chapel_of_st_francis_xavier: 56,
+  lrt_barra_station: 55,
+  islands_services_centre: 54,
+  new_yaohan: 53
+};
+
+function getPlacePriority(place) {
+  if (!place) {
+    return 0;
+  }
+  const id = place.id || place.placeId || "";
+  if (PLACE_PRIORITY_TIERS[id]) {
+    return PLACE_PRIORITY_TIERS[id];
+  }
+  const cat = place.categoryId || "";
+  if (cat === "heritage" || cat === "landmark") return 45;
+  if (cat === "transport" || cat === "museum") return 40;
+  if (cat === "public_service" || cat === "shopping") return 35;
+  return 30;
+}
 
 function mercatorNormY(lat) {
   const clampedLat = Math.max(-85, Math.min(85, lat));
@@ -117,7 +176,8 @@ function hasCollision(candidateRect, occupiedRects, ignoreOwnerId) {
     if (ignoreOwnerId !== undefined && occ.ownerMarkerId === ignoreOwnerId) {
       continue;
     }
-    if (rectsOverlap(candidateRect, occ)) {
+    const pad = occ.isPin ? 1 : COLLISION_PAD;
+    if (rectsOverlap(candidateRect, occ, pad)) {
       return true;
     }
   }
@@ -144,7 +204,7 @@ function computePinLabelLayout(mappedPlaces, options) {
   const hasSheet = Boolean(options && options.hasSheet);
   const prevLayout = (options && options.prevLayout) || null;
 
-  if (!Array.isArray(mappedPlaces) || mappedPlaces.length === 0 || !Number.isFinite(scale) || scale < PIN_LABEL_MIN_SCALE) {
+  if (!Array.isArray(mappedPlaces) || mappedPlaces.length === 0 || !Number.isFinite(scale)) {
     return {};
   }
 
@@ -190,17 +250,19 @@ function computePinLabelLayout(mappedPlaces, options) {
     )
     : projected;
 
-  // 1. Reserve EVERY visible pin's hitbox first so no label can ever cover a neighbor's pin.
+  // 1. Reserve EVERY visible pin's visual head hitbox so no label covers a neighbor's pin,
+  //    without over-inflating pin bounds into nearby free space on the opposite side.
   const occupiedRects = visibleProjected.map(({ place, px, py }) => {
     const isSelected = place.markerId === activeMarkerId;
-    const halfW = isSelected ? 18 : 14;
-    const topH = isSelected ? 36 : 26;
+    const halfW = isSelected ? 16 : 11;
+    const topH = isSelected ? 34 : 23;
     return {
+      isPin: true,
       ownerMarkerId: place.markerId,
       x1: px - halfW,
       y1: py - topH,
       x2: px + halfW,
-      y2: py + 4
+      y2: py + 1
     };
   });
 
@@ -217,11 +279,21 @@ function computePinLabelLayout(mappedPlaces, options) {
     });
   }
 
-  // 3. Place each unselected pin's pill horizontally level with the pin head:
-  //    try RIGHT first, then LEFT; check BOTH neighbor/pin collisions AND screen edges; hide if neither fits.
+  // 3. Sort visible places by landmark importance (Tier 1 icons/hubs first, then Tier 2, then Tier 3)
+  //    so iconic Macau places win screen space before secondary ones when crowded.
+  const orderedProjected = [...visibleProjected].sort((a, b) => {
+    const diff = getPlacePriority(b.place) - getPlacePriority(a.place);
+    if (diff !== 0) {
+      return diff;
+    }
+    return (a.place.markerId || 0) - (b.place.markerId || 0);
+  });
+
+  // Place each unselected pin's pill horizontally level with the pin head:
+  // try RIGHT first, then LEFT; check BOTH neighbor/pin collisions AND screen edges; hide if neither fits.
   const layout = {};
 
-  for (const { place, px, py } of visibleProjected) {
+  for (const { place, px, py } of orderedProjected) {
     if (place.markerId === activeMarkerId) {
       continue;
     }
@@ -308,9 +380,9 @@ function withAlphaHex(hex6, alpha01) {
 }
 
 module.exports = {
-  PIN_LABEL_MIN_SCALE,
   computePinLabelLayout,
   estimateLabelSize,
+  getPlacePriority,
   areLayoutsEqual,
   formatPinLabelText,
   withAlphaHex

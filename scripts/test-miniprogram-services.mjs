@@ -730,26 +730,28 @@ test("geo native map helpers build POI-accurate Google Maps URL and handle WGS84
   }
 });
 
-test("map-labels resolves collisions, screen edges, and right/left flips without covering pins", () => {
-  // Below threshold scale -> all labels hidden
+test("map-labels resolves collisions, landmark priority, and screen edges at any zoom level", () => {
+  // No minimum scale cutoff: labels appear at any zoom whenever space is available,
+  // and iconic landmarks (Tier 1) win priority over secondary places when crowded.
   const crowded = [
-    { markerId: 1, name: "大三巴牌坊", mapLatitude: 22.1975, mapLongitude: 113.5405 },
-    { markerId: 2, name: "澳門博物館", mapLatitude: 22.1975, mapLongitude: 113.5425 }, // east -> blocks #3's right side
-    { markerId: 3, name: "夾在中間", mapLatitude: 22.1975, mapLongitude: 113.5415 }   // sandwiched between #1 and #2 -> collides both sides
+    { markerId: 1, id: "lou_kau_mansion", name: "盧家大屋", categoryId: "heritage", mapLatitude: 22.1975, mapLongitude: 113.5415 }, // sandwiched Tier 3
+    { markerId: 2, id: "ruins_of_st_paul", name: "大三巴牌坊", categoryId: "heritage", mapLatitude: 22.1975, mapLongitude: 113.5405 }, // Tier 1 -> placed first!
+    { markerId: 3, id: "macao_museum", name: "澳門博物館", categoryId: "museum", mapLatitude: 22.1975, mapLongitude: 113.5425 }      // Tier 2
   ];
 
-  assert.deepEqual(computePinLabelLayout(crowded, { scale: 12, activeMarkerId: -1 }), {});
+  // Even at scale 12 overview, at least the highest-priority landmark gets shown if space permits.
+  const at12 = computePinLabelLayout(crowded, { scale: 12, activeMarkerId: -1 });
+  assert.ok(at12[2], "Tier 1 landmark (Ruins of St. Paul's) should display even at scale 12 when clear");
+  assert.equal(at12[1], undefined, "Crowded lower-priority neighbor should hide at scale 12");
 
   const at15 = computePinLabelLayout(crowded, { scale: 15, activeMarkerId: -1 });
-  // #1's right side hits #3's pin -> flips cleanly to LEFT with exact tight pill width!
-  assert.equal(at15[1].side, "left");
-  assert.ok(at15[1].width > 60 && at15[1].width < 95);
-  assert.ok(at15[1].anchorX < -40);
-  // #2's right side is clear -> stays on RIGHT with exact tight pill width!
-  assert.equal(at15[2].side, "right");
-  assert.ok(at15[2].anchorX > 40);
-  // #3 is sandwiched between #1 and #2 -> cleanly hidden!
-  assert.equal(at15[3], undefined);
+  // #2 (Tier 1) flips LEFT because #1's pin blocks its right side; #3 stays RIGHT; #1 is sandwiched -> hidden!
+  assert.equal(at15[2].side, "left");
+  assert.ok(at15[2].width > 60 && at15[2].width < 95);
+  assert.ok(at15[2].anchorX < -40);
+  assert.equal(at15[3].side, "right");
+  assert.ok(at15[3].anchorX > 40);
+  assert.equal(at15[1], undefined);
 
   // Screen-edge collision test using exact visible region + viewport:
   // Pin right next to the RIGHT screen edge must flip LEFT; pin next to LEFT edge with blocked right must hide.

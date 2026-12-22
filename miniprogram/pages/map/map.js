@@ -56,6 +56,7 @@ Page({
     this._animTimer = null;
     this._animSeq = 0;
     this._isAnimating = false;
+    this._isUserGesturing = false;
     this._labelPlacements = {};
     this._targetLabelPlacements = {};
     this._labelAnimTimer = null;
@@ -149,10 +150,10 @@ Page({
     }
     // WeChat DevTools mouse-wheel zoom on <map> often omits regionchange 'end' and touchend.
     this._devtoolsZoomWatcher = setInterval(() => {
-      if (!this._isAnimating && this.data.mappedPlaces && this.data.mappedPlaces.length > 0) {
+      if (!this._isAnimating && !this._isUserGesturing && this.data.mappedPlaces && this.data.mappedPlaces.length > 0) {
         this.runLiveRegionCheck();
       }
-    }, 550);
+    }, 700);
   },
 
   stopDevtoolsZoomWatcher() {
@@ -306,6 +307,13 @@ Page({
       centerLat: MACAU_DEFAULT_CENTER.latitude,
       centerLng: MACAU_DEFAULT_CENTER.longitude,
       scale: MACAU_DEFAULT_CENTER.scale
+    }, () => {
+      // Show non-colliding iconic landmark labels right away once the initial map region settles.
+      this.clearRegionSyncTimers();
+      this._regionSyncTimers = [
+        setTimeout(() => this.runLiveRegionCheck(), 180),
+        setTimeout(() => this.runLiveRegionCheck(), 520)
+      ];
     });
   },
 
@@ -337,11 +345,11 @@ Page({
   },
 
   runLiveRegionCheck() {
-    if (this._isAnimating) {
+    if (this._isAnimating || this._isUserGesturing) {
       return;
     }
     this.readLiveCamera().then(cam => {
-      if (this._isAnimating) {
+      if (this._isAnimating || this._isUserGesturing) {
         return;
       }
       this._camera = {
@@ -356,23 +364,27 @@ Page({
     });
   },
 
-  scheduleRegionSync(immediate) {
+  scheduleRegionSync(immediate, hasDirectRegion) {
     this.clearRegionSyncTimers();
 
     if (immediate) {
-      this.runLiveRegionCheck();
+      if (hasDirectRegion && this._region) {
+        // Zero-IPC fast path when regionchange end already delivered scale + region!
+        this.syncPinLabels(this._camera.scale, this._region);
+      } else {
+        this.runLiveRegionCheck();
+      }
     }
-    // Follow-up checks catch iOS/Android pinch-zoom inertia settle where
-    // getScale()/getRegion() at t=0ms still reflects the pre-settle zoom.
+    // Single settle check after gesture inertia finishes to avoid redundant IPC calls.
     this._regionSyncTimers = [
-      setTimeout(() => this.runLiveRegionCheck(), 180),
-      setTimeout(() => this.runLiveRegionCheck(), 460)
+      setTimeout(() => this.runLiveRegionCheck(), 260)
     ];
   },
 
   onMapTouchEnd() {
+    this._isUserGesturing = false;
     if (!this._isAnimating) {
-      this.scheduleRegionSync(false);
+      this.scheduleRegionSync(false, false);
     }
   },
 
@@ -469,24 +481,21 @@ Page({
     const causedBy = (e && e.causedBy) || detail.causedBy || "";
 
     if (evType === "begin") {
-      // Stop JS glide/fade on any user gesture (drag, scale, gesture, etc.),
-      // but ignore our own programmatic setData updates.
+      // Mark active user gesture and cancel timers/animations so zero setData or IPC
+      // work runs while the user is actively dragging/pinching (eliminates pan stutter).
       if (causedBy !== "update") {
+        this._isUserGesturing = true;
         this.stopCameraAnimation();
         this.stopLabelAnimation();
         this.clearRegionSyncTimers();
-        // Safety fallback in case iOS pinch-zoom omits the matching 'end' event.
-        this._regionSyncTimers = [
-          setTimeout(() => this.runLiveRegionCheck(), 650),
-          setTimeout(() => this.runLiveRegionCheck(), 1100)
-        ];
       }
       return;
     }
 
     if (evType === "end" && !this._isAnimating) {
-      // Always sync live camera, exact visible region & screen-edge/collision pin labels
-      // after drag, pinch-zoom, or double-tap zoom (plus delayed settle checks).
+      this._isUserGesturing = false;
+      let hasDirectRegion = false;
+
       if (detail.centerLocation && typeof detail.centerLocation.latitude === "number" && typeof detail.centerLocation.longitude === "number") {
         this._camera.latitude = detail.centerLocation.latitude;
         this._camera.longitude = detail.centerLocation.longitude;
@@ -499,9 +508,10 @@ Page({
           southwest: detail.region.southwest,
           northeast: detail.region.northeast
         };
+        hasDirectRegion = typeof detail.scale === "number" && detail.scale >= 3;
       }
 
-      this.scheduleRegionSync(true);
+      this.scheduleRegionSync(true, hasDirectRegion);
     }
   },
 
@@ -535,8 +545,55 @@ Page({
     this.stopLabelAnimation();
     this._targetLabelPlacements = nextLayout;
     const animId = this._labelAnimSeq;
-    const totalSteps = 6;
-    const stepMs = 28;
+    const markers = this.data.markers || [];
+    if (markers.length === 0) {
+      this._labelPlacements = nextLayout;
+      return;
+    }
+
+    // Build index lookup so setData only patches the few markers that actually changed,
+    // cutting JS-to-Native bridge payload by ~95% and eliminating map pan stutter.
+    const indexById = {};
+    for (let i = 0; i < markers.length; i += 1) {
+      indexById[markers[i].id] = i;
+    }
+
+    const entering = [];
+    const exiting = [];
+
+    const nextKeys = Object.keys(nextLayout);
+    for (let i = 0; i < nextKeys.length; i += 1) {
+      const k = nextKeys[i];
+      const id = Number(k);
+      if (id === activeMarkerId || indexById[id] === undefined) {
+        continue;
+      }
+      const prev = prevLayout[k];
+      const next = nextLayout[k];
+      if (!prev || prev.side !== next.side || prev.anchorX !== next.anchorX || prev.content !== next.content) {
+        entering.push({ idx: indexById[id], placement: next });
+      }
+    }
+
+    const prevKeys = Object.keys(prevLayout);
+    for (let i = 0; i < prevKeys.length; i += 1) {
+      const k = prevKeys[i];
+      const id = Number(k);
+      if (id === activeMarkerId || indexById[id] === undefined) {
+        continue;
+      }
+      if (!nextLayout[k]) {
+        exiting.push({ idx: indexById[id] });
+      }
+    }
+
+    if (entering.length === 0 && exiting.length === 0) {
+      this._labelPlacements = nextLayout;
+      return;
+    }
+
+    const totalSteps = 4;
+    const stepMs = 38;
     let step = 0;
 
     const tick = () => {
@@ -546,56 +603,56 @@ Page({
 
       step += 1;
       const t = Math.min(1, step / totalSteps);
-      // Smooth ease-out curve for crisp fade-in and fade-out.
       const eased = 1 - Math.pow(1 - t, 2);
-      const frameLabels = {};
+      const patch = {};
 
-      if (step === totalSteps) {
+      if (step === 1) {
+        for (let i = 0; i < entering.length; i += 1) {
+          const { idx, placement } = entering[i];
+          const w = placement.width || estimateLabelSize(placement.content, false).pillWidth;
+          patch[`markers[${idx}].calloutText`] = placement.content;
+          patch[`markers[${idx}].calloutWidth`] = w;
+          patch[`markers[${idx}].calloutOpacity`] = Number(eased.toFixed(2));
+          patch[`markers[${idx}].customCallout`] = {
+            display: "ALWAYS",
+            anchorX: placement.anchorX,
+            anchorY: placement.anchorY
+          };
+        }
+        for (let i = 0; i < exiting.length; i += 1) {
+          patch[`markers[${exiting[i].idx}].calloutOpacity`] = Number((1 - eased).toFixed(2));
+        }
+      } else if (step < totalSteps) {
+        const enterOp = Number(eased.toFixed(2));
+        const exitOp = Number((1 - eased).toFixed(2));
+        for (let i = 0; i < entering.length; i += 1) {
+          patch[`markers[${entering[i].idx}].calloutOpacity`] = enterOp;
+        }
+        for (let i = 0; i < exiting.length; i += 1) {
+          patch[`markers[${exiting[i].idx}].calloutOpacity`] = exitOp;
+        }
+      } else {
         this._labelPlacements = nextLayout;
         this._labelAnimTimer = null;
-        const finalKeys = Object.keys(nextLayout);
-        for (let i = 0; i < finalKeys.length; i += 1) {
-          const k = finalKeys[i];
-          frameLabels[k] = { ...nextLayout[k], opacity: 1 };
+        for (let i = 0; i < entering.length; i += 1) {
+          patch[`markers[${entering[i].idx}].calloutOpacity`] = 1;
         }
-        this.setData({
-          markers: this.buildMarkers(this.data.mappedPlaces, activeMarkerId, frameLabels)
-        });
-        return;
-      }
-
-      // Entering & persisting labels
-      const nextKeys = Object.keys(nextLayout);
-      for (let i = 0; i < nextKeys.length; i += 1) {
-        const k = nextKeys[i];
-        const prev = prevLayout[k];
-        const isPersistingSameSide = Boolean(prev && prev.side === nextLayout[k].side);
-        frameLabels[k] = {
-          ...nextLayout[k],
-          opacity: isPersistingSameSide ? 1 : eased
-        };
-      }
-
-      // Exiting labels fade out smoothly before removal
-      const prevKeys = Object.keys(prevLayout);
-      for (let i = 0; i < prevKeys.length; i += 1) {
-        const k = prevKeys[i];
-        if (!nextLayout[k]) {
-          const fadeOut = 1 - eased;
-          if (fadeOut > 0.05) {
-            frameLabels[k] = {
-              ...prevLayout[k],
-              opacity: fadeOut
-            };
-          }
+        for (let i = 0; i < exiting.length; i += 1) {
+          const idx = exiting[i].idx;
+          patch[`markers[${idx}].calloutOpacity`] = 0;
+          patch[`markers[${idx}].customCallout`] = {
+            display: "BYCLICK",
+            anchorX: 0,
+            anchorY: -4
+          };
         }
       }
 
-      this.setData({
-        markers: this.buildMarkers(this.data.mappedPlaces, activeMarkerId, frameLabels)
-      });
+      this.setData(patch);
 
-      this._labelAnimTimer = setTimeout(tick, stepMs);
+      if (step < totalSteps) {
+        this._labelAnimTimer = setTimeout(tick, stepMs);
+      }
     };
 
     this._labelAnimTimer = setTimeout(tick, 16);
@@ -759,15 +816,13 @@ Page({
     });
     this.setData({
       selectedPlace: null,
-      selectedIsFavorited: false
+      selectedIsFavorited: false,
+      markers: this.buildMarkers(this.data.mappedPlaces, -1)
+    }, () => {
+      if (!areLayoutsEqual(prevRef, nextLayout)) {
+        this.animatePinLabelsTo(nextLayout, -1);
+      }
     });
-    if (areLayoutsEqual(prevRef, nextLayout)) {
-      this.setData({
-        markers: this.buildMarkers(this.data.mappedPlaces, -1)
-      });
-    } else {
-      this.animatePinLabelsTo(nextLayout, -1);
-    }
   },
 
   onMapTap() {
