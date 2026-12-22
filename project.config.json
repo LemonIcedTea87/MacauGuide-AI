@@ -26,23 +26,7 @@
   "compileType": "miniprogram",
   "simulatorPluginLibVersion": {},
   "packOptions": {
-    "ignore": [
-      { "value": "workers", "type": "folder" },
-      { "value": "node_modules", "type": "folder" },
-      { "value": "dist", "type": "folder" },
-      { "value": ".git", "type": "folder" },
-      { "value": ".agents", "type": "folder" },
-      { "value": ".vscode", "type": "folder" },
-      { "value": "database", "type": "folder" },
-      { "value": "data", "type": "folder" },
-      { "value": "docs", "type": "folder" },
-      { "value": "hardware", "type": "folder" },
-      { "value": "scripts", "type": "folder" },
-      { "value": "cloudfunctions", "type": "folder" },
-      { "value": ".env.local", "type": "file" },
-      { "value": ".device-local.json", "type": "file" },
-      { "value": ".neon", "type": "file" }
-    ],
+    "ignore": [],
     "include": []
   },
   "appid": "wx74c1691f1e5467fd",
