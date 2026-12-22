@@ -24,6 +24,117 @@ An AI-powered information platform for Macau residents and visitors.
 
 > All published place records in Neon are backed by verifiable Macau SAR official sources (`data/verified-places.json`), with per-field verification status and check dates. Unverified fields (such as unconfirmed facilities or coordinates) remain empty/unknown rather than being fabricated. Demo fallback is retained strictly for offline/empty-database preview and is explicitly labeled.
 
+## Installation & Build Guide（安裝與編譯說明）
+
+### 1. 環境需求（Prerequisites）
+
+- **Node.js**：v18 或以上（含 `npm`）
+- **Git**
+- **微信開發者工具**（標準版或教育版，建議基礎庫 `3.18.3` 或以上）
+- **（選配）Cloudflare Wrangler CLI**：已收錄於 `workers/api` 開發依賴，部署 Worker 時使用
+- **（選配）Arduino IDE 2.x**：僅編譯與燒錄 ESP32 開源硬體感測節點時需要
+
+---
+
+### 2. 下載專案與安裝依賴
+
+```bash
+git clone https://github.com/LemonIcedTea87/MacauGuide-AI.git
+cd MacauGuide-AI
+
+# 安裝根目錄資料腳本依賴
+npm install
+
+# 安裝 Cloudflare Worker API 依賴
+npm --prefix workers/api install
+```
+
+---
+
+### 3. 微信小程序編譯與運行
+
+小程序已預先連接至線上 Cloudflare Worker API（`miniprogram/config/api.js`），安裝後可直接開啟預覽，不需本機架設資料庫。
+
+#### 方式 A：一般本機開發（微信開發者工具）
+
+1. 開啟微信開發者工具 → 點擊 **「導入項目」**。
+2. 專案目錄選擇本倉庫根目錄（`MacauGuide-AI/`），工具會依 `project.config.json` 自動識別 `miniprogram/`。
+3. 填入你的測試號或小程序 AppID 後點擊編譯即可預覽。
+   - 若開發期間尚未於微信公眾平台設定合法域名，請在右側 **「詳情 → 本地設置」** 勾選 **「不校驗合法域名」**；正式發佈前需將 `https://macauguide-api.oitmewpro87yt.workers.dev`（或自訂網域）加入 `request` 合法域名。
+
+#### 方式 B：匯入微信教育版「在線項目（雲存儲項目）」
+
+因根目錄包含 `workers/` 與 `node_modules/`（超過 200 MB），請先執行一鍵乾淨匯出腳本，產出僅約 **283 KB（49 個檔案）**、且完全不含後端依賴與機密設定檔的小程序目錄：
+
+```bash
+npm run export:miniprogram
+```
+
+執行後會生成 `dist/miniprogram-export/`（該目錄已列於 `.gitignore`，不會重複提交至 Git）：
+1. 在微信開發者工具（教育版）的 **「本地項目」** 匯入 `dist/miniprogram-export/` 並編譯確認一次。
+2. 切到 **「在線項目」** → 點擊 **「導入 → 從本地項目導入」** → 選擇 **`MacauGuide-AI-Export`** 即可成功上傳。
+3. 每次更新 `miniprogram/` 程式碼後，重新執行 `npm run export:miniprogram` 即可同步匯出目錄。
+
+---
+
+### 4. Cloudflare Worker API 編譯、測試與部署
+
+```bash
+# 執行 Worker API 單元測試（39 項測試）
+npm --prefix workers/api test
+
+# 乾跑編譯檢查（確認打包與設定無誤，不會上傳）
+npm --prefix workers/api run build
+
+# 本機啟動開發伺服器（需先設定 workers/api/.dev.vars，參考 .dev.vars.example）
+npm --prefix workers/api run dev
+
+# 部署至 Cloudflare Workers 正式環境（需先完成 wrangler login）
+npm --prefix workers/api run deploy
+```
+
+---
+
+### 5. 資料驗證、自動化測試與 Neon 資料庫工具
+
+```bash
+# 驗證 51 個官方核實地點 JSON 結構與中／英／葡欄位完整性
+node scripts/validate-places-data.mjs
+
+# 執行資料管線與小程序服務測試（19 項測試）
+node --test scripts/test-data-pipeline.mjs scripts/test-miniprogram-services.mjs
+```
+
+如需在本機執行資料庫遷移或匯入 Neon PostgreSQL，請先在根目錄建立 `.env.local`（已被 `.gitignore` 忽略，**切勿提交**）並填入 **Direct（非 `-pooler`）** 連線字串：
+
+```env
+DATABASE_URL=postgresql://<role>:<password>@<neon-direct-host>/neondb?sslmode=require
+```
+
+常用資料庫維護指令：
+
+```bash
+# 執行指定 SQL 遷移檔
+node scripts/run-migration.mjs database/migrations/005_add_i18n_fields.sql
+
+# 將已驗證的官方地點資料安全匯入（UPSERT）至 Neon
+node scripts/import-places.mjs --apply
+
+# 查看並審核用戶提交的資料勘誤回報
+node scripts/manage-reports.mjs list
+```
+
+---
+
+### 6. ESP32 開源硬體韌體編譯與燒錄（選配）
+
+1. 複製 `hardware/esp32-node/secrets.example.h` 為 `hardware/esp32-node/secrets.h`（已被 `.gitignore` 忽略），填入 Wi-Fi SSID／密碼、Worker API 網址與 `DEVICE_KEY`（可用 `node scripts/provision-device.mjs` 註冊裝置）。
+2. 以 Arduino IDE 開啟 `hardware/esp32-node/macauguide_node.ino`，選擇開發板 **`ESP32 Dev Module`**，安裝 `DHT sensor library`、`Adafruit SSD1306`、`Adafruit GFX` 與 `ArduinoJson` 後即可編譯並燒錄。
+3. 未接實體開發板時，亦可使用 `node scripts/simulate-esp32.mjs` 模擬上傳即時溫濕度與人流遙測數據。
+4. 完整接線圖、NFC 寫卡與藍牙規範請參閱 `hardware/esp32-node/README.md` 與 `docs/HARDWARE_GUIDE.md`。
+
+---
+
 ## Data Foundation
 
 - PostgreSQL schema: `database/schema.sql`
