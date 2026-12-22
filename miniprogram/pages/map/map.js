@@ -19,6 +19,7 @@ const {
 
 const {
   computePinLabelLayout,
+  estimateLabelSize,
   areLayoutsEqual
 } = require("../../services/map-labels");
 
@@ -59,6 +60,7 @@ Page({
     this._labelAnimTimer = null;
     this._labelAnimSeq = 0;
     this._regionSyncTimers = [];
+    this._devtoolsZoomWatcher = null;
     this._mapCtx = null;
     this._region = null;
     this._viewport = { width: 375, height: 640 };
@@ -129,10 +131,34 @@ Page({
     }
   },
 
+  onHide() {
+    this.stopDevtoolsZoomWatcher();
+  },
+
   onUnload() {
     this.stopCameraAnimation();
     this.stopLabelAnimation();
     this.clearRegionSyncTimers();
+    this.stopDevtoolsZoomWatcher();
+  },
+
+  startDevtoolsZoomWatcher() {
+    if (this._platform !== "devtools" || this._devtoolsZoomWatcher) {
+      return;
+    }
+    // WeChat DevTools mouse-wheel zoom on <map> often omits regionchange 'end' and touchend.
+    this._devtoolsZoomWatcher = setInterval(() => {
+      if (!this._isAnimating && this.data.mappedPlaces && this.data.mappedPlaces.length > 0) {
+        this.runLiveRegionCheck();
+      }
+    }, 550);
+  },
+
+  stopDevtoolsZoomWatcher() {
+    if (this._devtoolsZoomWatcher) {
+      clearInterval(this._devtoolsZoomWatcher);
+      this._devtoolsZoomWatcher = null;
+    }
   },
 
   onShow() {
@@ -157,6 +183,7 @@ Page({
         ? isFavorite(this.data.selectedPlace.id)
         : false
     }, () => {
+      this.startDevtoolsZoomWatcher();
       if (langChanged) {
         this.loadMapPlaces();
       } else if (themeChanged && Object.keys(this._labelPlacements || {}).length > 0 && this.data.mappedPlaces.length > 0) {
@@ -660,6 +687,7 @@ Page({
 
       let customCallout;
       let calloutText;
+      let calloutWidth;
       let calloutOpacity;
 
       if (isSelected) {
@@ -669,6 +697,7 @@ Page({
           anchorY: -4
         };
         calloutText = `${place.symbol} ${place.name}`;
+        calloutWidth = estimateLabelSize(calloutText, true).pillWidth;
         calloutOpacity = 1;
       } else if (showSidePill) {
         customCallout = {
@@ -677,6 +706,7 @@ Page({
           anchorY: placement.anchorY
         };
         calloutText = placement.content;
+        calloutWidth = placement.width || estimateLabelSize(calloutText, false).pillWidth;
         calloutOpacity = Number(placement.opacity.toFixed(2));
       } else {
         customCallout = {
@@ -685,6 +715,7 @@ Page({
           anchorY: -4
         };
         calloutText = `${place.symbol} ${place.name}`;
+        calloutWidth = estimateLabelSize(calloutText, true).pillWidth;
         calloutOpacity = 0;
       }
 
@@ -697,6 +728,7 @@ Page({
         height: isSelected ? 34 : 24,
         isSelected,
         calloutText,
+        calloutWidth,
         calloutOpacity,
         customCallout
       };

@@ -741,10 +741,11 @@ test("map-labels resolves collisions, screen edges, and right/left flips without
   assert.deepEqual(computePinLabelLayout(crowded, { scale: 12, activeMarkerId: -1 }), {});
 
   const at15 = computePinLabelLayout(crowded, { scale: 15, activeMarkerId: -1 });
-  // #1's right side hits #3's pin -> flips cleanly to LEFT with negative center-offset anchorX clearing pin!
+  // #1's right side hits #3's pin -> flips cleanly to LEFT with exact tight pill width!
   assert.equal(at15[1].side, "left");
+  assert.ok(at15[1].width > 60 && at15[1].width < 95);
   assert.ok(at15[1].anchorX < -40);
-  // #2's right side is clear -> stays on RIGHT with positive center-offset anchorX clearing pin!
+  // #2's right side is clear -> stays on RIGHT with exact tight pill width!
   assert.equal(at15[2].side, "right");
   assert.ok(at15[2].anchorX > 40);
   // #3 is sandwiched between #1 and #2 -> cleanly hidden!

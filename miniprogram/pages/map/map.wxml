@@ -21,7 +21,7 @@
         wx:key="id"
         marker-id="{{item.id}}"
         class="map-pin-pill {{item.isSelected ? 'map-pin-pill-active' : ''}} {{theme === 'dark' ? 'map-pin-pill-dark' : ''}}"
-        style="opacity: {{item.calloutOpacity}};"
+        style="width: {{item.calloutWidth}}px; opacity: {{item.calloutOpacity}};"
       >
         <cover-view class="map-pin-pill-text">{{item.calloutText}}</cover-view>
       </cover-view>

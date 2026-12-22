@@ -3,8 +3,8 @@
 // for WeChat Mini Program <map> customCallout pills.
 
 const PIN_LABEL_MIN_SCALE = 14;
-const PIN_CLEARANCE_X = 13; // Snug clearance right outside the 12px pin radius without covering pin
-const PIN_SIDE_ANCHOR_Y = 26; // Aligns tail-less customCallout pill horizontally level with pin head
+const PIN_CLEARANCE_X = 15; // Pin radius (12px) + 3px snug gap so pill hugs pin without covering it
+const PIN_SIDE_ANCHOR_Y = 18; // Aligns 24px tall pill horizontally level with pin head on iOS/Android
 const COLLISION_PAD = 6;
 const SCREEN_EDGE_MARGIN = 10;
 
@@ -77,18 +77,27 @@ function formatPinLabelText(name, maxUnits = 16) {
   return `${acc.trim()}…`;
 }
 
-function estimateLabelSize(text) {
-  // visualWidth matches rendered bold 22rpx pill closely for snug anchorX placement;
-  // collisionWidth adds a small safety buffer so neighboring pills never touch.
-  let visualTextW = 0;
+function estimateLabelSize(text, isActive) {
+  // Exact px width matching .map-pin-pill (font-size: 11px, padding: 4px 9px, border: 1px)
+  // so <cover-view> gets an explicit pixel width instead of expanding to full slot width on iOS!
+  const cjkPx = isActive ? 12.8 : 11.5;
+  const asciiPx = isActive ? 7.2 : 6.6;
+  const padPx = isActive ? 28 : 20;
+  let textW = 0;
   for (const ch of String(text || "")) {
-    visualTextW += /[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/.test(ch) ? 11.4 : 6.4;
+    if (/[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/.test(ch)) {
+      textW += cjkPx;
+    } else if (ch.codePointAt(0) > 0x2000) {
+      textW += 16; // Emoji symbol in active pill
+    } else {
+      textW += asciiPx;
+    }
   }
-  const visualWidth = Math.ceil(visualTextW + 18);
+  const pillWidth = Math.ceil(textW + padPx);
   return {
-    visualWidth,
-    width: visualWidth + 8,
-    height: 28
+    pillWidth,
+    width: pillWidth + 4,
+    height: isActive ? 28 : 24
   };
 }
 
@@ -187,11 +196,11 @@ function computePinLabelLayout(mappedPlaces, options) {
   // 2. Reserve the active marker's bold pill above its pin.
   const activeEntry = visibleProjected.find(item => item.place.markerId === activeMarkerId);
   if (activeEntry) {
-    const calloutSize = estimateLabelSize(`${activeEntry.place.symbol || ""} ${activeEntry.place.name || ""}`);
-    const halfCallout = Math.ceil((calloutSize.width + 12) / 2);
+    const calloutSize = estimateLabelSize(`${activeEntry.place.symbol || ""} ${activeEntry.place.name || ""}`, true);
+    const halfCallout = Math.ceil(calloutSize.pillWidth / 2);
     occupiedRects.push({
       x1: activeEntry.px - halfCallout,
-      y1: activeEntry.py - 72,
+      y1: activeEntry.py - 70,
       x2: activeEntry.px + halfCallout,
       y2: activeEntry.py - 34
     });
@@ -211,8 +220,8 @@ function computePinLabelLayout(mappedPlaces, options) {
       continue;
     }
 
-    const { visualWidth, width, height } = estimateLabelSize(content);
-    const halfVisualWidth = Math.ceil(visualWidth / 2);
+    const { pillWidth, width, height } = estimateLabelSize(content, false);
+    const halfPillWidth = Math.ceil(pillWidth / 2);
     // Pill is horizontally centered on the pin head (~14px above pin tip)
     const y1 = py - 14 - Math.ceil(height / 2);
     const y2 = y1 + height;
@@ -228,7 +237,8 @@ function computePinLabelLayout(mappedPlaces, options) {
       occupiedRects.push(rightRect);
       layout[place.markerId] = {
         side: "right",
-        anchorX: halfVisualWidth + PIN_CLEARANCE_X,
+        width: pillWidth,
+        anchorX: halfPillWidth + PIN_CLEARANCE_X,
         anchorY: PIN_SIDE_ANCHOR_Y,
         content
       };
@@ -246,7 +256,8 @@ function computePinLabelLayout(mappedPlaces, options) {
       occupiedRects.push(leftRect);
       layout[place.markerId] = {
         side: "left",
-        anchorX: -(halfVisualWidth + PIN_CLEARANCE_X),
+        width: pillWidth,
+        anchorX: -(halfPillWidth + PIN_CLEARANCE_X),
         anchorY: PIN_SIDE_ANCHOR_Y,
         content
       };
@@ -284,6 +295,7 @@ function withAlphaHex(hex6, alpha01) {
 module.exports = {
   PIN_LABEL_MIN_SCALE,
   computePinLabelLayout,
+  estimateLabelSize,
   areLayoutsEqual,
   formatPinLabelText,
   withAlphaHex
