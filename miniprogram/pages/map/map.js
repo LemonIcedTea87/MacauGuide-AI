@@ -59,6 +59,7 @@ Page({
     this._isUserGesturing = false;
     this._labelPlacements = {};
     this._targetLabelPlacements = {};
+    this._labelFadeDirty = false;
     this._labelAnimTimer = null;
     this._labelAnimSeq = 0;
     this._regionSyncTimers = [];
@@ -287,6 +288,7 @@ Page({
     this.clearRegionSyncTimers();
     this._labelPlacements = {};
     this._targetLabelPlacements = {};
+    this._labelFadeDirty = false;
     this._region = null;
     this._camera = {
       latitude: MACAU_DEFAULT_CENTER.latitude,
@@ -532,8 +534,10 @@ Page({
     });
 
     // Compare against the in-flight target layout so follow-up settle checks
-    // never restart an already-running fade animation (eliminates edge flicker).
-    if (areLayoutsEqual(prevRef, nextLayout)) {
+    // never restart an already-running fade animation — UNLESS a previous fade
+    // was interrupted mid-way (_labelFadeDirty), in which case always reconcile
+    // so no pill can ever remain stuck half-transparent.
+    if (!this._labelFadeDirty && areLayoutsEqual(prevRef, nextLayout)) {
       return;
     }
 
@@ -548,50 +552,53 @@ Page({
     const markers = this.data.markers || [];
     if (markers.length === 0) {
       this._labelPlacements = nextLayout;
+      this._labelFadeDirty = false;
       return;
     }
 
-    // Build index lookup so setData only patches the few markers that actually changed,
-    // cutting JS-to-Native bridge payload by ~95% and eliminating map pan stutter.
-    const indexById = {};
-    for (let i = 0; i < markers.length; i += 1) {
-      indexById[markers[i].id] = i;
-    }
-
+    // Reconcile against each marker's ACTUAL current opacity & display state so
+    // interrupted fades always finish cleanly to 1 or 0 (never stuck half-transparent).
     const entering = [];
     const exiting = [];
 
-    const nextKeys = Object.keys(nextLayout);
-    for (let i = 0; i < nextKeys.length; i += 1) {
-      const k = nextKeys[i];
-      const id = Number(k);
-      if (id === activeMarkerId || indexById[id] === undefined) {
+    for (let i = 0; i < markers.length; i += 1) {
+      const m = markers[i];
+      const id = m.id;
+      if (id === activeMarkerId) {
         continue;
       }
-      const prev = prevLayout[k];
-      const next = nextLayout[k];
-      if (!prev || prev.side !== next.side || prev.anchorX !== next.anchorX || prev.content !== next.content) {
-        entering.push({ idx: indexById[id], placement: next });
-      }
-    }
 
-    const prevKeys = Object.keys(prevLayout);
-    for (let i = 0; i < prevKeys.length; i += 1) {
-      const k = prevKeys[i];
-      const id = Number(k);
-      if (id === activeMarkerId || indexById[id] === undefined) {
-        continue;
-      }
-      if (!nextLayout[k]) {
-        exiting.push({ idx: indexById[id] });
+      const key = String(id);
+      const next = nextLayout[key];
+      const prev = prevLayout[key];
+      const currentOp = typeof m.calloutOpacity === "number" ? m.calloutOpacity : 0;
+      const isShowing = Boolean(m.customCallout && m.customCallout.display === "ALWAYS");
+
+      if (next) {
+        const movedOrRenamed = !prev || prev.side !== next.side || prev.anchorX !== next.anchorX || prev.content !== next.content;
+        if (!isShowing || movedOrRenamed || currentOp < 0.99) {
+          entering.push({
+            idx: i,
+            placement: next,
+            fromOp: isShowing && !movedOrRenamed ? currentOp : 0,
+            needsAnchorUpdate: !isShowing || movedOrRenamed
+          });
+        }
+      } else if (isShowing || currentOp > 0.01) {
+        exiting.push({
+          idx: i,
+          fromOp: currentOp > 0.01 ? currentOp : 1
+        });
       }
     }
 
     if (entering.length === 0 && exiting.length === 0) {
       this._labelPlacements = nextLayout;
+      this._labelFadeDirty = false;
       return;
     }
 
+    this._labelFadeDirty = true;
     const totalSteps = 4;
     const stepMs = 38;
     let step = 0;
@@ -608,31 +615,36 @@ Page({
 
       if (step === 1) {
         for (let i = 0; i < entering.length; i += 1) {
-          const { idx, placement } = entering[i];
-          const w = placement.width || estimateLabelSize(placement.content, false).pillWidth;
-          patch[`markers[${idx}].calloutText`] = placement.content;
-          patch[`markers[${idx}].calloutWidth`] = w;
-          patch[`markers[${idx}].calloutOpacity`] = Number(eased.toFixed(2));
-          patch[`markers[${idx}].customCallout`] = {
-            display: "ALWAYS",
-            anchorX: placement.anchorX,
-            anchorY: placement.anchorY
-          };
+          const { idx, placement, fromOp, needsAnchorUpdate } = entering[i];
+          const nextOp = Number((fromOp + (1 - fromOp) * eased).toFixed(2));
+          if (needsAnchorUpdate) {
+            const w = placement.width || estimateLabelSize(placement.content, false).pillWidth;
+            patch[`markers[${idx}].calloutText`] = placement.content;
+            patch[`markers[${idx}].calloutWidth`] = w;
+            patch[`markers[${idx}].customCallout`] = {
+              display: "ALWAYS",
+              anchorX: placement.anchorX,
+              anchorY: placement.anchorY
+            };
+          }
+          patch[`markers[${idx}].calloutOpacity`] = nextOp;
         }
         for (let i = 0; i < exiting.length; i += 1) {
-          patch[`markers[${exiting[i].idx}].calloutOpacity`] = Number((1 - eased).toFixed(2));
+          const { idx, fromOp } = exiting[i];
+          patch[`markers[${idx}].calloutOpacity`] = Number((fromOp * (1 - eased)).toFixed(2));
         }
       } else if (step < totalSteps) {
-        const enterOp = Number(eased.toFixed(2));
-        const exitOp = Number((1 - eased).toFixed(2));
         for (let i = 0; i < entering.length; i += 1) {
-          patch[`markers[${entering[i].idx}].calloutOpacity`] = enterOp;
+          const { idx, fromOp } = entering[i];
+          patch[`markers[${idx}].calloutOpacity`] = Number((fromOp + (1 - fromOp) * eased).toFixed(2));
         }
         for (let i = 0; i < exiting.length; i += 1) {
-          patch[`markers[${exiting[i].idx}].calloutOpacity`] = exitOp;
+          const { idx, fromOp } = exiting[i];
+          patch[`markers[${idx}].calloutOpacity`] = Number((fromOp * (1 - eased)).toFixed(2));
         }
       } else {
         this._labelPlacements = nextLayout;
+        this._labelFadeDirty = false;
         this._labelAnimTimer = null;
         for (let i = 0; i < entering.length; i += 1) {
           patch[`markers[${entering[i].idx}].calloutOpacity`] = 1;
@@ -805,7 +817,9 @@ Page({
       return;
     }
 
-    const prevRef = this._targetLabelPlacements || this._labelPlacements || {};
+    this.stopLabelAnimation();
+    this._labelFadeDirty = false;
+    const prevRef = this._labelPlacements || {};
     const nextLayout = computePinLabelLayout(this.data.mappedPlaces, {
       scale: this._camera.scale,
       region: this._region,
@@ -851,6 +865,8 @@ Page({
       return;
     }
 
+    this.stopLabelAnimation();
+    this._labelFadeDirty = false;
     const markers = this.buildMarkers(this.data.mappedPlaces, place.markerId);
     this.setData({
       selectedPlace: place,
