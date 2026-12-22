@@ -53,10 +53,15 @@ Page({
   onLoad(options) {
     this._requestSeq = 0;
     this._lastMarkerSelectAt = 0;
+    this._lastMapTapAt = 0;
+    this._lastRegionChangeAt = 0;
     this._animTimer = null;
     this._animSeq = 0;
     this._isAnimating = false;
     this._isUserGesturing = false;
+    this._blankTapTimer = null;
+    this._gestureGuardTimer = null;
+    this._stageTouch = null;
     this._labelPlacements = {};
     this._targetLabelPlacements = {};
     this._labelFadeDirty = false;
@@ -136,12 +141,17 @@ Page({
 
   onHide() {
     this.stopDevtoolsZoomWatcher();
+    this.clearBlankTapTimer();
+    this.clearGestureGuard();
+    this._isUserGesturing = false;
   },
 
   onUnload() {
     this.stopCameraAnimation();
     this.stopLabelAnimation();
     this.clearRegionSyncTimers();
+    this.clearBlankTapTimer();
+    this.clearGestureGuard();
     this.stopDevtoolsZoomWatcher();
   },
 
@@ -346,6 +356,28 @@ Page({
     this._regionSyncTimers = [];
   },
 
+  clearBlankTapTimer() {
+    if (this._blankTapTimer) {
+      clearTimeout(this._blankTapTimer);
+      this._blankTapTimer = null;
+    }
+  },
+
+  clearGestureGuard() {
+    if (this._gestureGuardTimer) {
+      clearTimeout(this._gestureGuardTimer);
+      this._gestureGuardTimer = null;
+    }
+  },
+
+  armGestureGuard() {
+    this.clearGestureGuard();
+    this._gestureGuardTimer = setTimeout(() => {
+      this._gestureGuardTimer = null;
+      this._isUserGesturing = false;
+    }, 4000);
+  },
+
   runLiveRegionCheck() {
     if (this._isAnimating || this._isUserGesturing) {
       return;
@@ -383,10 +415,81 @@ Page({
     ];
   },
 
-  onMapTouchEnd() {
+  onMapStageTouchStart(e) {
+    this.clearBlankTapTimer();
+    const touches = (e && e.touches) || [];
+    const first = touches[0];
+    if (!first) {
+      this._stageTouch = null;
+      return;
+    }
+
+    if (touches.length > 1) {
+      this._stageTouch = {
+        x: first.clientX,
+        y: first.clientY,
+        time: Date.now(),
+        multi: true
+      };
+      return;
+    }
+
+    this._stageTouch = {
+      x: first.clientX,
+      y: first.clientY,
+      time: Date.now(),
+      multi: false
+    };
+  },
+
+  onMapStageTouchEnd(e) {
+    const remainingTouches = (e && e.touches) || [];
+    if (remainingTouches.length > 0) {
+      if (this._stageTouch) {
+        this._stageTouch.multi = true;
+      }
+      return;
+    }
+
     this._isUserGesturing = false;
-    if (!this._isAnimating) {
-      this.scheduleRegionSync(false, false);
+    this.clearGestureGuard();
+
+    const start = this._stageTouch;
+    this._stageTouch = null;
+    const changed = (e && e.changedTouches && e.changedTouches[0]) || null;
+    const now = Date.now();
+    const dt = start ? now - start.time : 9999;
+    const dist = start && changed
+      ? Math.hypot((changed.clientX || 0) - (start.x || 0), (changed.clientY || 0) - (start.y || 0))
+      : 9999;
+    const isCleanTap = Boolean(start && !start.multi && dt < 320 && dist < 10);
+
+    if (!isCleanTap) {
+      if (!this._isAnimating) {
+        this.scheduleRegionSync(false, false);
+      }
+      return;
+    }
+
+    // Fallback for iOS <map> where native annotation deselect or same-layer touch handling
+    // can occasionally swallow <map bindtap> when tapping blank map space.
+    if (this.data.selectedPlace) {
+      const tapStartAt = start.time;
+      this.clearBlankTapTimer();
+      this._blankTapTimer = setTimeout(() => {
+        this._blankTapTimer = null;
+        if (!this.data.selectedPlace) {
+          return;
+        }
+        if (
+          (this._lastMarkerSelectAt || 0) >= tapStartAt - 40 ||
+          (this._lastMapTapAt || 0) >= tapStartAt - 40 ||
+          (this._lastRegionChangeAt || 0) >= tapStartAt - 40
+        ) {
+          return;
+        }
+        this.clearSelection();
+      }, 200);
     }
   },
 
@@ -481,12 +584,23 @@ Page({
     const detail = (e && e.detail) || {};
     const evType = (e && e.type === "regionchange" && detail.type) || (e && e.type) || detail.type || "";
     const causedBy = (e && e.causedBy) || detail.causedBy || "";
+    const isDevtools = this._platform === "devtools";
 
     if (evType === "begin") {
-      // Mark active user gesture and cancel timers/animations so zero setData or IPC
-      // work runs while the user is actively dragging/pinching (eliminates pan stutter).
-      if (causedBy !== "update") {
-        this._isUserGesturing = true;
+      // Programmatic setData updates emit causedBy="update" on mobile and causedBy=""
+      // on PC DevTools. Only interrupt active camera glides / label fades on genuine
+      // user gestures so programmatic animations never self-abort on PC DevTools.
+      const isUserGesture = isDevtools
+        ? (causedBy === "drag" || causedBy === "scale")
+        : (causedBy === "drag" || causedBy === "scale" || causedBy === "gesture");
+
+      if (isUserGesture) {
+        this._lastRegionChangeAt = Date.now();
+        this.clearBlankTapTimer();
+        if (!isDevtools) {
+          this._isUserGesturing = true;
+          this.armGestureGuard();
+        }
         this.stopCameraAnimation();
         this.stopLabelAnimation();
         this.clearRegionSyncTimers();
@@ -494,8 +608,17 @@ Page({
       return;
     }
 
-    if (evType === "end" && !this._isAnimating) {
+    if (evType === "end") {
       this._isUserGesturing = false;
+      this.clearGestureGuard();
+      if (this._isAnimating) {
+        return;
+      }
+      if (causedBy !== "update") {
+        this._lastRegionChangeAt = Date.now();
+        this.clearBlankTapTimer();
+      }
+
       let hasDirectRegion = false;
 
       if (detail.centerLocation && typeof detail.centerLocation.latitude === "number" && typeof detail.centerLocation.longitude === "number") {
@@ -813,33 +936,63 @@ Page({
   },
 
   clearSelection() {
+    this.clearBlankTapTimer();
     if (!this.data.selectedPlace) {
       return;
     }
 
-    this.stopLabelAnimation();
-    this._labelFadeDirty = false;
-    const prevRef = this._labelPlacements || {};
-    const nextLayout = computePinLabelLayout(this.data.mappedPlaces, {
-      scale: this._camera.scale,
-      region: this._region,
-      viewport: this._viewport,
-      activeMarkerId: -1,
-      hasSheet: false,
-      prevLayout: prevRef
-    });
-    this.setData({
-      selectedPlace: null,
-      selectedIsFavorited: false,
-      markers: this.buildMarkers(this.data.mappedPlaces, -1)
-    }, () => {
-      if (!areLayoutsEqual(prevRef, nextLayout)) {
-        this.animatePinLabelsTo(nextLayout, -1);
+    const applyClear = liveCam => {
+      if (!this.data.selectedPlace) {
+        return;
       }
-    });
+      if (liveCam) {
+        this._camera = {
+          latitude: liveCam.latitude,
+          longitude: liveCam.longitude,
+          scale: liveCam.scale
+        };
+        if (liveCam.region) {
+          this._region = liveCam.region;
+        }
+      }
+      this.stopLabelAnimation();
+      this._labelFadeDirty = false;
+      const prevRef = this._labelPlacements || {};
+      const nextLayout = computePinLabelLayout(this.data.mappedPlaces, {
+        scale: this._camera.scale,
+        region: this._region,
+        viewport: this._viewport,
+        activeMarkerId: -1,
+        hasSheet: false,
+        prevLayout: prevRef
+      });
+      const payload = {
+        selectedPlace: null,
+        selectedIsFavorited: false,
+        markers: this.buildMarkers(this.data.mappedPlaces, -1)
+      };
+      if (liveCam) {
+        payload.centerLat = liveCam.latitude;
+        payload.centerLng = liveCam.longitude;
+        payload.scale = liveCam.scale;
+      }
+      this.setData(payload, () => {
+        if (!areLayoutsEqual(prevRef, nextLayout)) {
+          this.animatePinLabelsTo(nextLayout, -1);
+        }
+      });
+    };
+
+    if (this._platform === "devtools" && !this._isAnimating) {
+      this.readLiveCamera().then(applyClear);
+    } else {
+      applyClear(null);
+    }
   },
 
   onMapTap() {
+    this._lastMapTapAt = Date.now();
+    this.clearBlankTapTimer();
     // WeChat <map> often fires bindtap immediately after bindmarkertap/bindcallouttap.
     if (Date.now() - (this._lastMarkerSelectAt || 0) < 450) {
       return;
@@ -851,7 +1004,7 @@ Page({
     this.clearSelection();
   },
 
-  selectMarkerById(markerId, options) {
+  async selectMarkerById(markerId, options) {
     const allowToggle = Boolean(options && options.allowToggle);
     const place = this.data.mappedPlaces.find(item => item.markerId === markerId);
     if (!place) {
@@ -859,22 +1012,47 @@ Page({
     }
 
     this._lastMarkerSelectAt = Date.now();
+    this.clearBlankTapTimer();
 
     if (allowToggle && this.data.selectedPlace && this.data.selectedPlace.markerId === markerId) {
       this.clearSelection();
       return;
     }
 
+    const wasAnimating = this._isAnimating;
+    this.stopCameraAnimation();
     this.stopLabelAnimation();
+    this.clearRegionSyncTimers();
     this._labelFadeDirty = false;
+    this._isAnimating = true;
+    const animId = this._animSeq;
+
+    if (!wasAnimating) {
+      const liveCam = await this.readLiveCamera();
+      if (animId !== this._animSeq) {
+        return;
+      }
+      this._camera = {
+        latitude: liveCam.latitude,
+        longitude: liveCam.longitude,
+        scale: liveCam.scale
+      };
+      if (liveCam.region) {
+        this._region = liveCam.region;
+      }
+    }
+
     const markers = this.buildMarkers(this.data.mappedPlaces, place.markerId);
     this.setData({
       selectedPlace: place,
       selectedIsFavorited: isFavorite(place.id),
-      markers
+      markers,
+      centerLat: this._camera.latitude,
+      centerLng: this._camera.longitude,
+      scale: this._camera.scale
     });
 
-    this.animateMapTo(place.mapLatitude, place.mapLongitude, 15);
+    this.runJsCameraGlide(place.mapLatitude, place.mapLongitude, 15, animId);
   },
 
   onMarkerTap(e) {

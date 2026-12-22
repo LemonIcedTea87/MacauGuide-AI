@@ -1,33 +1,39 @@
 <view class="map-fullscreen {{themeClass}}">
 
   <!-- Full-Viewport Interactive Map -->
-  <map
-    id="macau-map"
-    class="map-canvas"
-    latitude="{{centerLat}}"
-    longitude="{{centerLng}}"
-    scale="{{scale}}"
-    markers="{{markers}}"
-    show-location
-    enable-poi="{{false}}"
-    bindtap="onMapTap"
-    bindtouchend="onMapTouchEnd"
-    bindregionchange="onRegionChange"
-    bindmarkertap="onMarkerTap"
-    bindcallouttap="onCalloutTap"
+  <view
+    class="map-stage"
+    bindtouchstart="onMapStageTouchStart"
+    bindtouchend="onMapStageTouchEnd"
   >
-    <cover-view slot="callout">
-      <cover-view
-        wx:for="{{markers}}"
-        wx:key="id"
-        marker-id="{{item.id}}"
-        class="map-pin-pill {{item.isSelected ? 'map-pin-pill-active' : ''}} {{theme === 'dark' ? 'map-pin-pill-dark' : ''}}"
-        style="width: {{item.calloutWidth}}px; opacity: {{item.calloutOpacity}};"
-      >
-        <cover-view class="map-pin-pill-text">{{item.calloutText}}</cover-view>
+    <map
+      id="macau-map"
+      class="map-canvas"
+      latitude="{{centerLat}}"
+      longitude="{{centerLng}}"
+      scale="{{scale}}"
+      markers="{{markers}}"
+      show-location
+      enable-poi="{{false}}"
+      bindtap="onMapTap"
+      bindpoitap="onMapTap"
+      bindregionchange="onRegionChange"
+      bindmarkertap="onMarkerTap"
+      bindcallouttap="onCalloutTap"
+    >
+      <cover-view slot="callout">
+        <cover-view
+          wx:for="{{markers}}"
+          wx:key="id"
+          marker-id="{{item.id}}"
+          class="map-pin-pill {{item.isSelected ? 'map-pin-pill-active' : ''}} {{theme === 'dark' ? 'map-pin-pill-dark' : ''}}"
+          style="width: {{item.calloutWidth}}px; opacity: {{item.calloutOpacity}};"
+        >
+          <cover-view class="map-pin-pill-text">{{item.calloutText}}</cover-view>
+        </cover-view>
       </cover-view>
-    </cover-view>
-  </map>
+    </map>
+  </view>
 
   <!-- Floating Frosted Top Filter Pill -->
   <view class="floating-top">
