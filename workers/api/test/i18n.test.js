@@ -80,3 +80,70 @@ test("AI retrieval matches English and Portuguese queries and localizes fallback
   assert.match(ptFallback.answer, /registos oficiais verificados/i);
   assert.match(ptFallback.disclaimer, /registos oficiais verificados de Macau/i);
 });
+
+test("AI retrieval handles broad EN and PT live-open & discovery queries while still rejecting uncatalogued places", () => {
+  const tuesday1810Macau = new Date("2026-12-22T10:10:00Z"); // 18:10 UTC+8 (Tue)
+  const catalog = [
+    {
+      id: "senado_square",
+      name: "Senado Square",
+      nameZh: "議事亭前地",
+      nameEn: "Senado Square",
+      namePt: "Largo do Senado",
+      categoryId: "landmark",
+      categoryLabel: "Landmarks",
+      district: "Macao Peninsula",
+      address: "Largo do Senado, Macao",
+      summary: "Open 24 hours.",
+      dataStatus: "verified",
+      openingHours: [{ dayOfWeek: 2, isClosed: false, openTime: "00:00", closeTime: "24:00", note: "" }],
+      facilities: [],
+      fieldSources: []
+    },
+    {
+      id: "macao_museum",
+      name: "Macao Museum",
+      nameZh: "澳門博物館",
+      nameEn: "Macao Museum",
+      namePt: "Museu de Macau",
+      categoryId: "museum",
+      categoryLabel: "Museums",
+      district: "Macao Peninsula",
+      address: "112 Praceta do Museu de Macau",
+      summary: "Open 10:00-18:00.",
+      dataStatus: "verified",
+      openingHours: [{ dayOfWeek: 2, isClosed: false, openTime: "10:00", closeTime: "18:00", note: "" }],
+      facilities: [],
+      fieldSources: []
+    }
+  ];
+
+  const enLive = rankRelevantPlaces(catalog, "Which attractions are open right now?", { nowDate: tuesday1810Macau });
+  assert.equal(enLive.matchType, "live_open_discovery");
+  assert.deepEqual(enLive.matchedPlaces.map(p => p.id), ["senado_square"]);
+
+  const enAllLive = rankRelevantPlaces(catalog, "What places are open right now?", { nowDate: tuesday1810Macau });
+  assert.equal(enAllLive.matchType, "live_open_discovery");
+  assert.deepEqual(enAllLive.matchedPlaces.map(p => p.id), ["senado_square"]);
+
+  const ptLive = rankRelevantPlaces(catalog, "Que atrações estão abertas agora?", { nowDate: tuesday1810Macau });
+  assert.equal(ptLive.matchType, "live_open_discovery");
+  assert.deepEqual(ptLive.matchedPlaces.map(p => p.id), ["senado_square"]);
+
+  const ptAllLive = rankRelevantPlaces(catalog, "Que locais estão abertos agora?", { nowDate: tuesday1810Macau });
+  assert.equal(ptAllLive.matchType, "live_open_discovery");
+  assert.deepEqual(ptAllLive.matchedPlaces.map(p => p.id), ["senado_square"]);
+
+  const enDiscover = rankRelevantPlaces(catalog, "What places do you recommend visiting in Macau?");
+  assert.equal(enDiscover.matchType, "discovery");
+  assert.equal(enDiscover.matchedPlaces.length, 2);
+
+  // Uncatalogued entities must STILL be rejected!
+  const enStarbucks = rankRelevantPlaces(catalog, "Is Starbucks open right now?", { nowDate: tuesday1810Macau });
+  assert.equal(enStarbucks.matchType, "none");
+  assert.equal(enStarbucks.matchedPlaces.length, 0);
+
+  const ptStarbucks = rankRelevantPlaces(catalog, "O Starbucks está aberto agora?", { nowDate: tuesday1810Macau });
+  assert.equal(ptStarbucks.matchType, "none");
+  assert.equal(ptStarbucks.matchedPlaces.length, 0);
+});

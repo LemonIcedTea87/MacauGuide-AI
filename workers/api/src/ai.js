@@ -13,14 +13,14 @@ const WEEKDAY_LABELS = [
 ];
 
 const CATEGORY_HINTS = {
-  heritage: ["大三巴", "聖保祿", "圣保禄", "牌坊", "聖方濟各", "圣方济各", "教堂", "聖堂", "圣堂", "媽閣廟", "妈阁庙", "媽祖", "妈祖", "玫瑰堂", "鄭家大屋", "郑家大屋", "大炮台", "東望洋", "东望洋", "燈塔", "灯塔", "市政署大樓", "市政署大楼", "崗頂劇院", "岗顶剧院", "盧家大屋", "卢家大屋", "聖老楞佐", "圣老楞佐", "風順堂", "风顺堂", "路環", "路环", "世遺", "世界遺產", "歷史", "历史", "古蹟", "古迹", "文物", "heritage", "st paul", "ruins", "chapel", "church", "temple", "a-ma", "guia", "fortress", "patrimonio", "ruinas", "igreja", "templo", "fortaleza", "capela"],
-  museum: ["博物館", "博物馆", "龍環葡韻", "龙环葡韵", "科學館", "科学馆", "大賽車", "大赛车", "藝術博物館", "艺术博物馆", "藝博館", "艺博馆", "海事博物館", "海事博物馆", "展覽", "展览", "免費日", "免费日", "museum", "taipa houses", "science", "grand prix", "maritime", "museu", "ciencia", "arte", "casas da taipa"],
-  landmark: ["議事亭", "议事亭", "噴水池", "喷水池", "新馬路", "新马路", "旅遊塔", "旅游塔", "觀光塔", "观光塔", "笨豬跳", "漁人碼頭", "渔人码头", "金蓮花", "金莲花", "巴黎人", "巴黎鐵塔", "巴黎铁塔", "廣場", "广场", "地標", "地标", "senado", "tower", "wharf", "lotus", "parisian", "eiffel", "landmark", "torre", "praca", "doca"],
-  shopping: ["購物", "购物", "商場", "商场", "百貨", "百货", "官也街", "手信", "美食街", "威尼斯人", "大運河", "大运河", "新八佰伴", "八佰伴", "倫敦人", "伦敦人", "路氹", "路氹城", "shopping", "mall", "venetian", "londoner", "yaohan", "cunha", "compras", "centro comercial"],
-  library: ["圖書館", "图书馆", "閱覽", "阅览", "自修", "借書", "借书", "溫書", "温书", "荷蘭園", "荷兰园", "中央公園", "中央公园", "何東", "何东", "沙梨頭", "沙梨头", "路環圖書館", "路环图书馆", "library", "biblioteca", "leitura"],
-  park: ["公園", "公园", "園林", "园林", "海灘", "海滩", "沙灘", "沙滩", "盧廉若", "卢廉若", "羅利老", "罗利老", "石排灣", "石排湾", "熊貓", "熊猫", "氹仔中央公園", "氹仔中央公园", "白鴿巢", "白鸽巢", "賈梅士", "贾梅士", "黑沙", "二龍喉", "二龙喉", "松山纜車", "松山缆车", "孫中山", "孙中山", "散步", "休憩", "park", "garden", "beach", "panda", "parque", "jardim", "praia"],
-  public_service: ["政府", "綜合服務", "综合服务", "服務中心", "服务中心", "服務大樓", "服务大楼", "黑沙環", "黑沙环", "慕拉士", "離島", "离岛", "濠珀", "哥英布拉", "醫院", "医院", "山頂", "山顶", "仁伯爵", "協和", "协和", "急診", "急诊", "看病", "求診", "求诊", "郵政", "邮政", "郵電局", "邮电局", "寄信", "辦證", "办证", "辦公", "办公", "public service", "government", "hospital", "emergency", "post", "correios", "servicos", "urgencia"],
-  transport: ["交通", "口岸", "通關", "通关", "過關", "过关", "關閘", "关闸", "青茂", "港珠澳", "大橋", "大桥", "橫琴", "横琴", "碼頭", "码头", "北安", "外港", "渡輪", "船", "機場", "机场", "飛機", "飞机", "航班", "輕軌", "轻轨", "媽閣", "妈阁", "首班車", "尾班車", "transport", "border", "port", "qingmao", "hzmb", "bridge", "hengqin", "ferry", "airport", "lrt", "barra", "aeroporto", "terminal", "fronteira", "metro"]
+  heritage: ["大三巴", "聖保祿", "圣保禄", "牌坊", "聖方濟各", "圣方济各", "教堂", "聖堂", "圣堂", "媽閣廟", "妈阁庙", "媽祖", "妈祖", "玫瑰堂", "鄭家大屋", "郑家大屋", "大炮台", "東望洋", "东望洋", "燈塔", "灯塔", "市政署大樓", "市政署大楼", "崗頂劇院", "岗顶剧院", "盧家大屋", "卢家大屋", "聖老楞佐", "圣老楞佐", "風順堂", "风顺堂", "路環", "路环", "世遺", "世界遺產", "歷史", "历史", "古蹟", "古迹", "文物", "heritage", "st paul", "ruins", "chapel", "church", "churches", "temple", "temples", "a-ma", "guia", "fortress", "patrimonio", "ruinas", "igreja", "igrejas", "templo", "templos", "fortaleza", "capela"],
+  museum: ["博物館", "博物馆", "龍環葡韻", "龙环葡韵", "科學館", "科学馆", "大賽車", "大赛车", "藝術博物館", "艺术博物馆", "藝博館", "艺博馆", "海事博物館", "海事博物馆", "展覽", "展览", "免費日", "免费日", "museum", "museums", "taipa houses", "science", "grand prix", "maritime", "museu", "museus", "ciencia", "arte", "casas da taipa"],
+  landmark: ["議事亭", "议事亭", "噴水池", "喷水池", "新馬路", "新马路", "旅遊塔", "旅游塔", "觀光塔", "观光塔", "笨豬跳", "漁人碼頭", "渔人码头", "金蓮花", "金莲花", "巴黎人", "巴黎鐵塔", "巴黎铁塔", "廣場", "广场", "地標", "地标", "senado", "tower", "wharf", "lotus", "parisian", "eiffel", "landmark", "landmarks", "torre", "praca", "doca", "marcos"],
+  shopping: ["購物", "购物", "商場", "商场", "百貨", "百货", "官也街", "手信", "美食街", "威尼斯人", "大運河", "大运河", "新八佰伴", "八佰伴", "倫敦人", "伦敦人", "路氹", "路氹城", "shopping", "mall", "malls", "shops", "venetian", "londoner", "yaohan", "cunha", "compras", "centro comercial", "lojas"],
+  library: ["圖書館", "图书馆", "閱覽", "阅览", "自修", "借書", "借书", "溫書", "温书", "荷蘭園", "荷兰园", "中央公園", "中央公园", "何東", "何东", "沙梨頭", "沙梨头", "路環圖書館", "路环图书馆", "library", "libraries", "biblioteca", "bibliotecas", "leitura"],
+  park: ["公園", "公园", "園林", "园林", "海灘", "海滩", "沙灘", "沙滩", "盧廉若", "卢廉若", "羅利老", "罗利老", "石排灣", "石排湾", "熊貓", "熊猫", "氹仔中央公園", "氹仔中央公园", "白鴿巢", "白鸽巢", "賈梅士", "贾梅士", "黑沙", "二龍喉", "二龙喉", "松山纜車", "松山缆车", "孫中山", "孙中山", "散步", "休憩", "park", "parks", "garden", "gardens", "beach", "beaches", "panda", "parque", "parques", "jardim", "jardins", "praia", "praias"],
+  public_service: ["政府", "綜合服務", "综合服务", "服務中心", "服务中心", "服務大樓", "服务大楼", "黑沙環", "黑沙环", "慕拉士", "離島", "离岛", "濠珀", "哥英布拉", "醫院", "医院", "山頂", "山顶", "仁伯爵", "協和", "协和", "急診", "急诊", "看病", "求診", "求诊", "郵政", "邮政", "郵電局", "邮电局", "寄信", "辦證", "办证", "辦公", "办公", "public service", "government", "services", "hospital", "hospitals", "emergency", "post", "correios", "servicos", "hospitais", "raem", "urgencia"],
+  transport: ["交通", "口岸", "通關", "通关", "過關", "过关", "關閘", "关闸", "青茂", "港珠澳", "大橋", "大桥", "橫琴", "横琴", "碼頭", "码头", "北安", "外港", "渡輪", "船", "機場", "机场", "飛機", "飞机", "航班", "輕軌", "轻轨", "媽閣", "妈阁", "首班車", "尾班車", "transport", "border", "borders", "port", "ports", "qingmao", "hzmb", "bridge", "hengqin", "ferry", "ferries", "airport", "lrt", "barra", "aeroporto", "terminal", "terminais", "fronteira", "fronteiras", "metro", "postos"]
 };
 
 const DISCOVERY_KEYWORDS = [
@@ -42,12 +42,28 @@ const DISCOVERY_KEYWORDS = [
   "清单",
   "地方",
   "recommend",
+  "place",
   "places",
   "visit",
+  "attraction",
   "attractions",
+  "spot",
+  "spots",
+  "sight",
+  "sights",
+  "sightseeing",
+  "things to do",
   "recomendar",
+  "recomenda",
+  "lugar",
   "lugares",
-  "visitar"
+  "local",
+  "locais",
+  "visitar",
+  "atracao",
+  "atracoes",
+  "sitios",
+  "pontos"
 ];
 
 const LIVE_TIME_KEYWORDS = [
@@ -66,11 +82,20 @@ const LIVE_TIME_KEYWORDS = [
   "開著",
   "开着",
   "open now",
+  "open right now",
+  "currently open",
   "still open",
   "right now",
+  "open today",
   "aberto agora",
-  "está aberto",
-  "esta aberto"
+  "aberta agora",
+  "abertos agora",
+  "abertas agora",
+  "esta aberto",
+  "esta aberta",
+  "estao abertos",
+  "estao abertas",
+  "neste momento"
 ];
 
 const SENSOR_KEYWORDS = [
@@ -179,14 +204,57 @@ function extractCjkBigrams(compact) {
   return [...bigrams];
 }
 
+const BROAD_ASCII_STOPWORDS = new Set([
+  // English question / grammar / time / broad discovery terms
+  "the", "and", "for", "with", "from", "into", "that", "this", "these", "those",
+  "which", "where", "when", "what", "who", "how", "is", "are", "was", "were", "be",
+  "can", "could", "would", "do", "does", "did", "you", "your", "me", "us", "we",
+  "there", "here", "tell", "show", "give", "find", "list", "any", "all", "some",
+  "good", "best", "top", "nice", "around", "near", "in", "on", "at", "of", "to", "or", "by", "as", "an",
+  "open", "opened", "opening", "close", "closed", "closing", "hours", "hour", "time",
+  "now", "right", "currently", "still", "today", "tonight", "moment", "macau", "macao",
+  "place", "places", "attraction", "attractions", "spot", "spots", "sight", "sights",
+  "sightseeing", "visit", "visiting", "recommend", "recommended", "recommendation",
+  "things", "go", "see", "have", "has", "live", "online", "tourist", "tourists", "resident", "residents",
+  // Portuguese question / grammar / time / broad discovery terms
+  "os", "as", "um", "uma", "uns", "umas", "de", "do", "da", "dos", "das", "em",
+  "no", "na", "nos", "nas", "por", "para", "com", "ou", "que", "qual", "quais",
+  "onde", "quando", "como", "fica", "ficam", "esta", "estao", "sao", "pode", "posso",
+  "aberto", "aberta", "abertos", "abertas", "fechado", "fechada", "fecham", "encerra", "encerram",
+  "horario", "horarios", "horas", "hora", "agora", "hoje", "neste", "momento", "ainda",
+  "local", "locais", "lugar", "lugares", "atracao", "atracoes", "sitio", "sitios",
+  "ponto", "pontos", "visitar", "recomendar", "recomenda", "recomendacoes",
+  "ha", "tem", "algum", "alguma", "alguns", "algumas", "todos", "todas", "turistas", "residentes"
+]);
+
+const SENSOR_ASCII_TERMS = new Set(
+  SENSOR_KEYWORDS.filter(k => /^[a-z0-9\s]+$/i.test(k)).flatMap(k => k.toLowerCase().split(/\s+/))
+);
+
 function extractAsciiTokens(normalized) {
   return (normalized.match(/[a-z0-9]{2,}/g) || []).filter(
-    token => ![
-      "the", "and", "for", "where", "when", "what", "how", "is", "are", "open", "hours", "macau", "macao",
-      "now", "today", "there", "can", "you", "tell", "about", "does", "close",
-      "onde", "fica", "esta", "aberto", "agora", "hoje", "qual", "horario", "dos", "das", "que", "com", "para"
-    ].includes(token)
+    token => !BROAD_ASCII_STOPWORDS.has(token)
   );
+}
+
+function getUnknownAsciiTokens(asciiTokens, extraAllowedSet) {
+  return asciiTokens.filter(token =>
+    !BROAD_ASCII_STOPWORDS.has(token) && (!extraAllowedSet || !extraAllowedSet.has(token))
+  );
+}
+
+function getCjkRemainder(compactQuery, keywordsToStrip, extraStripRegex) {
+  let remainder = compactQuery.replace(/[a-z0-9]/g, "");
+  for (const kw of keywordsToStrip) {
+    const cjkOnly = kw.replace(/[a-z0-9\s]/gi, "");
+    if (cjkOnly) {
+      remainder = remainder.split(cjkOnly).join("");
+    }
+  }
+  if (extraStripRegex) {
+    remainder = remainder.replace(extraStripRegex, "");
+  }
+  return remainder;
 }
 
 const GENERIC_QUESTION_BIGRAMS = new Set([
@@ -361,17 +429,18 @@ export function rankRelevantPlaces(places, query, options = {}) {
     }
   }
 
-  // Broad real-time hardware sensor discovery (e.g., "邊度有現場感測器？" / "目前現場邊度人流比較少？")
+  // Broad real-time hardware sensor discovery (e.g., "邊度有現場感測器？" / "Which places have live sensors?")
   if (wantsSensor && enrichedPlaces.length > 0) {
     const sensorPlaces = enrichedPlaces.filter(place => Boolean(place.liveTelemetry));
     if (sensorPlaces.length > 0) {
-      let remainder = compactQuery;
-      for (const kw of [...DISCOVERY_KEYWORDS, ...GENERIC_QUESTION_BIGRAMS, ...LIVE_TIME_KEYWORDS, ...SENSOR_KEYWORDS]) {
-        remainder = remainder.split(kw.toLowerCase()).join("");
-      }
-      remainder = remainder.replace(/[的嗎吗呢呀啦啊喔吧好玩去邊边啲些有冇部署數據数据器節点節點少大高低熱热冷]/g, "");
+      const unknownSensorTokens = getUnknownAsciiTokens(asciiTokens, SENSOR_ASCII_TERMS);
+      const cjkRemainder = getCjkRemainder(
+        compactQuery,
+        [...DISCOVERY_KEYWORDS, ...GENERIC_QUESTION_BIGRAMS, ...LIVE_TIME_KEYWORDS, ...SENSOR_KEYWORDS],
+        /[的嗎吗呢呀啦啊喔吧好玩去邊边啲些有冇部署數據数据器節点節點少大高低熱热冷]/g
+      );
 
-      if (remainder.length <= 3) {
+      if (unknownSensorTokens.length === 0 && cjkRemainder.length <= 3) {
         return {
           matchedPlaces: sensorPlaces.slice(0, 6),
           matchType: "sensor_discovery",
@@ -382,15 +451,17 @@ export function rankRelevantPlaces(places, query, options = {}) {
     }
   }
 
-  // Broad "what's open right now?" query without naming an uncatalogued place.
-  if (wantsLiveOpen && asciiTokens.length === 0 && enrichedPlaces.length > 0) {
-    let remainder = compactQuery;
-    for (const kw of [...DISCOVERY_KEYWORDS, ...GENERIC_QUESTION_BIGRAMS, ...LIVE_TIME_KEYWORDS]) {
-      remainder = remainder.split(kw.toLowerCase()).join("");
-    }
-    remainder = remainder.replace(/[的嗎吗呢呀啦啊喔吧好玩去仲還还開开著着緊紧邊边啲些有]/g, "");
+  const unknownBroadTokens = getUnknownAsciiTokens(asciiTokens);
 
-    if (remainder.length <= 2) {
+  // Broad "what's open right now?" query without naming an uncatalogued place (zh / en / pt).
+  if (wantsLiveOpen && unknownBroadTokens.length === 0 && enrichedPlaces.length > 0) {
+    const cjkRemainder = getCjkRemainder(
+      compactQuery,
+      [...DISCOVERY_KEYWORDS, ...GENERIC_QUESTION_BIGRAMS, ...LIVE_TIME_KEYWORDS],
+      /[的嗎吗呢呀啦啊喔吧好玩去仲還还開开著着緊紧邊边啲些有]/g
+    );
+
+    if (cjkRemainder.length <= 2) {
       const openNowPlaces = enrichedPlaces.filter(place => place.liveStatus.isOpen === true);
       return {
         matchedPlaces: (openNowPlaces.length > 0 ? openNowPlaces : enrichedPlaces).slice(0, 8),
@@ -402,17 +473,17 @@ export function rankRelevantPlaces(places, query, options = {}) {
   }
 
   const isBroadDiscovery = DISCOVERY_KEYWORDS.some(keyword =>
-    compactQuery.includes(keyword.toLowerCase()) || normalizedQuery.includes(keyword.toLowerCase())
+    compactQuery.includes(keyword.replace(/\s+/g, "").toLowerCase()) || normalizedQuery.includes(keyword.toLowerCase())
   );
 
-  if (isBroadDiscovery && asciiTokens.length === 0 && enrichedPlaces.length > 0) {
-    let remainder = compactQuery;
-    for (const kw of [...DISCOVERY_KEYWORDS, ...GENERIC_QUESTION_BIGRAMS]) {
-      remainder = remainder.split(kw.toLowerCase()).join("");
-    }
-    remainder = remainder.replace(/[的嗎吗呢呀啦啊喔吧好玩去]/g, "");
+  if (isBroadDiscovery && unknownBroadTokens.length === 0 && enrichedPlaces.length > 0) {
+    const cjkRemainder = getCjkRemainder(
+      compactQuery,
+      [...DISCOVERY_KEYWORDS, ...GENERIC_QUESTION_BIGRAMS],
+      /[的嗎吗呢呀啦啊喔吧好玩去]/g
+    );
 
-    if (remainder.length <= 2) {
+    if (cjkRemainder.length <= 2) {
       return {
         matchedPlaces: enrichedPlaces.slice(0, 6),
         matchType: "discovery",

@@ -31,3 +31,6 @@ skills-lock.json
 # Hardware & local device secrets
 .device-local.json
 hardware/**/secrets.h
+
+# Clean Mini Program export output
+dist/
