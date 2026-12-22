@@ -488,12 +488,41 @@ page {
   gap: 12rpx;
 }
 
-.place-name {
+.place-name-wrap {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.place-name {
   font-size: 29rpx;
   font-weight: 700;
   color: #1B2838;
   line-height: 1.3;
+}
+
+.inline-status-badge {
+  flex-shrink: 0;
+  padding: 4rpx 12rpx;
+  border-radius: 16rpx;
+  background: #EEF2F6;
+  color: #637486;
+  font-size: 18rpx;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.inline-status-badge.status-verified {
+  background: #EAF5F0;
+  color: #1F6E58;
+}
+
+.inline-status-badge.status-outdated {
+  background: #FBF2EA;
+  color: #B4532A;
 }
 
 .card-fav-btn {
@@ -800,9 +829,20 @@ page {
 }
 
 .theme-dark .photo-badge,
-.theme-dark .sample-label {
-  background: rgba(14, 22, 33, 0.88) !important;
+.theme-dark .sample-label,
+.theme-dark .inline-status-badge {
+  background: #1F3044;
   color: #B2C2D4;
+}
+
+.theme-dark .inline-status-badge.status-verified {
+  background: #132C26;
+  color: #49C39E !important;
+}
+
+.theme-dark .inline-status-badge.status-outdated {
+  background: #2A2018;
+  color: #F0B98D;
 }
 
 .theme-dark .status-verified {

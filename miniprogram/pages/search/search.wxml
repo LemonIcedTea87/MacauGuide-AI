@@ -138,12 +138,14 @@
           binderror="onImageError"
         />
         <text wx:else class="place-symbol">{{item.symbol}}</text>
-        <text class="sample-label {{item.imageUrl ? 'photo-badge' : ''}} status-{{item.statusTone}}">{{item.badgeLabel}}</text>
       </view>
 
       <view class="place-info">
         <view class="place-name-row">
-          <text class="place-name">{{item.name}}</text>
+          <view class="place-name-wrap">
+            <text class="place-name">{{item.name}}</text>
+            <text class="inline-status-badge status-{{item.statusTone}}">{{item.badgeLabel}}</text>
+          </view>
           <view
             class="card-fav-btn {{item.isFavorited ? 'card-fav-active' : ''}}"
             data-id="{{item.id}}"
