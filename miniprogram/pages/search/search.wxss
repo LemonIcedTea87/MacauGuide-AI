@@ -183,7 +183,7 @@ page {
 
 .place-card {
   display: flex;
-  align-items: stretch;
+  align-items: center;
   padding: 20rpx;
   margin-bottom: 18rpx;
   background: #FFFFFF;
@@ -196,7 +196,7 @@ page {
   position: relative;
   overflow: hidden;
   width: 154rpx;
-  min-height: 154rpx;
+  height: 154rpx;
   border-radius: 18rpx;
   display: flex;
   flex-direction: column;
@@ -491,12 +491,12 @@ page {
   text-align: center;
 }
 
-/* Night Azulejo Dark Mode */
+/* Warm Macau Evening Dark Mode */
 
 .theme-dark.page-shell {
   min-height: 100vh;
-  background: #0E1621;
-  color: #EEF3F8;
+  background: #151210;
+  color: #F5EFE8;
 }
 
 .theme-dark .page-title,
@@ -506,22 +506,22 @@ page {
 .theme-dark .search-input,
 .theme-dark .state-title,
 .theme-dark .empty-title {
-  color: #EEF3F8;
+  color: #F5EFE8;
 }
 
 .theme-dark .mode-switch {
-  background: #1B2A3B;
+  background: #251F1A;
 }
 
 .theme-dark .mode-option {
-  color: #8EA3B8;
+  color: #A89A8B;
 }
 
 .theme-dark .mode-option.active,
 .theme-dark .filter-active,
 .theme-dark .action-primary {
-  background: #3B82C4;
-  border-color: #3B82C4;
+  background: #C8793B;
+  border-color: #C8793B;
   color: #FFFFFF;
 }
 
@@ -529,19 +529,19 @@ page {
 .theme-dark .filter-chip,
 .theme-dark .place-card,
 .theme-dark .state-card {
-  background: #162231;
-  border-color: #26384D;
+  background: #1F1B17;
+  border-color: #393129;
 }
 
 .theme-dark .filter-chip {
-  color: #B2C2D4;
+  color: #CBBFB2;
 }
 
 .theme-dark .place-category,
 .theme-dark .reset-button,
 .theme-dark .empty-reset,
 .theme-dark .action-secondary {
-  color: #7AB8F5;
+  color: #EEB77D;
 }
 
 .theme-dark .place-description,
@@ -551,47 +551,47 @@ page {
 .theme-dark .state-description,
 .theme-dark .empty-description,
 .theme-dark .data-notice {
-  color: #8EA3B8;
+  color: #A89A8B;
 }
 
 .theme-dark .card-fav-btn {
-  background: #1F3044;
-  color: #8EA3B8;
+  background: #2A241E;
+  color: #A89A8B;
 }
 
 .theme-dark .card-fav-active {
-  background: #381F1F;
-  color: #F27C68;
+  background: #3A211D;
+  color: #F0856F;
 }
 
 .theme-dark .photo-badge,
 .theme-dark .sample-label,
 .theme-dark .inline-status-badge {
-  background: #1F3044;
-  color: #B2C2D4;
+  background: #2A241E;
+  color: #CBBFB2;
 }
 
 .theme-dark .inline-status-badge.status-verified {
-  background: #132C26;
-  color: #49C39E !important;
+  background: #1C2D22;
+  color: #7AD09B !important;
 }
 
 .theme-dark .inline-status-badge.status-outdated {
-  background: #2A2018;
-  color: #F0B98D;
+  background: #2E2318;
+  color: #F2C08D;
 }
 
 .theme-dark .status-verified {
-  color: #49C39E !important;
+  color: #7AD09B !important;
 }
 
 .theme-dark .empty-reset,
 .theme-dark .action-secondary {
-  background: #162231;
-  border-color: #35506D;
+  background: #1F1B17;
+  border-color: #594330;
 }
 
 .theme-dark .error-card {
-  background: #2C1A19;
-  border-color: #552E2B;
+  background: #311E1B;
+  border-color: #5E342D;
 }

@@ -144,12 +144,14 @@ function measureVisualUnits(text) {
   return units;
 }
 
-function formatPinLabelText(name, maxUnits = 16) {
+function formatPinLabelText(name, maxUnits) {
   const str = String(name || "").trim();
   if (!str) {
     return "";
   }
-  if (measureVisualUnits(str) <= maxUnits) {
+  const hasCjk = /[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/.test(str);
+  const limit = typeof maxUnits === "number" ? maxUnits : (hasCjk ? 24 : 38);
+  if (measureVisualUnits(str) <= limit) {
     return str;
   }
 
@@ -157,29 +159,44 @@ function formatPinLabelText(name, maxUnits = 16) {
   let units = 0;
   for (const ch of str) {
     const w = /[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/.test(ch) ? 2 : 1;
-    if (units + w > maxUnits - 1) {
+    if (units + w > limit - 1) {
       break;
     }
     acc += ch;
     units += w;
   }
-  return `${acc.trim()}…`;
+
+  let trimmed = acc.trim();
+  // For Latin languages (EN/PT), prefer breaking cleanly at a word boundary instead of mid-word.
+  if (!hasCjk) {
+    const lastSpace = trimmed.lastIndexOf(" ");
+    if (lastSpace >= Math.floor(trimmed.length * 0.6)) {
+      trimmed = trimmed.slice(0, lastSpace).trim();
+    }
+  }
+  return `${trimmed}…`;
 }
 
 function estimateLabelSize(text, isActive) {
-  // Exact px width matching .map-pin-pill (font-size: 11px, padding: 4px 9px, border: 1px)
-  // so <cover-view> gets an explicit pixel width instead of expanding to full slot width on iOS!
+  // Exact px width matching .map-pin-pill (font-size: 11px / 12px active)
+  // so <cover-view> gets an explicit pixel width that hugs both CJK and EN/PT cleanly on iOS.
   const cjkPx = isActive ? 12.8 : 11.5;
-  const asciiPx = isActive ? 7.2 : 6.6;
-  const padPx = isActive ? 28 : 20;
+  const scale = isActive ? 1.12 : 1;
+  const padPx = isActive ? 26 : 18;
   let textW = 0;
   for (const ch of String(text || "")) {
     if (/[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/.test(ch)) {
       textW += cjkPx;
     } else if (ch.codePointAt(0) > 0x2000) {
       textW += 16; // Emoji symbol in active pill
+    } else if (/[ilIjtfr.,'()\- ]/.test(ch)) {
+      textW += 3.9 * scale;
+    } else if (/[MWmw]/.test(ch)) {
+      textW += 8.6 * scale;
+    } else if (/[A-Z]/.test(ch)) {
+      textW += 7.1 * scale;
     } else {
-      textW += asciiPx;
+      textW += 6.0 * scale;
     }
   }
   const pillWidth = Math.ceil(textW + padPx);

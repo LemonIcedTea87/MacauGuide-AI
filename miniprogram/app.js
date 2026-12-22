@@ -142,8 +142,8 @@ App({
     }
 
     const backgroundColor = isHero
-      ? (dark ? "#0D2036" : "#1E4D7B")
-      : (dark ? "#0E1621" : "#FAF8F4");
+      ? (dark ? "#2B1F17" : "#1E4D7B")
+      : (dark ? "#151210" : "#FAF8F4");
     const frontColor = isHero || dark ? "#ffffff" : "#000000";
 
     wx.setNavigationBarColor({

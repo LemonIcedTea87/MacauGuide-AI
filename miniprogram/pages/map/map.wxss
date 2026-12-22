@@ -44,12 +44,12 @@ page {
 }
 
 .map-pin-pill-dark {
-  background-color: rgba(22, 34, 49, 0.96);
-  border-color: #2E445D;
+  background-color: rgba(31, 27, 23, 0.96);
+  border-color: #453B32;
 }
 
 .map-pin-pill-dark .map-pin-pill-text {
-  color: #EEF3F8;
+  color: #F5EFE8;
 }
 
 .map-pin-pill-active {
@@ -68,8 +68,8 @@ page {
 }
 
 .map-pin-pill-dark.map-pin-pill-active {
-  background-color: #3B82C4;
-  border-color: #3B82C4;
+  background-color: #C8793B;
+  border-color: #C8793B;
 }
 
 /* Floating Top Bar */
@@ -383,85 +383,85 @@ page {
   font-weight: 600;
 }
 
-/* Night Azulejo Dark Mode */
+/* Warm Macau Evening Dark Mode */
 
 .theme-dark.map-fullscreen {
-  background: #0E1621;
+  background: #151210;
 }
 
 .theme-dark .floating-switch,
 .theme-dark .unmapped-dropdown,
 .theme-dark .sheet-card {
-  background: rgba(22, 34, 49, 0.95);
-  border-color: #2A3D54;
-  color: #EEF3F8;
-  box-shadow: 0 12rpx 32rpx rgba(0, 0, 0, 0.45);
+  background: rgba(31, 27, 23, 0.96);
+  border-color: #393129;
+  color: #F5EFE8;
+  box-shadow: 0 12rpx 32rpx rgba(0, 0, 0, 0.48);
 }
 
 .theme-dark .strip-chip {
-  background: rgba(22, 34, 49, 0.95);
-  border-color: #2A3D54;
-  color: #EEF3F8;
-  box-shadow: 0 3rpx 8rpx rgba(0, 0, 0, 0.28);
+  background: rgba(31, 27, 23, 0.96);
+  border-color: #393129;
+  color: #F5EFE8;
+  box-shadow: 0 3rpx 8rpx rgba(0, 0, 0, 0.3);
 }
 
 .theme-dark .mode-option {
-  color: #8EA3B8;
+  color: #A89A8B;
 }
 
 .theme-dark .mode-option.active,
 .theme-dark .strip-chip-active,
 .theme-dark .primary-btn,
 .theme-dark .retry-btn {
-  background: #3B82C4;
-  border-color: #3B82C4;
+  background: #C8793B;
+  border-color: #C8793B;
   color: #FFFFFF;
 }
 
 .theme-dark .sheet-name,
 .theme-dark .unmapped-item,
 .theme-dark .error-title {
-  color: #EEF3F8;
+  color: #F5EFE8;
 }
 
 .theme-dark .sheet-meta,
 .theme-dark .unmapped-arrow,
 .theme-dark .secondary-btn {
-  color: #7AB8F5;
+  color: #EEB77D;
 }
 
 .theme-dark .sheet-summary,
 .theme-dark .error-desc {
-  color: #9EB1C5;
+  color: #BEB1A3;
 }
 
 .theme-dark .sheet-handle {
-  background: #334963;
+  background: #4A4036;
 }
 
 .theme-dark .sheet-fav-btn,
 .theme-dark .sheet-close-btn,
 .theme-dark .secondary-btn {
-  background: #1D2D40;
-  border-color: #2F445D;
+  background: #2A241E;
+  border-color: #453B32;
 }
 
 .theme-dark .sheet-close-btn {
-  color: #9EB1C5;
+  color: #BEB1A3;
 }
 
 .theme-dark .sheet-fav-active {
-  background: #381F1F;
-  color: #F27C68;
+  background: #3A211D;
+  color: #F0856F;
 }
 
 .theme-dark .unmapped-pill {
-  background: rgba(42, 32, 24, 0.96);
-  border-color: #4A3525;
-  color: #F0B98D;
+  background: rgba(46, 35, 24, 0.96);
+  border-color: #523C28;
+  color: #F2C08D;
 }
 
 .theme-dark .floating-error {
-  background: rgba(44, 26, 25, 0.96);
-  border-color: #552E2B;
+  background: rgba(49, 30, 27, 0.96);
+  border-color: #5E342D;
 }

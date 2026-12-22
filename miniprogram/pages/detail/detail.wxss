@@ -996,12 +996,12 @@ page {
   opacity: 0.6;
 }
 
-/* Night Azulejo Dark Mode */
+/* Warm Macau Evening Dark Mode */
 
 .theme-dark.page,
 .theme-dark.state-page {
-  background: #0E1621;
-  color: #EEF3F8;
+  background: #151210;
+  color: #F5EFE8;
 }
 
 .theme-dark .place-name,
@@ -1012,13 +1012,13 @@ page {
 .theme-dark .source-main,
 .theme-dark .report-entry-title,
 .theme-dark .state-title {
-  color: #EEF3F8;
+  color: #F5EFE8;
 }
 
 .theme-dark .description,
 .theme-dark .weekly-time,
 .theme-dark .report-field-label {
-  color: #B2C2D4;
+  color: #CBBFB2;
 }
 
 .theme-dark .place-alt-name,
@@ -1030,119 +1030,119 @@ page {
 .theme-dark .photo-credit-bar,
 .theme-dark .footer-note,
 .theme-dark .state-description {
-  color: #8498AE;
+  color: #9E9082;
 }
 
 .theme-dark .place-category,
 .theme-dark .today-hours-main {
-  color: #7AB8F5;
+  color: #EEB77D;
 }
 
 .theme-dark .live-status-pill,
 .theme-dark .demo-badge {
-  background: rgba(14, 22, 33, 0.88);
-  color: #DCE5F0;
+  background: rgba(21, 18, 16, 0.88);
+  color: #E8DDD0;
 }
 
 .theme-dark .live-open,
 .theme-dark .badge-verified,
 .theme-dark .info-value.verified {
-  color: #49C39E;
+  color: #7AD09B;
 }
 
 .theme-dark .quick-action-btn,
 .theme-dark .information-section,
 .theme-dark .report-section,
 .theme-dark .state-card {
-  background: #162231;
-  border-color: #26384D;
-  color: #EEF3F8;
+  background: #1F1B17;
+  border-color: #393129;
+  color: #F5EFE8;
 }
 
 .theme-dark .quick-action-map,
 .theme-dark .report-type-active,
 .theme-dark .report-submit-btn,
 .theme-dark .action-primary {
-  background: #3B82C4;
-  border-color: #3B82C4;
+  background: #C8793B;
+  border-color: #C8793B;
   color: #FFFFFF;
 }
 
 .theme-dark .quick-action-ai {
-  background: #2A2018;
-  border-color: #4A3525;
-  color: #F0B98D;
+  background: #2E2318;
+  border-color: #523C28;
+  color: #F2C08D;
 }
 
 .theme-dark .title-fav-btn {
-  background: #162231;
-  border-color: #26384D;
-  color: #EEF3F8;
+  background: #1F1B17;
+  border-color: #393129;
+  color: #F5EFE8;
 }
 
 .theme-dark .quick-action-active,
 .theme-dark .title-fav-active {
-  background: #381F1F;
-  border-color: #633333;
-  color: #F27C68;
+  background: #3A211D;
+  border-color: #693830;
+  color: #F0856F;
 }
 
 .theme-dark .verified-card,
 .theme-dark .report-success-banner {
-  background: #132C26;
-  border-color: #235145;
+  background: #1C2D22;
+  border-color: #304D3B;
 }
 
 .theme-dark .verified-title,
 .theme-dark .report-success-banner {
-  color: #49C39E;
+  color: #7AD09B;
 }
 
 .theme-dark .verified-text {
-  color: #8CD4BE;
+  color: #A9DFBD;
 }
 
 .theme-dark .notice-card {
-  background: #2A2018;
-  border-color: #4A3525;
+  background: #2E2318;
+  border-color: #523C28;
 }
 
 .theme-dark .notice-title {
-  color: #F0B98D;
+  color: #F2C08D;
 }
 
 .theme-dark .notice-text {
-  color: #D2AD8C;
+  color: #D8B490;
 }
 
 .theme-dark .info-block,
 .theme-dark .info-row,
 .theme-dark .report-form {
-  border-color: #223347;
+  border-color: #2F2822;
 }
 
 .theme-dark .copy-pill,
 .theme-dark .report-entry-arrow {
-  background: #1C3550;
-  color: #7AB8F5;
+  background: #3A2A1D;
+  color: #EEB77D;
 }
 
 .theme-dark .website-link {
-  color: #7AB8F5;
+  color: #EEB77D;
 }
 
 .theme-dark .website-source {
-  color: #8EA3B8;
+  color: #A89A8B;
 }
 
 .theme-dark .today-hours-box,
 .theme-dark .weekly-today {
-  background: #1B2E45;
-  border-color: #2D496B;
+  background: #2E241B;
+  border-color: #523F2D;
 }
 
 .theme-dark .today-hours-note {
-  color: #9EB1C5;
+  color: #BEB1A3;
 }
 
 .theme-dark .weekly-row,
@@ -1151,112 +1151,112 @@ page {
 .theme-dark .report-type-chip,
 .theme-dark .report-textarea,
 .theme-dark .report-url-input {
-  background: #1B2A3C;
-  border-color: #2A3D54;
-  color: #EEF3F8;
+  background: #2A241E;
+  border-color: #3F362D;
+  color: #F5EFE8;
 }
 
 .theme-dark .facility-available {
-  background: #132C26;
-  color: #49C39E;
+  background: #1C2D22;
+  color: #7AD09B;
 }
 
 .theme-dark .error-card {
-  background: #2C1A19;
-  border-color: #552E2B;
+  background: #311E1B;
+  border-color: #5E342D;
 }
 
 .theme-dark .action-secondary {
-  background: #162231;
-  border-color: #35506D;
-  color: #7AB8F5;
+  background: #1F1B17;
+  border-color: #594330;
+  color: #EEB77D;
 }
 
 .theme-dark .hardware-card {
-  background: #162231;
-  border-color: #26384D;
-  border-left-color: #49C39E;
+  background: #1F1B17;
+  border-color: #393129;
+  border-left-color: #7AD09B;
 }
 
 .theme-dark .hardware-title,
 .theme-dark .hw-metric-value {
-  color: #EEF3F8;
+  color: #F5EFE8;
 }
 
 .theme-dark .hardware-node-name,
 .theme-dark .hw-metric-label,
 .theme-dark .hardware-freshness {
-  color: #8498AE;
+  color: #9E9082;
 }
 
 .theme-dark .hardware-hint {
-  color: #B2C2D4;
+  color: #CBBFB2;
 }
 
 .theme-dark .hw-metric {
-  background: #1B2A3C;
-  border-color: #2A3D54;
+  background: #2A241E;
+  border-color: #3F362D;
 }
 
 .theme-dark .hw-status-open {
-  background: #132C26;
-  color: #49C39E;
+  background: #1C2D22;
+  color: #7AD09B;
 }
 
 .theme-dark .hw-status-unknown {
-  background: #223042;
-  color: #93A7BC;
+  background: #302923;
+  color: #B2A496;
 }
 
 .theme-dark .hw-source-hardware {
-  background: #1B2E45;
-  color: #7AB8F5;
+  background: #3A2A1D;
+  color: #EEB77D;
 }
 
 .theme-dark .hw-source-simulator {
-  background: #2B2118;
-  color: #F0B98D;
+  background: #2E2318;
+  color: #F2C08D;
 }
 
 .theme-dark .hw-crowd-open {
-  color: #49C39E;
+  color: #7AD09B;
 }
 
 .theme-dark .hw-crowd-warning {
-  color: #F0B98D;
+  color: #F2C08D;
 }
 
 .theme-dark .hw-crowd-closed {
-  color: #F27C68;
+  color: #F0856F;
 }
 
 .theme-dark .hardware-footer {
-  border-top-color: #223347;
+  border-top-color: #2F2822;
 }
 
 .theme-dark .hardware-locate-msg,
 .theme-dark .hw-action-btn {
-  background: #1C3550;
-  color: #7AB8F5;
+  background: #3A2A1D;
+  color: #EEB77D;
 }
 
 .theme-dark .hw-action-locate {
-  background: #3B82C4;
+  background: #C8793B;
   color: #FFFFFF;
 }
 
 .theme-dark .mini-map-card {
-  background: #1B2A3C;
-  border-color: #2A3D54;
+  background: #2A241E;
+  border-color: #3F362D;
 }
 
 .theme-dark .mini-map-btn-primary {
-  background: #3B82C4;
+  background: #C8793B;
   color: #FFFFFF;
 }
 
 .theme-dark .mini-map-btn-secondary {
-  background: #1C3550;
-  border-color: #2D4D70;
-  color: #7AB8F5;
+  background: #3A2A1D;
+  border-color: #594330;
+  color: #EEB77D;
 }

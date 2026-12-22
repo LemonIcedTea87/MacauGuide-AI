@@ -396,7 +396,7 @@ page {
 
 .place-card {
   display: flex;
-  align-items: stretch;
+  align-items: center;
   background: #FFFFFF;
   border: 1rpx solid #E8ECEF;
   border-radius: 24rpx;
@@ -409,7 +409,7 @@ page {
   position: relative;
   overflow: hidden;
   width: 158rpx;
-  min-height: 158rpx;
+  height: 158rpx;
   border-radius: 18rpx;
   display: flex;
   flex-direction: column;
@@ -726,8 +726,8 @@ page {
 }
 
 .theme-dark .lang-opt-active {
-  background: #1B2E45;
-  color: #7AB8F5;
+  background: #3A2A1D;
+  color: #EEB77D;
 }
 
 .theme-toggle-pill {
@@ -740,16 +740,16 @@ page {
   font-weight: 600;
 }
 
-/* Night Azulejo Dark Mode Overrides */
+/* Warm Macau Evening Dark Mode Overrides */
 
 .theme-dark.page-root {
-  background: #0E1621;
-  color: #EEF3F8;
+  background: #151210;
+  color: #F5EFE8;
 }
 
 .theme-dark .mode-option.active {
-  background: #1B2E45;
-  color: #7AB8F5;
+  background: #3A2A1D;
+  color: #EEB77D;
 }
 
 .theme-dark .search-box,
@@ -757,48 +757,48 @@ page {
 .theme-dark .category-chip,
 .theme-dark .place-card,
 .theme-dark .state-card {
-  background: #162231;
-  border-color: #26384D;
-  box-shadow: 0 8rpx 22rpx rgba(0, 0, 0, 0.28);
+  background: #1F1B17;
+  border-color: #393129;
+  box-shadow: 0 8rpx 22rpx rgba(0, 0, 0, 0.3);
 }
 
 .theme-dark .search-input,
 .theme-dark .section-title,
 .theme-dark .place-name,
 .theme-dark .state-title {
-  color: #EEF3F8;
+  color: #F5EFE8;
 }
 
 .theme-dark .search-icon,
 .theme-dark .place-description,
 .theme-dark .ai-description,
 .theme-dark .state-description {
-  color: #9EB1C5;
+  color: #BEB1A3;
 }
 
 .theme-dark .results-count,
 .theme-dark .place-district,
 .theme-dark .data-notice,
 .theme-dark .empty-description {
-  color: #7D92A8;
+  color: #9E9082;
 }
 
 .theme-dark .search-submit,
 .theme-dark .category-active,
 .theme-dark .action-primary {
-  background: #3B82C4;
-  border-color: #3B82C4;
+  background: #C8793B;
+  border-color: #C8793B;
   color: #FFFFFF;
 }
 
 .theme-dark .ai-card {
-  border-left-color: #E09A67;
+  border-left-color: #E8A666;
 }
 
 .theme-dark .ai-icon,
 .theme-dark .ai-quick-chip {
-  background: #1D2E42;
-  color: #7AB8F5;
+  background: #2A241E;
+  color: #EEB77D;
 }
 
 .theme-dark .ai-title,
@@ -806,85 +806,85 @@ page {
 .theme-dark .view-all,
 .theme-dark .place-category,
 .theme-dark .action-secondary {
-  color: #7AB8F5;
+  color: #EEB77D;
 }
 
 .theme-dark .ai-tag {
-  background: #2B2118;
-  color: #F0B98D;
+  background: #2E2318;
+  color: #F2C08D;
 }
 
 .theme-dark .ai-quick-row {
-  border-top-color: #223347;
+  border-top-color: #2F2822;
 }
 
 .theme-dark .card-fav-btn {
-  background: #1F3044;
-  color: #8EA3B8;
+  background: #2A241E;
+  color: #A89A8B;
 }
 
 .theme-dark .card-fav-active {
-  background: #381F1F;
-  color: #F27C68;
+  background: #3A211D;
+  color: #F0856F;
 }
 
 .theme-dark .photo-badge,
 .theme-dark .sample-label,
 .theme-dark .inline-status-badge {
-  background: #1F3044;
-  color: #B2C2D4;
+  background: #2A241E;
+  color: #CBBFB2;
 }
 
 .theme-dark .inline-status-badge.status-verified {
-  background: #132C26;
-  color: #49C39E !important;
+  background: #1C2D22;
+  color: #7AD09B !important;
 }
 
 .theme-dark .inline-status-badge.status-outdated {
-  background: #2A2018;
-  color: #F0B98D;
+  background: #2E2318;
+  color: #F2C08D;
 }
 
 .theme-dark .status-verified {
-  color: #49C39E !important;
+  color: #7AD09B !important;
 }
 
 .theme-dark .status-banner {
-  background: #2A2018;
-  border-color: #4A3525;
+  background: #2E2318;
+  border-color: #523C28;
 }
 
 .theme-dark .status-banner-text {
-  color: #F0B98D;
+  color: #F2C08D;
 }
 
 .theme-dark .error-card {
-  background: #2C1A19;
-  border-color: #552E2B;
+  background: #311E1B;
+  border-color: #5E342D;
 }
 
 .theme-dark .action-secondary {
-  background: #162231;
-  border-color: #35506D;
+  background: #1F1B17;
+  border-color: #594330;
 }
 
 .theme-dark .hardware-entry-card {
-  background: #162231;
-  border-color: #26384D;
-  border-left-color: #49C39E;
+  background: #1F1B17;
+  border-color: #393129;
+  border-left-color: #7AD09B;
 }
 
 .theme-dark .hardware-entry-icon,
 .theme-dark .hardware-entry-tag {
-  background: #132C26;
-  color: #49C39E;
+  background: #1C2D22;
+  color: #7AD09B;
 }
 
 .theme-dark .hardware-entry-title,
 .theme-dark .hardware-entry-arrow {
-  color: #49C39E;
+  color: #7AD09B;
 }
 
 .theme-dark .hardware-entry-desc {
-  color: #9EB1C5;
+  color: #BEB1A3;
 }

@@ -72,28 +72,28 @@
   box-sizing: border-box;
 }
 
-/* Night Azulejo Dark Mode */
+/* Warm Macau Evening Dark Mode */
 
 .tab-bar-dark {
-  background: rgba(16, 26, 39, 0.96);
-  border-top-color: #233449;
+  background: rgba(24, 20, 17, 0.96);
+  border-top-color: #322A23;
   box-shadow: 0 -8rpx 28rpx rgba(0, 0, 0, 0.45);
 }
 
 .tab-bar-dark .tab-item {
-  color: #7D92A8;
+  color: #9E9082;
 }
 
 .tab-bar-dark .tab-active .tab-pill {
-  background: #1C3550;
-  color: #7AB8F5;
+  background: #3A2A1D;
+  color: #EEB77D;
 }
 
 .tab-bar-dark .tab-active .tab-label {
-  color: #7AB8F5;
+  color: #EEB77D;
 }
 
 .tab-bar-dark .tab-badge {
-  background: #E09A67;
-  color: #0E1621;
+  background: #E8A666;
+  color: #151210;
 }

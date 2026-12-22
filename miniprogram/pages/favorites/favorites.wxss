@@ -224,58 +224,58 @@ page {
   font-weight: 600;
 }
 
-/* Night Azulejo Dark Mode */
+/* Warm Macau Evening Dark Mode */
 
 .theme-dark.page-shell {
   min-height: 100vh;
-  background: #0E1621;
-  color: #EEF3F8;
+  background: #151210;
+  color: #F5EFE8;
 }
 
 .theme-dark .page-title,
 .theme-dark .place-name,
 .theme-dark .empty-title {
-  color: #EEF3F8;
+  color: #F5EFE8;
 }
 
 .theme-dark .theme-toggle-chip {
-  background: #1C3550;
-  color: #7AB8F5;
+  background: #3A2A1D;
+  color: #EEB77D;
 }
 
 .theme-dark .place-card {
-  background: #162231;
-  border-color: #26384D;
-  box-shadow: 0 8rpx 22rpx rgba(0, 0, 0, 0.3);
+  background: #1F1B17;
+  border-color: #393129;
+  box-shadow: 0 8rpx 22rpx rgba(0, 0, 0, 0.32);
 }
 
 .theme-dark .place-category {
-  color: #7AB8F5;
+  color: #EEB77D;
 }
 
 .theme-dark .page-subtitle,
 .theme-dark .place-description,
 .theme-dark .empty-description,
 .theme-dark .storage-note {
-  color: #8EA3B8;
+  color: #A89A8B;
 }
 
 .theme-dark .remove-btn {
-  background: #1D2D40;
-  border-color: #2E4259;
-  color: #B2C2D4;
+  background: #2A241E;
+  border-color: #453B32;
+  color: #CBBFB2;
 }
 
 .theme-dark .explore-btn {
-  background: #3B82C4;
+  background: #C8793B;
 }
 
 .theme-dark .photo-badge,
 .theme-dark .sample-label {
-  background: rgba(14, 22, 33, 0.88) !important;
-  color: #B2C2D4;
+  background: rgba(21, 18, 16, 0.88) !important;
+  color: #CBBFB2;
 }
 
 .theme-dark .status-verified {
-  color: #49C39E !important;
+  color: #7AD09B !important;
 }

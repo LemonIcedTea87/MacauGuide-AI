@@ -782,7 +782,10 @@ test("map-labels resolves collisions, landmark priority, and screen edges at any
   assert.equal(edgeLayout[11], undefined);
 
   assert.equal(formatPinLabelText("大三巴牌坊"), "大三巴牌坊");
-  assert.match(formatPinLabelText("Macao Government Services Centre Areia Preta"), /…$/);
+  assert.equal(formatPinLabelText("Taipa Ferry Terminal"), "Taipa Ferry Terminal");
+  assert.equal(formatPinLabelText("Macau International Airport"), "Macau International Airport");
+  assert.equal(formatPinLabelText("Shoppes at Venetian"), "Shoppes at Venetian");
+  assert.match(formatPinLabelText("Macao Medical Center of Peking Union Medical College Hospital"), /…$/);
   assert.equal(withAlphaHex("#FFFFFF", 0.5), "#FFFFFF80");
   assert.equal(withAlphaHex("#162231", 0), "#16223100");
   assert.equal(withAlphaHex("#162231", 1), "#162231FF");

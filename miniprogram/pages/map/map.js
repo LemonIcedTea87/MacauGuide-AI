@@ -402,11 +402,11 @@ Page({
   getPillPalette() {
     if (this.data.theme === "dark") {
       return {
-        idleBg: "#162231",
-        idleBorder: "#2E445D",
-        idleText: "#EEF3F8",
-        activeBg: "#3B82C4",
-        activeBorder: "#3B82C4",
+        idleBg: "#1F1B17",
+        idleBorder: "#453B32",
+        idleText: "#F5EFE8",
+        activeBg: "#C8793B",
+        activeBorder: "#C8793B",
         activeText: "#FFFFFF"
       };
     }
