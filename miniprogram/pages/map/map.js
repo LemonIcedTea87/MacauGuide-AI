@@ -84,6 +84,7 @@ Page({
     this._morphAnimSeq = 0;
     this._morphingMarkerIds = {};
     this._activeMorphTargets = [];
+    this._activeCameraMorph = null;
     this._regionSyncTimers = [];
     this._devtoolsZoomWatcher = null;
     this._mapCtx = null;
@@ -368,7 +369,7 @@ Page({
     });
   },
 
-  stopCameraAnimation() {
+  stopCameraAnimation(skipMorphSettle) {
     this._animSeq = (this._animSeq || 0) + 1;
     if (this._animTimer) {
       clearTimeout(this._animTimer);
@@ -379,6 +380,17 @@ Page({
       this._postGlideTimer = null;
     }
     this._isAnimating = false;
+    if (this._activeCameraMorph) {
+      const morph = this._activeCameraMorph;
+      this._activeCameraMorph = null;
+      if (!skipMorphSettle && !morph.done) {
+        const finalPatch = {};
+        morph.applyStep(morph.totalSteps, finalPatch);
+        if (Object.keys(finalPatch).length > 0) {
+          this.setData(finalPatch);
+        }
+      }
+    }
   },
 
   stopLabelAnimation() {
@@ -420,7 +432,7 @@ Page({
     };
   },
 
-  animateMarkerMorph(transitions, basePatch, onComplete) {
+  createMarkerMorph(transitions, basePatch, totalSteps) {
     const prevTargets = Array.isArray(this._activeMorphTargets) ? this._activeMorphTargets : [];
     this.stopMarkerMorph();
     const morphId = this._morphAnimSeq;
@@ -457,13 +469,13 @@ Page({
 
     if (valid.length === 0) {
       this._activeMorphTargets = [];
-      if (Object.keys(initialPatch).length > 0) {
-        this.setData(initialPatch);
-      }
-      if (typeof onComplete === "function") {
-        onComplete();
-      }
-      return;
+      return {
+        morphId,
+        totalSteps: 0,
+        done: true,
+        initialPatch,
+        applyStep: () => true
+      };
     }
 
     const morphIds = {};
@@ -474,98 +486,151 @@ Page({
     this._activeMorphTargets = valid.map(tr => ({ idx: tr.idx, markerId: tr.markerId }));
 
     const palette = this.getPillPalette();
-    const totalSteps = 8;
-    const stepMs = 30;
-    let step = 0;
+    const steps = Math.max(2, totalSteps || 10);
+    const lastSent = {};
 
-    const buildFramePatch = (t, isFinal, seedPatch) => {
-      const patch = seedPatch ? { ...seedPatch } : {};
-      // Smooth ease-in-out quadratic for natural pin growth/shrink and pill glide.
-      const eased = t < 0.5
-        ? 2 * t * t
-        : 1 - Math.pow(-2 * t + 2, 2) / 2;
-
-      for (let i = 0; i < valid.length; i += 1) {
-        const tr = valid[i];
-        const idx = tr.idx;
-        const pinSize = isFinal
-          ? tr.toPinSize
-          : Math.round(tr.fromPinSize + (tr.toPinSize - tr.fromPinSize) * eased);
-        patch[`markers[${idx}].width`] = pinSize;
-        patch[`markers[${idx}].height`] = pinSize;
-
-        if (isFinal) {
-          patch[`markers[${idx}].zIndex`] = tr.toZIndex;
-          patch[`markers[${idx}].isSelected`] = Boolean(tr.toSelected);
-          patch[`markers[${idx}].calloutText`] = tr.toText;
-          patch[`markers[${idx}].calloutWidth`] = tr.toWidth;
-          patch[`markers[${idx}].calloutOpacity`] = tr.toOpacity;
-          patch[`markers[${idx}].calloutMorphStyle`] = "";
-          patch[`markers[${idx}].calloutTextMorphStyle`] = "";
-          patch[`markers[${idx}].customCallout`] = {
-            display: tr.toDisplay,
-            anchorX: tr.toAnchorX,
-            anchorY: tr.toAnchorY
-          };
-          continue;
-        }
-
-        const ax = Math.round(tr.fromAnchorX + (tr.toAnchorX - tr.fromAnchorX) * eased);
-        const ay = Math.round(tr.fromAnchorY + (tr.toAnchorY - tr.fromAnchorY) * eased);
-        const widthProgress = tr.toSelected ? Math.pow(eased, 0.7) : eased;
-        const w = Math.round(tr.fromWidth + (tr.toWidth - tr.fromWidth) * widthProgress);
-        const h = Math.round(tr.fromHeight + (tr.toHeight - tr.fromHeight) * eased);
-        const radius = Math.round(h / 2);
-        const op = Number((tr.fromOpacity + (tr.toOpacity - tr.fromOpacity) * eased).toFixed(2));
-        const colorProgress = tr.colorFrom === tr.colorTo
-          ? (tr.colorTo === "active" ? 1 : 0)
-          : (tr.colorTo === "active" ? eased : 1 - eased);
-        const bg = interpolateHexColor(palette.idleBg, palette.activeBg, colorProgress);
-        const border = interpolateHexColor(palette.idleBorder, palette.activeBorder, colorProgress);
-        const textColor = interpolateHexColor(palette.idleText, palette.activeText, colorProgress);
-        const text = (tr.toSelected ? t >= 0.35 : t < 0.35) ? tr.activeText : tr.idleText;
-
-        const padX = Math.round((tr.fromHeight > 26 ? 12 : 8) + ((tr.toHeight > 26 ? 12 : 8) - (tr.fromHeight > 26 ? 12 : 8)) * eased);
-        const fontSize = Number(((tr.fromHeight > 26 ? 12 : 11) + ((tr.toHeight > 26 ? 12 : 11) - (tr.fromHeight > 26 ? 12 : 11)) * eased).toFixed(1));
-        patch[`markers[${idx}].zIndex`] = tr.duringZIndex;
-        patch[`markers[${idx}].calloutText`] = text;
-        patch[`markers[${idx}].calloutWidth`] = w;
-        patch[`markers[${idx}].calloutOpacity`] = op;
-        patch[`markers[${idx}].calloutMorphStyle`] = `height: ${h}px; padding: 0 ${padX}px; border-radius: ${radius}px; background-color: ${bg}; border-color: ${border};`;
-        patch[`markers[${idx}].calloutTextMorphStyle`] = `font-size: ${fontSize}px; color: ${textColor}; line-height: ${Math.max(18, h - 2)}px;`;
-        patch[`markers[${idx}].customCallout`] = {
-          display: "ALWAYS",
-          anchorX: ax,
-          anchorY: ay
-        };
+    const setIfChanged = (patch, idx, field, value) => {
+      const key = `${idx}.${field}`;
+      if (lastSent[key] !== value) {
+        lastSent[key] = value;
+        patch[`markers[${idx}].${field}`] = value;
       }
-
-      return patch;
     };
 
-    // Frame 1 executes synchronously together with basePatch so selection responds with 0ms latency.
-    step = 1;
-    this.setData(buildFramePatch(step / totalSteps, false, initialPatch));
+    const controller = {
+      morphId,
+      totalSteps: steps,
+      done: false,
+      initialPatch,
+      applyStep: (stepNum, targetPatch) => {
+        if (controller.done || morphId !== this._morphAnimSeq) {
+          controller.done = true;
+          return true;
+        }
+        const patch = targetPatch || {};
+        const isFinal = stepNum >= steps;
+        const t = Math.min(1, stepNum / steps);
+        // Snappy ease-out cubic: instant response on tap, silky deceleration into final position.
+        const eased = 1 - Math.pow(1 - t, 3);
+
+        for (let i = 0; i < valid.length; i += 1) {
+          const tr = valid[i];
+          const idx = tr.idx;
+          const pinSize = isFinal
+            ? tr.toPinSize
+            : Math.round(tr.fromPinSize + (tr.toPinSize - tr.fromPinSize) * eased);
+          setIfChanged(patch, idx, "width", pinSize);
+          setIfChanged(patch, idx, "height", pinSize);
+
+          if (isFinal) {
+            patch[`markers[${idx}].zIndex`] = tr.toZIndex;
+            patch[`markers[${idx}].isSelected`] = Boolean(tr.toSelected);
+            patch[`markers[${idx}].calloutText`] = tr.toText;
+            patch[`markers[${idx}].calloutWidth`] = tr.toWidth;
+            patch[`markers[${idx}].calloutOpacity`] = tr.toOpacity;
+            patch[`markers[${idx}].calloutMorphStyle`] = "";
+            patch[`markers[${idx}].calloutTextMorphStyle`] = "";
+            patch[`markers[${idx}].customCallout`] = {
+              display: tr.toDisplay,
+              anchorX: tr.toAnchorX,
+              anchorY: tr.toAnchorY
+            };
+            continue;
+          }
+
+          const ax = Math.round(tr.fromAnchorX + (tr.toAnchorX - tr.fromAnchorX) * eased);
+          const ay = Math.round(tr.fromAnchorY + (tr.toAnchorY - tr.fromAnchorY) * eased);
+          const widthProgress = tr.toSelected ? Math.pow(eased, 0.72) : eased;
+          const w = Math.round(tr.fromWidth + (tr.toWidth - tr.fromWidth) * widthProgress);
+          const h = Math.round(tr.fromHeight + (tr.toHeight - tr.fromHeight) * eased);
+          const radius = Math.round(h / 2);
+          const op = Number((tr.fromOpacity + (tr.toOpacity - tr.fromOpacity) * eased).toFixed(2));
+          const colorProgress = tr.colorFrom === tr.colorTo
+            ? (tr.colorTo === "active" ? 1 : 0)
+            : (tr.colorTo === "active" ? eased : 1 - eased);
+          const bg = interpolateHexColor(palette.idleBg, palette.activeBg, colorProgress);
+          const border = interpolateHexColor(palette.idleBorder, palette.activeBorder, colorProgress);
+          const textColor = interpolateHexColor(palette.idleText, palette.activeText, colorProgress);
+          const text = (tr.toSelected ? t >= 0.3 : t < 0.3) ? tr.activeText : tr.idleText;
+          const fromPad = tr.fromHeight > 26 ? 12 : 8;
+          const toPad = tr.toHeight > 26 ? 12 : 8;
+          const padX = Math.round(fromPad + (toPad - fromPad) * eased);
+          const fromFs = tr.fromHeight > 26 ? 12 : 11;
+          const toFs = tr.toHeight > 26 ? 12 : 11;
+          const fontSize = Number((fromFs + (toFs - fromFs) * eased).toFixed(1));
+          const morphStyle = `height: ${h}px; padding: 0 ${padX}px; border-radius: ${radius}px; background-color: ${bg}; border-color: ${border};`;
+          const textMorphStyle = `font-size: ${fontSize}px; color: ${textColor}; line-height: ${Math.max(18, h - 2)}px;`;
+          const anchorKey = `${ax},${ay}`;
+
+          setIfChanged(patch, idx, "zIndex", tr.duringZIndex);
+          setIfChanged(patch, idx, "calloutText", text);
+          setIfChanged(patch, idx, "calloutWidth", w);
+          setIfChanged(patch, idx, "calloutOpacity", op);
+          setIfChanged(patch, idx, "calloutMorphStyle", morphStyle);
+          setIfChanged(patch, idx, "calloutTextMorphStyle", textMorphStyle);
+          if (lastSent[`${idx}.anchor`] !== anchorKey) {
+            lastSent[`${idx}.anchor`] = anchorKey;
+            patch[`markers[${idx}].customCallout`] = {
+              display: "ALWAYS",
+              anchorX: ax,
+              anchorY: ay
+            };
+          }
+        }
+
+        if (isFinal) {
+          controller.done = true;
+          this._morphingMarkerIds = {};
+          this._activeMorphTargets = [];
+        }
+        return isFinal;
+      }
+    };
+
+    return controller;
+  },
+
+  animateMarkerMorph(transitions, basePatch, onComplete) {
+    const morph = this.createMarkerMorph(transitions, basePatch, 12);
+    const frame1 = { ...morph.initialPatch };
+    const alreadyDone = morph.applyStep(1, frame1);
+
+    if (alreadyDone) {
+      if (Object.keys(frame1).length > 0) {
+        this.setData(frame1, () => {
+          if (typeof onComplete === "function") {
+            onComplete();
+          }
+        });
+      } else if (typeof onComplete === "function") {
+        onComplete();
+      }
+      return;
+    }
+
+    this.setData(frame1);
+    let step = 1;
+    const stepMs = 16;
 
     const tick = () => {
-      if (morphId !== this._morphAnimSeq) {
+      if (morph.morphId !== this._morphAnimSeq || morph.done) {
         return;
       }
       step += 1;
-      const isFinal = step >= totalSteps;
-      const patch = buildFramePatch(Math.min(1, step / totalSteps), isFinal, null);
+      const patch = {};
+      const isFinal = morph.applyStep(step, patch);
 
       if (isFinal) {
         this._morphAnimTimer = null;
-        this._morphingMarkerIds = {};
-        this._activeMorphTargets = [];
         this.setData(patch, () => {
           if (typeof onComplete === "function") {
             onComplete();
           }
         });
       } else {
-        this.setData(patch);
+        if (Object.keys(patch).length > 0) {
+          this.setData(patch);
+        }
         this._morphAnimTimer = setTimeout(tick, stepMs);
       }
     };
@@ -1104,8 +1169,9 @@ Page({
     this._labelAnimTimer = setTimeout(tick, 16);
   },
 
-  runJsCameraGlide(targetLat, targetLng, targetScale, animId) {
+  runJsCameraGlide(targetLat, targetLng, targetScale, animId, syncedMorph) {
     this._isAnimating = true;
+    this._activeCameraMorph = syncedMorph && !syncedMorph.done ? syncedMorph : null;
 
     const startLat = this._camera.latitude;
     const startLng = this._camera.longitude;
@@ -1140,6 +1206,15 @@ Page({
           : Math.round((startScale + (targetScale - startScale) * eased) * 100) / 100;
         this._camera.scale = nextScale;
         payload.scale = nextScale;
+      }
+
+      // Merge marker pin/pill morph directly into the camera glide's single setData frame
+      // (eliminates competing timers and halves JS-to-native bridge calls).
+      if (this._activeCameraMorph && !this._activeCameraMorph.done) {
+        const finished = this._activeCameraMorph.applyStep(step + 1, payload);
+        if (finished) {
+          this._activeCameraMorph = null;
+        }
       }
 
       this._camera.latitude = nextLat;
@@ -1277,7 +1352,7 @@ Page({
     }
 
     // Stop any in-flight glide immediately so deselecting never continues zooming/panning.
-    this.stopCameraAnimation();
+    this.stopCameraAnimation(true);
     const hadPendingFade = Boolean(this._labelAnimTimer) || this._labelFadeDirty;
     this.stopLabelAnimation();
     this._labelFadeDirty = hadPendingFade;
@@ -1413,7 +1488,7 @@ Page({
 
     const wasAnimating = this._isAnimating;
     const hadPendingFade = Boolean(this._labelAnimTimer) || this._labelFadeDirty;
-    this.stopCameraAnimation();
+    this.stopCameraAnimation(true);
     this.stopLabelAnimation();
     this.clearRegionSyncTimers();
     this._labelFadeDirty = hadPendingFade;
@@ -1551,8 +1626,13 @@ Page({
       });
     }
 
-    this.animateMarkerMorph(transitions, basePatch);
-    this.runJsCameraGlide(place.mapLatitude, place.mapLongitude, SELECT_TARGET_SCALE, animId);
+    // Emit Frame 1 synchronously with selection state, then drive Frames 2..10
+    // inside runJsCameraGlide's single unified setData loop for stutter-free 1:1 motion.
+    const syncedMorph = this.createMarkerMorph(transitions, basePatch, 10);
+    const frame1 = { ...syncedMorph.initialPatch };
+    syncedMorph.applyStep(1, frame1);
+    this.setData(frame1);
+    this.runJsCameraGlide(place.mapLatitude, place.mapLongitude, SELECT_TARGET_SCALE, animId, syncedMorph);
   },
 
   onMarkerTap(e) {

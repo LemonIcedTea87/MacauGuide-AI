@@ -1087,21 +1087,6 @@ page {
   color: #F27C68;
 }
 
-.theme-dark .verified-card,
-.theme-dark .report-success-banner {
-  background: #162B22;
-  border-color: #244A39;
-}
-
-.theme-dark .verified-title,
-.theme-dark .report-success-banner {
-  color: #4AC28B;
-}
-
-.theme-dark .verified-text {
-  color: #8EDBB7;
-}
-
 .theme-dark .notice-card {
   background: #262119;
   border-color: #473A28;
@@ -1113,6 +1098,24 @@ page {
 
 .theme-dark .notice-text {
   color: #CFA77E;
+}
+
+.theme-dark .notice-card.verified-card,
+.theme-dark .verified-card,
+.theme-dark .report-success-banner {
+  background: #132A22;
+  border-color: #1F5442;
+}
+
+.theme-dark .notice-title.verified-title,
+.theme-dark .verified-title,
+.theme-dark .report-success-banner {
+  color: #38C18F;
+}
+
+.theme-dark .notice-text.verified-text,
+.theme-dark .verified-text {
+  color: #8FD4BA;
 }
 
 .theme-dark .info-block,

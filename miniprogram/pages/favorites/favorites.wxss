@@ -16,7 +16,7 @@ page {
 }
 
 .eyebrow {
-  color: #C67D4B;
+  color: #D94F4F;
   font-size: 19rpx;
   letter-spacing: 3rpx;
   font-weight: 700;
@@ -174,7 +174,7 @@ page {
 
 .empty-icon {
   font-size: 72rpx;
-  color: #C67D4B;
+  color: #D94F4F;
 }
 
 .empty-title {
@@ -230,6 +230,11 @@ page {
   min-height: 100vh;
   background: #111214;
   color: #F2F3F5;
+}
+
+.theme-dark .eyebrow,
+.theme-dark .empty-icon {
+  color: #EC6262;
 }
 
 .theme-dark .page-title,

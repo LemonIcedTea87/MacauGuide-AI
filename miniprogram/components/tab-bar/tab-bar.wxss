@@ -62,7 +62,7 @@
   height: 28rpx;
   padding: 0 7rpx;
   border-radius: 16rpx;
-  background: #C67D4B;
+  background: #D94F4F;
   color: #FFFFFF;
   font-size: 17rpx;
   font-weight: 700;
@@ -94,6 +94,6 @@
 }
 
 .tab-bar-dark .tab-badge {
-  background: #E09A67;
-  color: #111214;
+  background: #E55353;
+  color: #FFFFFF;
 }

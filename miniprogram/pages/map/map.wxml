@@ -70,7 +70,7 @@
         class="unmapped-pill"
         bindtap="onToggleUnmapped"
       >
-        <text>{{unmappedPlaces.length}} 個待補座標 {{showUnmappedList ? '▴' : '▾'}}</text>
+        <text>{{unmappedPlaces.length}}{{t.mapUnmappedSuffix}} {{showUnmappedList ? '▴' : '▾'}}</text>
       </view>
     </view>
 
@@ -84,7 +84,7 @@
         bindtap="onOpenDetailTap"
       >
         <text>{{item.symbol}} {{item.name}}（{{item.district}}）</text>
-        <text class="unmapped-arrow">詳情 ›</text>
+        <text class="unmapped-arrow">{{t.mapUnmappedDetail}}</text>
       </view>
     </view>
   </view>
