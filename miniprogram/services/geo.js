@@ -121,7 +121,7 @@ function openWeChatMapPreview(mapCoords, place) {
   });
 }
 
-function openNativeMapApp({ mapCtx, mapCoords, place, messages }) {
+function openNativeMapApp({ mapCtx, mapCoords, place }) {
   if (!mapCoords || !place) {
     return;
   }
@@ -136,13 +136,8 @@ function openNativeMapApp({ mapCtx, mapCoords, place, messages }) {
         if (msg.includes("cancel")) {
           return;
         }
-        if (messages && messages.toastNativeMapFallback) {
-          wx.showToast({
-            title: messages.toastNativeMapFallback,
-            icon: "none",
-            duration: 2200
-          });
-        }
+        // Avoid calling wx.showToast synchronously right before wx.openLocation,
+        // which can interfere with full-screen presentation in WeChat DevTools.
         openWeChatMapPreview(mapCoords, place);
       }
     });
@@ -185,10 +180,16 @@ function openNavigationMenu({ mapCtx, mapCoords, place, messages }) {
   wx.showActionSheet({
     itemList,
     success(res) {
+      // Wait briefly for the ActionSheet overlay to finish dismissing before
+      // launching native map views so full-screen rendering is never clipped.
       if (res.tapIndex === 0) {
-        openNativeMapApp({ mapCtx, mapCoords, place, messages: t });
+        setTimeout(() => {
+          openNativeMapApp({ mapCtx, mapCoords, place });
+        }, 200);
       } else if (res.tapIndex === 1) {
-        openWeChatMapPreview(mapCoords, place);
+        setTimeout(() => {
+          openWeChatMapPreview(mapCoords, place);
+        }, 200);
       } else if (res.tapIndex === 2) {
         copyGoogleMapsLink(place, mapCoords, t);
       }

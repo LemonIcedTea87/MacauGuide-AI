@@ -681,7 +681,7 @@ test("geo native map helpers build WGS84 Google Maps URL and handle openMapApp f
     assert.equal(openLocationCalls, 0);
     assert.equal(toastCalls, 0);
 
-    // 2. Unsupported environment (e.g. simulator) -> falls back gracefully to wx.openLocation
+    // 2. Unsupported environment (e.g. simulator) -> falls back gracefully to wx.openLocation without conflicting toast
     openNativeMapApp({
       mapCtx: {
         openMapApp: opts => opts.fail({ errMsg: "openMapApp:fail not supported on devtools" })
@@ -691,7 +691,7 @@ test("geo native map helpers build WGS84 Google Maps URL and handle openMapApp f
       messages: getMessages("zh")
     });
     assert.equal(openLocationCalls, 1);
-    assert.equal(toastCalls, 1);
+    assert.equal(toastCalls, 0);
   } finally {
     if (prevWx === undefined) {
       delete globalThis.wx;
