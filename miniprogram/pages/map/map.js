@@ -1105,80 +1105,48 @@ Page({
 
   clearSelection() {
     this.clearBlankTapTimer();
-    if (!this.data.selectedPlace) {
+    const prevSelected = this.data.selectedPlace;
+    if (!prevSelected) {
       return;
     }
 
-    const applyClear = liveCam => {
-      const prevSelected = this.data.selectedPlace;
-      if (!prevSelected) {
-        return;
-      }
-      if (liveCam) {
-        this._camera = {
-          latitude: liveCam.latitude,
-          longitude: liveCam.longitude,
-          scale: liveCam.scale
-        };
-        if (liveCam.region) {
-          this._region = liveCam.region;
-        }
-      }
-      const hadPendingFade = Boolean(this._labelAnimTimer) || this._labelFadeDirty;
-      this.stopLabelAnimation();
-      this._labelFadeDirty = hadPendingFade;
-      this._activeCalloutPlacement = null;
+    // Stop any in-flight glide immediately so deselecting never continues zooming/panning.
+    this.stopCameraAnimation();
+    const hadPendingFade = Boolean(this._labelAnimTimer) || this._labelFadeDirty;
+    this.stopLabelAnimation();
+    this._labelFadeDirty = hadPendingFade;
+    this._activeCalloutPlacement = null;
 
-      const prevKey = String(prevSelected.markerId);
-      const nextPlacements = { ...(this._labelPlacements || {}) };
-      delete nextPlacements[prevKey];
-      this._labelPlacements = nextPlacements;
-      this._targetLabelPlacements = nextPlacements;
+    const prevKey = String(prevSelected.markerId);
+    const nextPlacements = { ...(this._labelPlacements || {}) };
+    delete nextPlacements[prevKey];
+    this._labelPlacements = nextPlacements;
+    this._targetLabelPlacements = nextPlacements;
 
-      const nextLayout = computePinLabelLayout(this.data.mappedPlaces, {
-        scale: this._camera.scale,
-        region: this._region,
-        viewport: this._viewport,
-        activeMarkerId: -1,
-        hasSheet: false,
-        prevLayout: nextPlacements
-      });
-
-      const payload = {
-        selectedPlace: null,
-        selectedIsFavorited: false
-      };
-      const markers = this.data.markers || [];
-      const prevIdx = markers.findIndex(m => m.id === prevSelected.markerId);
-      if (prevIdx >= 0) {
-        payload[`markers[${prevIdx}].width`] = 24;
-        payload[`markers[${prevIdx}].height`] = 24;
-        payload[`markers[${prevIdx}].zIndex`] = 1;
-        payload[`markers[${prevIdx}].isSelected`] = false;
-        payload[`markers[${prevIdx}].calloutOpacity`] = 0;
-        payload[`markers[${prevIdx}].customCallout`] = {
-          display: "BYCLICK",
-          anchorX: 0,
-          anchorY: -4
-        };
-      }
-      if (liveCam) {
-        payload.centerLat = liveCam.latitude;
-        payload.centerLng = liveCam.longitude;
-        payload.scale = liveCam.scale;
-      }
-      this.setData(payload, () => {
-        if (this._labelFadeDirty || !areLayoutsEqual(nextPlacements, nextLayout)) {
-          this.animatePinLabelsTo(nextLayout, -1);
-        }
-      });
+    // Never touch centerLat/centerLng/scale on deselect so the map preserves the exact
+    // current viewport and zoom scale on both mobile and PC DevTools.
+    const payload = {
+      selectedPlace: null,
+      selectedIsFavorited: false
     };
-
-    if (this._platform === "devtools" && !this._isAnimating) {
-      this.readLiveCamera().then(applyClear);
-    } else {
-      applyClear(null);
+    const markers = this.data.markers || [];
+    const prevIdx = markers.findIndex(m => m.id === prevSelected.markerId);
+    if (prevIdx >= 0) {
+      payload[`markers[${prevIdx}].width`] = 24;
+      payload[`markers[${prevIdx}].height`] = 24;
+      payload[`markers[${prevIdx}].zIndex`] = 1;
+      payload[`markers[${prevIdx}].isSelected`] = false;
+      payload[`markers[${prevIdx}].calloutOpacity`] = 0;
+      payload[`markers[${prevIdx}].customCallout`] = {
+        display: "BYCLICK",
+        anchorX: 0,
+        anchorY: -4
+      };
     }
+
+    this.setData(payload, () => {
+      this.runLiveRegionCheck();
+    });
   },
 
   onMapTap() {

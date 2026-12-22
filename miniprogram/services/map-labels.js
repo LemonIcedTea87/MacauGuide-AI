@@ -452,7 +452,7 @@ function computePinLabelLayout(mappedPlaces, options) {
   // 2. Reserve the active marker's bold pill in its actual chosen side (TOP/RIGHT/LEFT/BOTTOM).
   const activeEntry = visibleProjected.find(item => item.place.markerId === activeMarkerId);
   if (activeEntry) {
-    const activePlacement = opts.activePlacement || computeActiveCalloutPlacement(mappedPlaces, activeEntry.place, {
+    const activePlacement = (options && options.activePlacement) || computeActiveCalloutPlacement(mappedPlaces, activeEntry.place, {
       scale,
       region,
       viewport,

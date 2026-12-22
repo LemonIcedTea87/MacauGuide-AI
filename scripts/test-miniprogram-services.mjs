@@ -858,4 +858,18 @@ test("computeActiveCalloutPlacement shifts selected pill off neighboring pins (e
   // TOP collides with the two pins immediately north -> automatically shifts RIGHT into open space!
   assert.equal(placement.side, "right");
   assert.ok(placement.anchorX > 40);
+
+  // Also verify computePinLabelLayout succeeds while an active marker IS selected (both with & without precomputed activePlacement).
+  const layoutWithActive = computePinLabelLayout(
+    [scienceCenter, northPinA, northPinB],
+    { scale: 15, region: destRegion, viewport, activeMarkerId: 1, activePlacement: placement, hasSheet: true }
+  );
+  assert.equal(layoutWithActive[1], undefined, "Active marker uses its blue pill, not an unselected side pill");
+  assert.ok(layoutWithActive[2] || layoutWithActive[3], "Neighboring unselected places still compute labels while a place is selected");
+
+  const layoutAutoActive = computePinLabelLayout(
+    [scienceCenter, northPinA, northPinB],
+    { scale: 15, region: destRegion, viewport, activeMarkerId: 1, hasSheet: true }
+  );
+  assert.equal(layoutAutoActive[1], undefined);
 });
