@@ -379,11 +379,77 @@ function withAlphaHex(hex6, alpha01) {
   return `${hex6}${alphaHex.toUpperCase()}`;
 }
 
+function calibrateScaleModel(knownPropScale, region, viewportWidth, rawScale) {
+  if (typeof knownPropScale !== "number" || knownPropScale < 3 || knownPropScale > 20) {
+    return null;
+  }
+
+  let regionScaleConst = null;
+  const lngSpan = region && region.southwest && region.northeast
+    ? Math.abs(region.northeast.longitude - region.southwest.longitude)
+    : 0;
+  if (lngSpan > 1e-6 && lngSpan < 180 && typeof viewportWidth === "number" && viewportWidth > 0) {
+    regionScaleConst = knownPropScale + Math.log2(lngSpan / viewportWidth);
+  }
+
+  let scaleOffset = 0;
+  let hasRawOffset = false;
+  if (typeof rawScale === "number" && rawScale >= 3 && rawScale <= 20) {
+    const diff = knownPropScale - rawScale;
+    if (Math.abs(diff) <= 3) {
+      scaleOffset = Math.round(diff * 100) / 100;
+      hasRawOffset = true;
+    }
+  }
+
+  if (regionScaleConst === null && !hasRawOffset) {
+    return null;
+  }
+
+  return {
+    regionScaleConst,
+    scaleOffset,
+    hasRawOffset
+  };
+}
+
+function derivePropScale(region, viewportWidth, rawScale, calibration, fallbackScale) {
+  const clampScale = value => Math.max(3, Math.min(20, Math.round(value * 100) / 100));
+
+  const lngSpan = region && region.southwest && region.northeast
+    ? Math.abs(region.northeast.longitude - region.southwest.longitude)
+    : 0;
+  if (
+    calibration &&
+    typeof calibration.regionScaleConst === "number" &&
+    lngSpan > 1e-6 &&
+    lngSpan < 180 &&
+    typeof viewportWidth === "number" &&
+    viewportWidth > 0
+  ) {
+    const derived = calibration.regionScaleConst - Math.log2(lngSpan / viewportWidth);
+    if (Number.isFinite(derived)) {
+      return clampScale(derived);
+    }
+  }
+
+  if (typeof rawScale === "number" && rawScale >= 3 && rawScale <= 20) {
+    const offset = calibration && typeof calibration.scaleOffset === "number"
+      ? calibration.scaleOffset
+      : 0;
+    return clampScale(rawScale + offset);
+  }
+
+  return typeof fallbackScale === "number" ? fallbackScale : 12;
+}
+
 module.exports = {
   computePinLabelLayout,
   estimateLabelSize,
   getPlacePriority,
   areLayoutsEqual,
   formatPinLabelText,
-  withAlphaHex
+  withAlphaHex,
+  calibrateScaleModel,
+  derivePropScale
 };

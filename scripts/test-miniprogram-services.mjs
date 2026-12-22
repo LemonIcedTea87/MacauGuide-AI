@@ -42,7 +42,9 @@ const {
 const {
   computePinLabelLayout,
   formatPinLabelText,
-  withAlphaHex
+  withAlphaHex,
+  calibrateScaleModel,
+  derivePropScale
 } = require("../miniprogram/services/map-labels.js");
 
 function mockRequester(handler) {
@@ -781,4 +783,34 @@ test("map-labels resolves collisions, landmark priority, and screen edges at any
   assert.equal(withAlphaHex("#FFFFFF", 0.5), "#FFFFFF80");
   assert.equal(withAlphaHex("#162231", 0), "#16223100");
   assert.equal(withAlphaHex("#162231", 1), "#162231FF");
+});
+
+test("calibrateScaleModel and derivePropScale cancel getScale offsets and integer rounding via getRegion", () => {
+  const viewportWidth = 390;
+  // Simulate a platform where <map scale="12"> displays lngSpan=0.24 while getScale() under-reports 11.
+  const regionAt12 = {
+    southwest: { latitude: 22.05, longitude: 113.43 },
+    northeast: { latitude: 22.30, longitude: 113.67 }
+  };
+  const cal = calibrateScaleModel(12, regionAt12, viewportWidth, 11);
+  assert.ok(cal);
+  assert.equal(cal.scaleOffset, 1);
+
+  // Zoomed in 3 levels -> prop scale 15 (lngSpan = 0.24 / 8 = 0.03), even if raw getScale() says 14.
+  const regionAt15 = {
+    southwest: { latitude: 22.17, longitude: 113.53 },
+    northeast: { latitude: 22.21, longitude: 113.56 }
+  };
+  assert.equal(derivePropScale(regionAt15, viewportWidth, 14, cal, 12), 15);
+
+  // Continuous fractional pinch zoom -> prop scale 17.5 (lngSpan = 0.24 / 2^5.5) even when getScale() floors to 16.
+  const span175 = 0.24 / Math.pow(2, 5.5);
+  const regionAt175 = {
+    southwest: { latitude: 22.19, longitude: 113.54 },
+    northeast: { latitude: 22.20, longitude: 113.54 + span175 }
+  };
+  assert.equal(derivePropScale(regionAt175, viewportWidth, 16, cal, 12), 17.5);
+
+  // Fallback when region is unavailable still applies calibrated rawScale offset.
+  assert.equal(derivePropScale(null, viewportWidth, 12, cal, 12), 13);
 });

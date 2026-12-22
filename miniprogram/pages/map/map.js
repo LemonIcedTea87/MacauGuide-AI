@@ -20,7 +20,9 @@ const {
 const {
   computePinLabelLayout,
   estimateLabelSize,
-  areLayoutsEqual
+  areLayoutsEqual,
+  calibrateScaleModel,
+  derivePropScale
 } = require("../../services/map-labels");
 
 const MACAU_DEFAULT_CENTER = {
@@ -56,9 +58,14 @@ Page({
     this._lastMapTapAt = 0;
     this._lastRegionChangeAt = 0;
     this._animTimer = null;
+    this._postGlideTimer = null;
+    this._calibrationTimer = null;
     this._animSeq = 0;
     this._isAnimating = false;
     this._isUserGesturing = false;
+    this._hasManualCameraChange = false;
+    this._scaleCalibration = null;
+    this._pendingCalibrationPropScale = MACAU_DEFAULT_CENTER.scale;
     this._blankTapTimer = null;
     this._gestureGuardTimer = null;
     this._stageTouch = null;
@@ -124,6 +131,18 @@ Page({
 
   onReady() {
     this._mapCtx = wx.createMapContext("macau-map", this);
+    const scheduleInitialCalibration = () => {
+      if (this._calibrationTimer) {
+        clearTimeout(this._calibrationTimer);
+      }
+      this._calibrationTimer = setTimeout(() => {
+        this._calibrationTimer = null;
+        if (!this._isAnimating && !this._isUserGesturing && !this._hasManualCameraChange && this._pendingCalibrationPropScale !== null) {
+          this.calibrateCameraScale(this._pendingCalibrationPropScale);
+        }
+      }, 150);
+    };
+
     try {
       wx.createSelectorQuery()
         .in(this)
@@ -132,10 +151,11 @@ Page({
           if (rect && rect.width > 0 && rect.height > 0) {
             this._viewport = { width: rect.width, height: rect.height };
           }
+          scheduleInitialCalibration();
         })
         .exec();
     } catch (e) {
-      // Fallback to window dimensions already computed in onLoad.
+      scheduleInitialCalibration();
     }
   },
 
@@ -152,6 +172,10 @@ Page({
     this.clearRegionSyncTimers();
     this.clearBlankTapTimer();
     this.clearGestureGuard();
+    if (this._calibrationTimer) {
+      clearTimeout(this._calibrationTimer);
+      this._calibrationTimer = null;
+    }
     this.stopDevtoolsZoomWatcher();
   },
 
@@ -299,6 +323,8 @@ Page({
     this._labelPlacements = {};
     this._targetLabelPlacements = {};
     this._labelFadeDirty = false;
+    this._hasManualCameraChange = false;
+    this._pendingCalibrationPropScale = MACAU_DEFAULT_CENTER.scale;
     this._region = null;
     this._camera = {
       latitude: MACAU_DEFAULT_CENTER.latitude,
@@ -334,6 +360,10 @@ Page({
     if (this._animTimer) {
       clearTimeout(this._animTimer);
       this._animTimer = null;
+    }
+    if (this._postGlideTimer) {
+      clearTimeout(this._postGlideTimer);
+      this._postGlideTimer = null;
     }
     this._isAnimating = false;
   },
@@ -378,6 +408,50 @@ Page({
     }, 4000);
   },
 
+  applyScaleCalibration(knownPropScale, region, rawScale) {
+    const model = calibrateScaleModel(
+      knownPropScale,
+      region,
+      this._viewport ? this._viewport.width : 0,
+      rawScale
+    );
+    if (model) {
+      this._scaleCalibration = {
+        regionScaleConst: model.regionScaleConst !== null
+          ? model.regionScaleConst
+          : (this._scaleCalibration ? this._scaleCalibration.regionScaleConst : null),
+        scaleOffset: model.hasRawOffset
+          ? model.scaleOffset
+          : (this._scaleCalibration ? this._scaleCalibration.scaleOffset : 0),
+        hasRawOffset: model.hasRawOffset || Boolean(this._scaleCalibration && this._scaleCalibration.hasRawOffset)
+      };
+      if (model.regionScaleConst !== null) {
+        this._pendingCalibrationPropScale = null;
+      }
+    }
+  },
+
+  calibrateCameraScale(knownPropScale) {
+    this.readLiveCamera().then(cam => {
+      if (
+        this._isAnimating ||
+        this._isUserGesturing ||
+        this._pendingCalibrationPropScale !== knownPropScale
+      ) {
+        return;
+      }
+      this.applyScaleCalibration(knownPropScale, cam.region, cam.rawScale);
+      if (cam.region) {
+        this._region = cam.region;
+      }
+      this._camera = {
+        latitude: cam.latitude,
+        longitude: cam.longitude,
+        scale: knownPropScale
+      };
+    });
+  },
+
   runLiveRegionCheck() {
     if (this._isAnimating || this._isUserGesturing) {
       return;
@@ -385,6 +459,11 @@ Page({
     this.readLiveCamera().then(cam => {
       if (this._isAnimating || this._isUserGesturing) {
         return;
+      }
+      if (this._pendingCalibrationPropScale !== null && !this._hasManualCameraChange) {
+        const expectedScale = this._pendingCalibrationPropScale;
+        this.applyScaleCalibration(expectedScale, cam.region, cam.rawScale);
+        cam.scale = expectedScale;
       }
       this._camera = {
         latitude: cam.latitude,
@@ -506,12 +585,13 @@ Page({
   readLiveCamera() {
     return new Promise(resolve => {
       if (!this._mapCtx) {
-        resolve({ ...this._camera });
+        resolve({ ...this._camera, rawScale: null, region: this._region });
         return;
       }
 
       const result = {
         ...this._camera,
+        rawScale: null,
         region: this._region
       };
       let pending = 0;
@@ -521,6 +601,13 @@ Page({
         if (!settled) {
           settled = true;
           clearTimeout(fallbackTimer);
+          result.scale = derivePropScale(
+            result.region,
+            this._viewport ? this._viewport.width : 0,
+            result.rawScale,
+            this._scaleCalibration,
+            this._camera.scale
+          );
           resolve(result);
         }
       };
@@ -552,7 +639,7 @@ Page({
         this._mapCtx.getScale({
           success: res => {
             if (typeof res.scale === "number" && res.scale >= 3 && res.scale <= 20) {
-              result.scale = res.scale;
+              result.rawScale = res.scale;
             }
           },
           complete: doneOne
@@ -595,6 +682,8 @@ Page({
         : (causedBy === "drag" || causedBy === "scale" || causedBy === "gesture");
 
       if (isUserGesture) {
+        this._hasManualCameraChange = true;
+        this._pendingCalibrationPropScale = null;
         this._lastRegionChangeAt = Date.now();
         this.clearBlankTapTimer();
         if (!isDevtools) {
@@ -615,6 +704,8 @@ Page({
         return;
       }
       if (causedBy !== "update") {
+        this._hasManualCameraChange = true;
+        this._pendingCalibrationPropScale = null;
         this._lastRegionChangeAt = Date.now();
         this.clearBlankTapTimer();
       }
@@ -625,15 +716,24 @@ Page({
         this._camera.latitude = detail.centerLocation.latitude;
         this._camera.longitude = detail.centerLocation.longitude;
       }
-      if (typeof detail.scale === "number" && detail.scale >= 3 && detail.scale <= 20) {
-        this._camera.scale = detail.scale;
-      }
       if (detail.region && detail.region.southwest && detail.region.northeast) {
         this._region = {
           southwest: detail.region.southwest,
           northeast: detail.region.northeast
         };
-        hasDirectRegion = typeof detail.scale === "number" && detail.scale >= 3;
+        hasDirectRegion = true;
+      }
+      const rawScale = typeof detail.scale === "number" && detail.scale >= 3 && detail.scale <= 20
+        ? detail.scale
+        : null;
+      if (hasDirectRegion || rawScale !== null) {
+        this._camera.scale = derivePropScale(
+          this._region,
+          this._viewport ? this._viewport.width : 0,
+          rawScale,
+          this._scaleCalibration,
+          this._camera.scale
+        );
       }
 
       this.scheduleRegionSync(true, hasDirectRegion);
@@ -840,8 +940,22 @@ Page({
       } else {
         this._animTimer = null;
         this._isAnimating = false;
-        this.readLiveCamera().then(cam => {
-          if (!this._isAnimating) {
+        if (shouldAnimateScale) {
+          this._pendingCalibrationPropScale = targetScale;
+        }
+        this._postGlideTimer = setTimeout(() => {
+          this._postGlideTimer = null;
+          if (this._isAnimating || this._isUserGesturing) {
+            return;
+          }
+          this.readLiveCamera().then(cam => {
+            if (this._isAnimating || this._isUserGesturing) {
+              return;
+            }
+            if (shouldAnimateScale && this._pendingCalibrationPropScale === targetScale) {
+              this.applyScaleCalibration(targetScale, cam.region, cam.rawScale);
+              cam.scale = targetScale;
+            }
             this._camera = {
               latitude: cam.latitude,
               longitude: cam.longitude,
@@ -851,8 +965,8 @@ Page({
               this._region = cam.region;
             }
             this.syncPinLabels(cam.scale, this._region);
-          }
-        });
+          });
+        }, 120);
       }
     };
 
@@ -1031,6 +1145,11 @@ Page({
       const liveCam = await this.readLiveCamera();
       if (animId !== this._animSeq) {
         return;
+      }
+      if (!this._scaleCalibration && !this._hasManualCameraChange) {
+        const knownScale = typeof this.data.scale === "number" ? this.data.scale : MACAU_DEFAULT_CENTER.scale;
+        this.applyScaleCalibration(knownScale, liveCam.region, liveCam.rawScale);
+        liveCam.scale = knownScale;
       }
       this._camera = {
         latitude: liveCam.latitude,
