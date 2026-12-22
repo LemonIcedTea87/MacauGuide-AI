@@ -120,19 +120,26 @@ test("rankRelevantPlaces matches verified places and rejects uncatalogued places
 });
 
 test("generateGroundedAnswer refuses to hallucinate when no verified place matches", async () => {
-  let aiCalled = false;
+  let answerModelCalled = false;
+  let resolverCalled = false;
   const result = await generateGroundedAnswer({
     query: "黑沙海灘附近有冇停車場？",
     catalogPlaces: SAMPLE_CATALOG,
     aiBinding: {
-      async run() {
-        aiCalled = true;
+      async run(_model, input) {
+        const sys = (input && input.messages && input.messages[0] && input.messages[0].content) || "";
+        if (sys.includes("place-ID resolver")) {
+          resolverCalled = true;
+          return { response: "{\"placeIds\":[]}" };
+        }
+        answerModelCalled = true;
         return { response: "Should never be called" };
       }
     }
   });
 
-  assert.equal(aiCalled, false);
+  assert.equal(resolverCalled, true);
+  assert.equal(answerModelCalled, false);
   assert.equal(result.sufficientData, false);
   assert.equal(result.mode, "insufficient_data");
   assert.equal(result.matchedPlaces.length, 0);
@@ -232,4 +239,110 @@ test("generateGroundedAnswer narrows matchedPlaces and citations to places menti
   assert.equal(result.matchedPlaces[0].id, "public_services_centre");
   assert.equal(result.citations.length, 1);
   assert.equal(result.citations[0].placeId, "public_services_centre");
+});
+
+test("rankRelevantPlaces handles Chinese, English, and Portuguese typos without false positives", () => {
+  const typoCatalog = [
+    ...SAMPLE_CATALOG,
+    {
+      id: "macao_science_center",
+      name: "澳門科學館",
+      nameZh: "澳門科學館",
+      nameEn: "Macao Science Center",
+      namePt: "Centro de Ciência de Macau",
+      categoryId: "museum",
+      categoryLabel: "博物館",
+      district: "澳門半島",
+      address: "澳門孫逸仙大馬路",
+      summary: "科普館",
+      description: "貝聿銘設計。",
+      dataStatus: "verified",
+      openingHours: [],
+      facilities: [],
+      fieldSources: []
+    },
+    {
+      id: "rua_do_cunha",
+      name: "官也街",
+      nameZh: "官也街",
+      nameEn: "Cunha Street",
+      namePt: "Rua do Cunha",
+      categoryId: "shopping",
+      categoryLabel: "購物",
+      district: "氹仔",
+      address: "氹仔官也街",
+      summary: "手信美食街",
+      description: "氹仔知名手信街。",
+      dataStatus: "verified",
+      openingHours: [],
+      facilities: [],
+      fieldSources: []
+    }
+  ];
+
+  // Chinese homophone typo in table
+  const zhTypo1 = rankRelevantPlaces(typoCatalog, "大三八牌坊星期二幾點休館？");
+  assert.equal(zhTypo1.matchedPlaces[0].id, "ruins_of_st_paul");
+
+  const zhTypo2 = rankRelevantPlaces(typoCatalog, "官野街點去？");
+  assert.equal(zhTypo2.matchedPlaces[0].id, "rua_do_cunha");
+
+  // Unseen single-character Chinese typo handled by CJK character-overlap fuzzy matching
+  const zhTypo3 = rankRelevantPlaces(typoCatalog, "澳門科血館幾點開？");
+  assert.equal(zhTypo3.matchedPlaces[0].id, "macao_science_center");
+
+  // English / Portuguese spelling typos handled by Damerau-Levenshtein
+  const enTypo1 = rankRelevantPlaces(typoCatalog, "Macao Sceince Center hours?");
+  assert.equal(enTypo1.matchedPlaces[0].id, "macao_science_center");
+
+  const enTypo2 = rankRelevantPlaces(typoCatalog, "Ruins of St Pual address?");
+  assert.equal(enTypo2.matchedPlaces[0].id, "ruins_of_st_paul");
+
+  // Uncatalogued places must STILL be rejected!
+  const uncatalogued = rankRelevantPlaces(typoCatalog, "澳門迪士尼或者星巴克幾點開？");
+  assert.equal(uncatalogued.matchedPlaces.length, 0);
+});
+
+test("generateGroundedAnswer uses AI semantic resolver for descriptive clues and ignores invalid IDs", async () => {
+  let calls = 0;
+  const result = await generateGroundedAnswer({
+    query: "貝聿銘設計嗰間場館星期幾休館？",
+    catalogPlaces: [
+      ...SAMPLE_CATALOG,
+      {
+        id: "macao_science_center",
+        name: "澳門科學館",
+        nameZh: "澳門科學館",
+        nameEn: "Macao Science Center",
+        namePt: "Centro de Ciência de Macau",
+        categoryId: "museum",
+        categoryLabel: "博物館",
+        district: "澳門半島",
+        address: "澳門孫逸仙大馬路",
+        summary: "逢星期四休館",
+        description: "逢星期四休館",
+        dataStatus: "verified",
+        openingHours: [],
+        facilities: [],
+        fieldSources: []
+      }
+    ],
+    aiBinding: {
+      async run(_model, input) {
+        calls += 1;
+        const sys = input.messages[0].content;
+        if (sys.includes("place-ID resolver")) {
+          // Even if the model hallucinates an unknown ID alongside a valid one, invalid IDs are filtered out.
+          return { response: "{\"placeIds\":[\"macao_science_center\",\"fake_place_999\"]}" };
+        }
+        return { response: "你應該係想問「澳門科學館」。澳門科學館逢星期四休館。" };
+      }
+    }
+  });
+
+  assert.equal(calls, 2);
+  assert.equal(result.sufficientData, true);
+  assert.equal(result.mode, "ai");
+  assert.equal(result.matchedPlaces.length, 1);
+  assert.equal(result.matchedPlaces[0].id, "macao_science_center");
 });

@@ -179,6 +179,183 @@ function getDisclaimer(lang) {
   return DISCLAIMER_BY_LANG[lang] || DISCLAIMER_BY_LANG.zh;
 }
 
+const TYPO_REPLACEMENTS = [
+  ["大三八", "大三巴"],
+  ["大山巴", "大三巴"],
+  ["大三芭", "大三巴"],
+  ["大三吧", "大三巴"],
+  ["官野街", "官也街"],
+  ["觀也街", "官也街"],
+  ["官爺街", "官也街"],
+  ["威尼期", "威尼斯"],
+  ["維尼斯", "威尼斯"],
+  ["倫頓人", "倫敦人"],
+  ["輪敦人", "倫敦人"],
+  ["巴黎鐵踏", "巴黎鐵塔"],
+  ["馬閣廟", "媽閣廟"],
+  ["媽各廟", "媽閣廟"],
+  ["馬各廟", "媽閣廟"],
+  ["馬閣站", "媽閣站"],
+  ["媽各站", "媽閣站"],
+  ["科雪館", "科學館"],
+  ["科學管", "科學館"],
+  ["可學館", "科學館"],
+  ["博物管", "博物館"],
+  ["博務館", "博物館"],
+  ["圖書管", "圖書館"],
+  ["塗書館", "圖書館"],
+  ["議事廳前地", "議事亭前地"],
+  ["議事停前地", "議事亭前地"],
+  ["意識亭", "議事亭"],
+  ["旅遊踏", "旅遊塔"],
+  ["觀光踏", "觀光塔"],
+  ["東望羊", "東望洋"],
+  ["東忘洋", "東望洋"],
+  ["大砲台", "大炮台"],
+  ["大炮臺", "大炮台"],
+  ["潭仔", "氹仔"],
+  ["淡仔", "氹仔"],
+  ["凼仔", "氹仔"],
+  ["路還", "路環"],
+  ["青冒", "青茂"],
+  ["清茂", "青茂"],
+  ["關炸", "關閘"],
+  ["關扎", "關閘"],
+  ["橫情", "橫琴"],
+  ["黑紗海灘", "黑沙海灘"],
+  ["漁人馬頭", "漁人碼頭"],
+  ["魚人碼頭", "漁人碼頭"],
+  ["龍還葡韻", "龍環葡韻"],
+  ["龍環蒲韻", "龍環葡韻"],
+  ["盧連若", "盧廉若"],
+  ["魯廉若", "盧廉若"],
+  ["石排彎", "石排灣"],
+  ["聖方濟閣", "聖方濟各"],
+  ["人伯爵", "仁伯爵"],
+  ["正家大屋", "鄭家大屋"]
+];
+
+const GENERIC_FUZZY_ASCII_WORDS = new Set([
+  "macao", "macau", "center", "centre", "museum", "museu", "square", "praca", "largo",
+  "park", "parque", "garden", "jardim", "library", "biblioteca", "tower", "torre",
+  "church", "igreja", "chapel", "capela", "temple", "templo", "port", "porto", "posto",
+  "station", "terminal", "hospital", "street", "road", "building", "house", "houses",
+  "shoppes", "shopping", "plaza", "centro", "ferry", "beach", "praia", "fortress", "fortaleza"
+]);
+
+function applyCommonTypoFixes(text) {
+  let fixed = String(text || "");
+  for (const [wrong, right] of TYPO_REPLACEMENTS) {
+    if (fixed.includes(wrong)) {
+      fixed = fixed.split(wrong).join(right);
+    }
+  }
+  return fixed;
+}
+
+function damerauLevenshtein(a, b) {
+  const m = a.length;
+  const n = b.length;
+  if (Math.abs(m - n) > 2) {
+    return 3;
+  }
+
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i += 1) dp[i][0] = i;
+  for (let j = 0; j <= n; j += 1) dp[0][j] = j;
+
+  for (let i = 1; i <= m; i += 1) {
+    for (let j = 1; j <= n; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(
+        dp[i - 1][j] + 1,
+        dp[i][j - 1] + 1,
+        dp[i - 1][j - 1] + cost
+      );
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        dp[i][j] = Math.min(dp[i][j], dp[i - 2][j - 2] + 1);
+      }
+    }
+  }
+
+  return dp[m][n];
+}
+
+function computeCjkNameFuzzyScore(compactQuery, placeNameZh) {
+  if (!placeNameZh || !compactQuery) {
+    return 0;
+  }
+
+  // Build candidate core Chinese names (full name + stripped common prefix/suffix).
+  const rawCjk = String(placeNameZh).replace(/[^\u4e00-\u9fff]/g, "");
+  if (rawCjk.length < 3) {
+    return 0;
+  }
+
+  const candidates = new Set([rawCjk]);
+  const stripped = rawCjk
+    .replace(/^澳門|^澳门/, "")
+    .replace(/(購物中心|邊檢大樓|客運碼頭|綜合服務中心|郊野公園|中央公園)$/, "");
+  if (stripped.length >= 3) {
+    candidates.add(stripped);
+  }
+
+  const queryCjk = compactQuery.replace(/[^\u4e00-\u9fff]/g, "");
+  if (queryCjk.length < 3) {
+    return 0;
+  }
+
+  let bestScore = 0;
+
+  for (const name of candidates) {
+    const chars = [...name];
+    const winLen = Math.min(queryCjk.length, chars.length + 1);
+
+    for (let start = 0; start <= queryCjk.length - Math.min(3, chars.length); start += 1) {
+      const windowStr = queryCjk.slice(start, start + winLen);
+      const winChars = new Set([...windowStr]);
+      let matchedAll = 0;
+      let matchedDistinctive = 0;
+      let totalDistinctive = 0;
+
+      for (const ch of chars) {
+        const isGeneric = ch === "澳" || ch === "門" || ch === "门";
+        if (!isGeneric) {
+          totalDistinctive += 1;
+        }
+        if (winChars.has(ch)) {
+          matchedAll += 1;
+          if (!isGeneric) {
+            matchedDistinctive += 1;
+          }
+        }
+      }
+
+      if (totalDistinctive < 2) {
+        continue;
+      }
+
+      const ratioAll = matchedAll / chars.length;
+      const ratioDistinct = matchedDistinctive / totalDistinctive;
+
+      // Require >= 2 distinctive chars and strong overlap (>= 65%, allowing 1 typo in 3-5 char names).
+      if (
+        matchedDistinctive >= 2 &&
+        matchedAll >= chars.length - 1 &&
+        ratioAll >= 0.65 &&
+        ratioDistinct >= 0.65
+      ) {
+        const candidateScore = ratioAll >= 0.8 ? 28 : 22;
+        if (candidateScore > bestScore) {
+          bestScore = candidateScore;
+        }
+      }
+    }
+  }
+
+  return bestScore;
+}
+
 function normalizeText(text) {
   return String(text || "")
     .normalize("NFD")
@@ -317,7 +494,8 @@ function getLastHistoryPlaceIds(history) {
 
 export function rankRelevantPlaces(places, query, options = {}) {
   const { history = [], nowDate } = options;
-  const normalizedQuery = normalizeText(query);
+  const typoNormalizedRaw = applyCommonTypoFixes(query);
+  const normalizedQuery = normalizeText(typoNormalizedRaw);
   const compactQuery = normalizedQuery.replace(/\s+/g, "");
   const asciiTokens = extractAsciiTokens(normalizedQuery);
   const cjkBigrams = extractCjkBigrams(compactQuery).filter(
@@ -333,10 +511,14 @@ export function rankRelevantPlaces(places, query, options = {}) {
 
   const scored = enrichedPlaces.map(place => {
     let score = 0;
+    let usedFuzzy = false;
 
     const nameNorm = normalizeText(place.name);
     const nameCompact = nameNorm.replace(/\s+/g, "");
     const altNames = normalizeText(`${place.nameZh || ""} ${place.nameEn || ""} ${place.namePt || ""}`);
+    const altAsciiWords = (altNames.match(/[a-z0-9]{4,}/g) || []).filter(
+      w => !BROAD_ASCII_STOPWORDS.has(w) && !GENERIC_FUZZY_ASCII_WORDS.has(w)
+    );
     const fullText = normalizeText([
       place.name,
       place.nameEn,
@@ -367,6 +549,16 @@ export function rankRelevantPlaces(places, query, options = {}) {
         score += 20;
       } else if (fullText.includes(token)) {
         score += 8;
+      } else if (token.length >= 4 && altAsciiWords.length > 0) {
+        // Fuzzy Damerau-Levenshtein match for English / Portuguese spelling typos (e.g. "sceince", "pual", "muesu").
+        for (const word of altAsciiWords) {
+          const maxDist = word.length >= 7 ? 2 : 1;
+          if (damerauLevenshtein(token, word) <= maxDist) {
+            score += 18;
+            usedFuzzy = true;
+            break;
+          }
+        }
       }
     }
 
@@ -378,6 +570,15 @@ export function rankRelevantPlaces(places, query, options = {}) {
       }
     }
 
+    // Fuzzy CJK character-overlap match for unseen single-character Chinese typos (e.g. "澳門科血館").
+    if (score < 12) {
+      const cjkFuzzy = computeCjkNameFuzzyScore(compactQuery, place.nameZh || place.name);
+      if (cjkFuzzy > 0) {
+        score += cjkFuzzy;
+        usedFuzzy = true;
+      }
+    }
+
     if (wantsLiveOpen && score >= 8 && place.liveStatus.isOpen === true) {
       score += 10;
     }
@@ -386,7 +587,7 @@ export function rankRelevantPlaces(places, query, options = {}) {
       score += 6;
     }
 
-    return { place, score };
+    return { place, score, usedFuzzy };
   });
 
   const positive = scored
@@ -394,21 +595,23 @@ export function rankRelevantPlaces(places, query, options = {}) {
     .sort((a, b) => b.score - a.score);
 
   let matched = [];
+  let matchedByFuzzy = false;
   if (positive.length > 0) {
     const topScore = positive[0].score;
     // If the query directly names one or more specific places (score >= 50),
     // exclude bystander places that only matched a broad category keyword.
     const cutoff = topScore >= 50 ? 45 : 8;
-    matched = positive
+    const kept = positive
       .filter(item => item.score >= cutoff)
-      .slice(0, 6)
-      .map(item => item.place);
+      .slice(0, 6);
+    matched = kept.map(item => item.place);
+    matchedByFuzzy = kept.some(item => item.usedFuzzy) || typoNormalizedRaw !== String(query || "");
   }
 
   if (matched.length > 0) {
     return {
       matchedPlaces: matched,
-      matchType: "specific",
+      matchType: matchedByFuzzy ? "fuzzy" : "specific",
       wantsLiveOpen,
       wantsSensor
     };
@@ -770,13 +973,90 @@ function filterPlacesMentionedInAnswer(places, answerText) {
     .map(item => item.place);
 }
 
+async function resolvePlacesWithAi({ query, catalogPlaces, nowDate, aiBinding }) {
+  if (!aiBinding || typeof aiBinding.run !== "function" || !Array.isArray(catalogPlaces) || catalogPlaces.length === 0) {
+    return [];
+  }
+
+  const catalogLines = catalogPlaces
+    .map(p => `${p.id} | ${p.nameZh || p.name} | ${p.nameEn || ""} | ${p.namePt || ""} | ${p.categoryLabel || ""} | ${p.district || ""}`)
+    .join("\n");
+
+  const resolverSystemPrompt = [
+    "You are a strict Macau place-ID resolver for MacauGuide AI.",
+    "Given the user's question and the verified catalog below, identify 1 to 3 matching place IDs ONLY if the user clearly refers to a catalogued place via typos, homophones, Cantonese nicknames, abbreviations, or unique descriptive clues (e.g., '貝聿銘設計嗰間館' -> macao_science_center, '大三八' -> ruins_of_st_paul, '有鐵塔嗰間酒店' -> parisian_eiffel_tower).",
+    "CRITICAL ANTI-HALLUCINATION RULE: If the user asks about a place, brand, restaurant, hotel, or attraction NOT listed in the catalog (e.g. Starbucks, Disneyland, Tokyo Tower, McDonald's, or any uncatalogued Macau venue), you MUST return {\"placeIds\":[]}. Never guess an unrelated place.",
+    "Output ONLY valid minified JSON with no extra text: {\"placeIds\":[\"id1\"]}"
+  ].join("\n");
+
+  const resolverUserPrompt = `User query: ${query}\n\nVerified catalog (id | zh | en | pt | category | district):\n${catalogLines}`;
+
+  try {
+    const aiResult = await aiBinding.run(AI_MODEL, {
+      messages: [
+        { role: "system", content: resolverSystemPrompt },
+        { role: "user", content: resolverUserPrompt }
+      ],
+      temperature: 0,
+      max_tokens: 96
+    });
+
+    const rawText = extractAiText(aiResult);
+    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) {
+      return [];
+    }
+
+    const parsed = JSON.parse(jsonMatch[0]);
+    if (!parsed || !Array.isArray(parsed.placeIds) || parsed.placeIds.length === 0) {
+      return [];
+    }
+
+    const byId = new Map(catalogPlaces.map(p => [p.id, p]));
+    const resolved = [];
+    const seen = new Set();
+
+    for (const id of parsed.placeIds) {
+      if (typeof id === "string" && byId.has(id) && !seen.has(id)) {
+        seen.add(id);
+        const place = byId.get(id);
+        resolved.push({
+          ...place,
+          liveStatus: evaluatePlaceLiveStatus(place.openingHours, nowDate)
+        });
+        if (resolved.length >= 3) {
+          break;
+        }
+      }
+    }
+
+    return resolved;
+  } catch (error) {
+    console.error("[ai-search] AI place resolver failed:", error.message);
+    return [];
+  }
+}
+
 export async function generateGroundedAnswer({ query, catalogPlaces, history = [], nowDate, aiBinding, lang = "zh" }) {
   const macauNow = getMacauNow(nowDate, lang);
   const disclaimer = getDisclaimer(lang);
-  const { matchedPlaces, wantsLiveOpen, wantsSensor } = rankRelevantPlaces(catalogPlaces, query, {
+  let { matchedPlaces, matchType, wantsLiveOpen, wantsSensor } = rankRelevantPlaces(catalogPlaces, query, {
     history,
     nowDate
   });
+
+  if (matchedPlaces.length === 0 && aiBinding && typeof aiBinding.run === "function") {
+    const aiResolved = await resolvePlacesWithAi({
+      query,
+      catalogPlaces,
+      nowDate,
+      aiBinding
+    });
+    if (aiResolved.length > 0) {
+      matchedPlaces = aiResolved;
+      matchType = "ai_fuzzy";
+    }
+  }
 
   if (matchedPlaces.length === 0) {
     return {
@@ -831,6 +1111,9 @@ export async function generateGroundedAnswer({ query, catalogPlaces, history = [
 
   const userPrompt = [
     `使用者問題：${query}`,
+    (matchType === "fuzzy" || matchType === "ai_fuzzy")
+      ? "（提示：使用者輸入可能含錯字、同音字或口語別稱，系統已推斷最接近的官方核實地點；請在回答開頭自然確認該正式地點名稱後，嚴格依據官方資料回答。）"
+      : "",
     wantsLiveOpen ? `（提示：使用者正詢問目前澳門時間 ${macauNow.timeString} 的即時開放狀態）` : "",
     wantsSensor ? "（提示：使用者正詢問現場溫濕度、人流或硬體感測數據，請嚴格依據「現場開源硬體感測數據」欄位作答）" : "",
     "",
