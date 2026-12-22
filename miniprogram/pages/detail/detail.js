@@ -9,7 +9,10 @@ const {
 } = require("../../services/favorites");
 
 const {
-  toWeChatMapCoords
+  toWeChatMapCoords,
+  openNativeMapApp,
+  copyGoogleMapsLink,
+  openNavigationMenu
 } = require("../../services/geo");
 
 const {
@@ -43,6 +46,7 @@ Page({
     isFavorited: false,
     mapCoords: null,
     hasMapCoords: false,
+    detailMarkers: [],
     hoursExpanded: false,
     loading: true,
     errorMessage: "",
@@ -155,6 +159,7 @@ Page({
         altNameLine: "",
         mapCoords: null,
         hasMapCoords: false,
+        detailMarkers: [],
         isNotFound: notFound,
         errorMessage: (result.error && result.error.message) ||
           (notFound ? t.detailNotFound : t.detailLoadFail)
@@ -163,6 +168,26 @@ Page({
     }
 
     const mapCoords = toWeChatMapCoords(result.place);
+    const detailMarkers = mapCoords
+      ? [{
+        id: 1,
+        latitude: mapCoords.latitude,
+        longitude: mapCoords.longitude,
+        width: 28,
+        height: 34,
+        callout: {
+          content: result.place.name || "",
+          color: "#FFFFFF",
+          fontSize: 12,
+          borderRadius: 12,
+          bgColor: "#1E4D7B",
+          padding: 6,
+          display: "ALWAYS"
+        }
+      }]
+      : [];
+
+    this._detailMapCtx = null;
 
     this.setData({
       loading: false,
@@ -172,9 +197,14 @@ Page({
       isFavorited: isFavorite(result.place.id),
       mapCoords,
       hasMapCoords: Boolean(mapCoords),
+      detailMarkers,
       hoursExpanded: false,
       errorMessage: "",
       isNotFound: false
+    }, () => {
+      if (mapCoords) {
+        this._detailMapCtx = wx.createMapContext("detail-map", this);
+      }
     });
 
     if (result.place && result.place.name) {
@@ -264,18 +294,47 @@ Page({
     });
   },
 
-  onOpenMapLocation() {
-    const { place, mapCoords } = this.data;
+  getDetailMapContext() {
+    if (!this._detailMapCtx && this.data.hasMapCoords) {
+      this._detailMapCtx = wx.createMapContext("detail-map", this);
+    }
+    return this._detailMapCtx;
+  },
+
+  onOpenNativeMapApp() {
+    const { place, mapCoords, t } = this.data;
     if (!place || !mapCoords) {
       return;
     }
 
-    wx.openLocation({
-      latitude: mapCoords.latitude,
-      longitude: mapCoords.longitude,
-      name: place.name,
-      address: place.address || place.district || "Macao",
-      scale: 16
+    openNativeMapApp({
+      mapCtx: this.getDetailMapContext(),
+      mapCoords,
+      place,
+      messages: t
+    });
+  },
+
+  onCopyGoogleMapsUrl() {
+    const { place, mapCoords, t } = this.data;
+    if (!place || !mapCoords) {
+      return;
+    }
+
+    copyGoogleMapsLink(place, mapCoords, t);
+  },
+
+  onOpenMapLocation() {
+    const { place, mapCoords, t } = this.data;
+    if (!place || !mapCoords) {
+      return;
+    }
+
+    openNavigationMenu({
+      mapCtx: this.getDetailMapContext(),
+      mapCoords,
+      place,
+      messages: t
     });
   },
 

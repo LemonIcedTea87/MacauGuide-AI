@@ -481,6 +481,48 @@ page {
   padding-bottom: 0;
 }
 
+.mini-map-card {
+  margin-top: 8rpx;
+  border-radius: 18rpx;
+  overflow: hidden;
+  border: 1rpx solid #E2E9F1;
+  background: #F7FAFD;
+}
+
+.detail-mini-map {
+  width: 100%;
+  height: 240rpx;
+  display: block;
+}
+
+.mini-map-actions {
+  padding: 16rpx;
+  display: flex;
+  gap: 12rpx;
+}
+
+.mini-map-btn {
+  flex: 1;
+  height: 68rpx;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.mini-map-btn-primary {
+  background: #1E4D7B;
+  color: #FFFFFF;
+}
+
+.mini-map-btn-secondary {
+  background: #EDF3F9;
+  color: #1E4D7B;
+  border: 1rpx solid #D5E2F0;
+}
+
 .info-row {
   display: flex;
   justify-content: space-between;
@@ -1150,4 +1192,20 @@ page {
 .theme-dark .hw-action-locate {
   background: #3B82C4;
   color: #FFFFFF;
+}
+
+.theme-dark .mini-map-card {
+  background: #1B2A3C;
+  border-color: #2A3D54;
+}
+
+.theme-dark .mini-map-btn-primary {
+  background: #3B82C4;
+  color: #FFFFFF;
+}
+
+.theme-dark .mini-map-btn-secondary {
+  background: #1C3550;
+  border-color: #2D4D70;
+  color: #7AB8F5;
 }

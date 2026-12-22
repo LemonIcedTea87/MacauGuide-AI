@@ -195,11 +195,34 @@
         </view>
       </view>
 
-      <!-- Coordinates -->
-      <view class="info-row">
-        <text class="info-label">{{t.labelCoords}}</text>
-        <text wx:if="{{hasMapCoords}}" class="info-value verified">{{t.coordsVerifiedPrefix}}{{place.coordinateSystem}}{{t.coordsVerifiedSuffix}}</text>
-        <text wx:else class="info-value muted">{{t.unverifiedShort}}</text>
+      <!-- Coordinates + Embedded Mini-Map & Native Map App Jump -->
+      <view class="info-block">
+        <view class="info-row-head">
+          <text class="info-label">{{t.labelCoords}}</text>
+          <text wx:if="{{hasMapCoords}}" class="info-value verified">{{t.coordsVerifiedPrefix}}{{place.coordinateSystem}}{{t.coordsVerifiedSuffix}}</text>
+          <text wx:else class="info-value muted">{{t.unverifiedShort}}</text>
+        </view>
+        <view wx:if="{{hasMapCoords}}" class="mini-map-card">
+          <map
+            id="detail-map"
+            class="detail-mini-map"
+            latitude="{{mapCoords.latitude}}"
+            longitude="{{mapCoords.longitude}}"
+            scale="16"
+            markers="{{detailMarkers}}"
+            enable-scroll="{{false}}"
+            enable-zoom="{{false}}"
+            bindtap="onOpenNativeMapApp"
+          />
+          <view class="mini-map-actions">
+            <view class="mini-map-btn mini-map-btn-primary" bindtap="onOpenNativeMapApp">
+              <text>{{t.openNativeMapBtn}}</text>
+            </view>
+            <view class="mini-map-btn mini-map-btn-secondary" bindtap="onCopyGoogleMapsUrl">
+              <text>{{t.copyGoogleMapsBtn}}</text>
+            </view>
+          </view>
+        </view>
       </view>
 
       <!-- Facilities -->

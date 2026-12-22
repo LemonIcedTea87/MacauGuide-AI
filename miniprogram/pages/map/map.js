@@ -3,7 +3,8 @@ const {
 } = require("../../services/places");
 
 const {
-  toWeChatMapCoords
+  toWeChatMapCoords,
+  openNavigationMenu
 } = require("../../services/geo");
 
 const {
@@ -525,12 +526,18 @@ Page({
       return;
     }
 
-    wx.openLocation({
-      latitude: place.mapLatitude,
-      longitude: place.mapLongitude,
-      name: place.name,
-      address: place.district || "澳門",
-      scale: 16
+    if (!this._mapCtx) {
+      this._mapCtx = wx.createMapContext("macau-map", this);
+    }
+
+    openNavigationMenu({
+      mapCtx: this._mapCtx,
+      mapCoords: {
+        latitude: place.mapLatitude,
+        longitude: place.mapLongitude
+      },
+      place,
+      messages: this.data.t
     });
   }
 });

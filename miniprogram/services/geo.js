@@ -92,7 +92,116 @@ function toWeChatMapCoords(place) {
   return null;
 }
 
+function buildGoogleMapsUrl(place, mapCoords) {
+  const lat = place && place.latitude !== null && place.latitude !== undefined && place.latitude !== ""
+    ? Number(place.latitude)
+    : (mapCoords ? Number(mapCoords.latitude) : NaN);
+  const lng = place && place.longitude !== null && place.longitude !== undefined && place.longitude !== ""
+    ? Number(place.longitude)
+    : (mapCoords ? Number(mapCoords.longitude) : NaN);
+
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+    return "";
+  }
+
+  return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+}
+
+function openWeChatMapPreview(mapCoords, place) {
+  if (!mapCoords || !place) {
+    return;
+  }
+
+  wx.openLocation({
+    latitude: mapCoords.latitude,
+    longitude: mapCoords.longitude,
+    name: place.name,
+    address: place.address || place.district || "Macao",
+    scale: 16
+  });
+}
+
+function openNativeMapApp({ mapCtx, mapCoords, place, messages }) {
+  if (!mapCoords || !place) {
+    return;
+  }
+
+  if (mapCtx && typeof mapCtx.openMapApp === "function") {
+    mapCtx.openMapApp({
+      latitude: mapCoords.latitude,
+      longitude: mapCoords.longitude,
+      destination: place.name || place.address || "Macao",
+      fail(err) {
+        const msg = String((err && err.errMsg) || "").toLowerCase();
+        if (msg.includes("cancel")) {
+          return;
+        }
+        if (messages && messages.toastNativeMapFallback) {
+          wx.showToast({
+            title: messages.toastNativeMapFallback,
+            icon: "none",
+            duration: 2200
+          });
+        }
+        openWeChatMapPreview(mapCoords, place);
+      }
+    });
+    return;
+  }
+
+  openWeChatMapPreview(mapCoords, place);
+}
+
+function copyGoogleMapsLink(place, mapCoords, messages) {
+  const url = buildGoogleMapsUrl(place, mapCoords);
+  if (!url) {
+    return;
+  }
+
+  const toastTitle = (messages && messages.toastCopiedGoogleMaps) || "已複製 Google Maps 導航連結";
+  wx.setClipboardData({
+    data: url,
+    success() {
+      wx.showToast({
+        title: toastTitle,
+        icon: "none"
+      });
+    }
+  });
+}
+
+function openNavigationMenu({ mapCtx, mapCoords, place, messages }) {
+  if (!mapCoords || !place) {
+    return;
+  }
+
+  const t = messages || {};
+  const itemList = [
+    t.navSheetNativeApp || "跳轉本機地圖 App（Apple / 高德 / 百度 / 騰訊）",
+    t.navSheetWeChatMap || "微信內建地圖預覽",
+    t.navSheetCopyGoogleMaps || "複製 Google Maps 導航連結"
+  ];
+
+  wx.showActionSheet({
+    itemList,
+    success(res) {
+      if (res.tapIndex === 0) {
+        openNativeMapApp({ mapCtx, mapCoords, place, messages: t });
+      } else if (res.tapIndex === 1) {
+        openWeChatMapPreview(mapCoords, place);
+      } else if (res.tapIndex === 2) {
+        copyGoogleMapsLink(place, mapCoords, t);
+      }
+    }
+  });
+}
+
 module.exports = {
   toWeChatMapCoords,
-  wgs84ToGcj02
+  wgs84ToGcj02,
+  buildGoogleMapsUrl,
+  openWeChatMapPreview,
+  openNativeMapApp,
+  copyGoogleMapsLink,
+  openNavigationMenu
 };

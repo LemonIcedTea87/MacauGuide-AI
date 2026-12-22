@@ -12,7 +12,11 @@ const {
   resetCatalogState,
   submitPlaceReport
 } = require("../miniprogram/services/places.js");
-const { toWeChatMapCoords } = require("../miniprogram/services/geo.js");
+const {
+  buildGoogleMapsUrl,
+  openNativeMapApp,
+  toWeChatMapCoords
+} = require("../miniprogram/services/geo.js");
 const {
   isFavorite,
   listFavorites,
@@ -638,4 +642,61 @@ test("i18n service provides complete trilingual UI strings, tabs, hours, and har
   }, "pt");
   assert.equal(ptTelemetry.crowdLabel, "Confortável");
   assert.equal(ptTelemetry.statusBadge, "Em linha");
+});
+
+test("geo native map helpers build WGS84 Google Maps URL and handle openMapApp fallback cleanly", () => {
+  const place = {
+    name: "倫敦人購物中心",
+    address: "澳門路氹連貫公路",
+    latitude: 22.144969,
+    longitude: 113.564652,
+    coordinateSystem: "WGS84"
+  };
+  const mapCoords = toWeChatMapCoords(place);
+
+  assert.equal(
+    buildGoogleMapsUrl(place, mapCoords),
+    "https://www.google.com/maps/search/?api=1&query=22.144969,113.564652"
+  );
+
+  // Mock wx global for openNativeMapApp cancel vs non-cancel fallback checks.
+  const prevWx = globalThis.wx;
+  let openLocationCalls = 0;
+  let toastCalls = 0;
+  globalThis.wx = {
+    openLocation: () => { openLocationCalls += 1; },
+    showToast: () => { toastCalls += 1; }
+  };
+
+  try {
+    // 1. User cancels native picker -> must NOT fall back to wx.openLocation
+    openNativeMapApp({
+      mapCtx: {
+        openMapApp: opts => opts.fail({ errMsg: "openMapApp:fail cancel" })
+      },
+      mapCoords,
+      place,
+      messages: getMessages("zh")
+    });
+    assert.equal(openLocationCalls, 0);
+    assert.equal(toastCalls, 0);
+
+    // 2. Unsupported environment (e.g. simulator) -> falls back gracefully to wx.openLocation
+    openNativeMapApp({
+      mapCtx: {
+        openMapApp: opts => opts.fail({ errMsg: "openMapApp:fail not supported on devtools" })
+      },
+      mapCoords,
+      place,
+      messages: getMessages("zh")
+    });
+    assert.equal(openLocationCalls, 1);
+    assert.equal(toastCalls, 1);
+  } finally {
+    if (prevWx === undefined) {
+      delete globalThis.wx;
+    } else {
+      globalThis.wx = prevWx;
+    }
+  }
 });
