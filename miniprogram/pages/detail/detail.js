@@ -28,7 +28,13 @@ function buildAltNameLine(place, lang) {
   const candidates = lang === "en"
     ? [place.nameZh, place.namePt]
     : (lang === "pt" ? [place.nameZh, place.nameEn] : [place.nameEn, place.namePt]);
-  return candidates.filter(n => n && n !== place.name).join(" · ");
+  const unique = [];
+  for (const name of candidates) {
+    if (name && name !== place.name && !unique.includes(name)) {
+      unique.push(name);
+    }
+  }
+  return unique.join(" · ");
 }
 
 Page({

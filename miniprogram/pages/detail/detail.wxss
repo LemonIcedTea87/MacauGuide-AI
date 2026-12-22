@@ -135,6 +135,28 @@ page {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  gap: 16rpx;
+}
+
+.title-fav-btn {
+  flex-shrink: 0;
+  margin-top: 4rpx;
+  padding: 12rpx 22rpx;
+  border-radius: 30rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #DCE3EC;
+  color: #2B3D50;
+  font-size: 23rpx;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 4rpx 12rpx rgba(27, 40, 56, 0.05);
+}
+
+.title-fav-active {
+  background: #FFF0EB;
+  border-color: #EBC3B6;
+  color: #C9533B;
 }
 
 .title-content {
@@ -1038,7 +1060,14 @@ page {
   color: #F0B98D;
 }
 
-.theme-dark .quick-action-active {
+.theme-dark .title-fav-btn {
+  background: #162231;
+  border-color: #26384D;
+  color: #EEF3F8;
+}
+
+.theme-dark .quick-action-active,
+.theme-dark .title-fav-active {
   background: #381F1F;
   border-color: #633333;
   color: #F27C68;

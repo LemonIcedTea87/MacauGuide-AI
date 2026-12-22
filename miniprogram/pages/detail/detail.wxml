@@ -54,13 +54,13 @@
         <text wx:if="{{altNameLine}}" class="place-alt-name">{{altNameLine}}</text>
         <text class="place-category">{{place.categoryLabel}} · {{place.district}}</text>
       </view>
+      <view class="title-fav-btn {{isFavorited ? 'title-fav-active' : ''}}" bindtap="onToggleFavorite">
+        <text>{{isFavorited ? t.favBtnSaved : t.favBtnUnsaved}}</text>
+      </view>
     </view>
 
     <!-- Quick Action Bar -->
-    <view class="quick-actions">
-      <view class="quick-action-btn {{isFavorited ? 'quick-action-active' : ''}}" bindtap="onToggleFavorite">
-        <text>{{isFavorited ? t.favBtnSaved : t.favBtnUnsaved}}</text>
-      </view>
+    <view wx:if="{{hasMapCoords || !place.isDemo}}" class="quick-actions">
       <view wx:if="{{hasMapCoords}}" class="quick-action-btn quick-action-map" bindtap="onOpenMapLocation">
         <text>{{t.navBtn}}</text>
       </view>
