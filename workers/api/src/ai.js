@@ -662,6 +662,94 @@ function isSensorQuery(compactQuery, normalizedQuery) {
   );
 }
 
+const ATTRACTION_KEYWORDS = [
+  "景點",
+  "景点",
+  "旅遊景點",
+  "旅游景点",
+  "好玩",
+  "必去",
+  "打卡",
+  "觀光",
+  "观光",
+  "遊覽",
+  "游览",
+  "attraction",
+  "attractions",
+  "sight",
+  "sights",
+  "sightseeing",
+  "atracao",
+  "atracoes",
+  "pontos turisticos"
+];
+
+const ATTRACTION_CATEGORY_IDS = new Set([
+  "heritage",
+  "museum",
+  "landmark",
+  "park",
+  "shopping"
+]);
+
+const NON_FOLLOWUP_DISCOVERY_TERMS = [
+  "景點",
+  "景点",
+  "地方",
+  "地點",
+  "地点",
+  "推薦",
+  "推荐",
+  "有咩",
+  "有什麼",
+  "有什么",
+  "邊啲",
+  "哪些",
+  "全部",
+  "列表",
+  "清單",
+  "清单",
+  "好玩",
+  "attraction",
+  "attractions",
+  "place",
+  "places",
+  "spot",
+  "spots",
+  "sight",
+  "sights",
+  "sightseeing",
+  "recommend",
+  "lugar",
+  "lugares",
+  "local",
+  "locais",
+  "atracao",
+  "atracoes",
+  "sitio",
+  "sitios",
+  "recomendar"
+];
+
+function isAttractionQuery(compactQuery, normalizedQuery) {
+  return ATTRACTION_KEYWORDS.some(keyword => {
+    const lower = keyword.toLowerCase();
+    if (/^[a-z0-9\s]+$/i.test(lower)) {
+      const escaped = lower.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return new RegExp(`\\b${escaped}\\b`).test(normalizedQuery);
+    }
+    return compactQuery.includes(lower);
+  });
+}
+
+function filterDiscoveryCandidates(places, wantsAttractions) {
+  if (!wantsAttractions) {
+    return places;
+  }
+  const attractions = places.filter(p => ATTRACTION_CATEGORY_IDS.has(p.categoryId));
+  return attractions.length > 0 ? attractions : places;
+}
+
 function isFollowUpQuery(compactQuery, normalizedQuery, asciiTokens) {
   if (FOLLOWUP_PRONOUNS.some(p => compactQuery.includes(p.toLowerCase()))) {
     return true;
@@ -671,12 +759,29 @@ function isFollowUpQuery(compactQuery, normalizedQuery, asciiTokens) {
     return true;
   }
 
+  // Fresh discovery / nearby-places queries (e.g., "最近的景點", "我附近有咩地方？", "而家仲有邊啲景點開緊？")
+  // must NEVER hijack the previous turn's unrelated places unless an explicit pronoun is used.
+  const hasDiscoverySubject = NON_FOLLOWUP_DISCOVERY_TERMS.some(term => {
+    const lower = term.toLowerCase();
+    if (/^[a-z0-9\s]+$/i.test(lower)) {
+      const escaped = lower.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return new RegExp(`\\b${escaped}\\b`).test(normalizedQuery);
+    }
+    return compactQuery.includes(lower);
+  });
+  if (hasDiscoverySubject) {
+    return false;
+  }
+
   if (asciiTokens.length > 0) {
     return false;
   }
 
   let remainder = compactQuery;
-  for (const kw of [...DISCOVERY_KEYWORDS, ...GENERIC_QUESTION_BIGRAMS, ...LIVE_TIME_KEYWORDS]) {
+  for (const kw of [...GENERIC_QUESTION_BIGRAMS, ...LIVE_TIME_KEYWORDS]) {
+    if (kw === "最近" || kw === "附近" || kw === "地方" || kw === "地點" || kw === "地点") {
+      continue;
+    }
     remainder = remainder.split(kw.toLowerCase()).join("");
   }
   remainder = remainder.replace(/[的嗎吗呢呀啦啊喔吧係唔咩邊點同有冇開關幾時哪裡里]/g, "");
@@ -711,6 +816,7 @@ export function rankRelevantPlaces(places, query, options = {}) {
   const wantsLiveOpen = isLiveTimeQuery(compactQuery, normalizedQuery);
   const wantsSensor = isSensorQuery(compactQuery, normalizedQuery);
   const wantsProximity = isProximityQuery(compactQuery, normalizedQuery);
+  const wantsAttractions = isAttractionQuery(compactQuery, normalizedQuery);
 
   const enrichedPlaces = (places || []).map(place => ({
     ...place,
@@ -858,11 +964,11 @@ export function rankRelevantPlaces(places, query, options = {}) {
     };
   }
 
-  // Follow-up reference carryover from recent conversation history.
+  // Follow-up reference carryover from recent conversation history (preserving previous turn's relevance order).
   const prevPlaceIds = getLastHistoryPlaceIds(history);
   if (prevPlaceIds.length > 0 && isFollowUpQuery(compactQuery, normalizedQuery, asciiTokens)) {
-    const prevSet = new Set(prevPlaceIds);
-    const carried = enrichedPlaces.filter(place => prevSet.has(place.id));
+    const byId = new Map(enrichedPlaces.map(place => [place.id, place]));
+    const carried = prevPlaceIds.map(id => byId.get(id)).filter(Boolean);
     if (carried.length > 0) {
       const ordered = wantsProximity && userLocation ? sortByNearest(carried) : carried;
       return {
@@ -900,19 +1006,20 @@ export function rankRelevantPlaces(places, query, options = {}) {
 
   const unknownBroadTokens = getUnknownAsciiTokens(asciiTokens);
 
-  // Broad "what's near me?" discovery when userLocation is provided without naming an uncatalogued place.
+  // Broad "what's near me?" / "nearest attractions" discovery when userLocation is provided without naming an uncatalogued place.
   if (wantsProximity && userLocation && unknownBroadTokens.length === 0 && enrichedPlaces.length > 0) {
     const cjkRemainder = getCjkRemainder(
       compactQuery,
-      [...DISCOVERY_KEYWORDS, ...GENERIC_QUESTION_BIGRAMS, ...LIVE_TIME_KEYWORDS, ...PROXIMITY_KEYWORDS],
+      [...DISCOVERY_KEYWORDS, ...ATTRACTION_KEYWORDS, ...GENERIC_QUESTION_BIGRAMS, ...LIVE_TIME_KEYWORDS, ...PROXIMITY_KEYWORDS],
       /[的嗎吗呢呀啦啊喔吧好玩去仲還还開开著着緊紧邊边啲些有我係喺個間家]/g
     );
 
     if (cjkRemainder.length <= 2) {
+      const scoped = filterDiscoveryCandidates(enrichedPlaces, wantsAttractions);
       const candidates = wantsLiveOpen
-        ? enrichedPlaces.filter(place => place.liveStatus.isOpen === true && Number.isFinite(place.distanceMeters))
-        : enrichedPlaces.filter(place => Number.isFinite(place.distanceMeters));
-      const nearby = sortByNearest(candidates.length > 0 ? candidates : enrichedPlaces);
+        ? scoped.filter(place => place.liveStatus.isOpen === true && Number.isFinite(place.distanceMeters))
+        : scoped.filter(place => Number.isFinite(place.distanceMeters));
+      const nearby = sortByNearest(candidates.length > 0 ? candidates : scoped);
       return {
         matchedPlaces: nearby.slice(0, 6),
         matchType: "nearby_discovery",
@@ -927,13 +1034,14 @@ export function rankRelevantPlaces(places, query, options = {}) {
   if (wantsLiveOpen && unknownBroadTokens.length === 0 && enrichedPlaces.length > 0) {
     const cjkRemainder = getCjkRemainder(
       compactQuery,
-      [...DISCOVERY_KEYWORDS, ...GENERIC_QUESTION_BIGRAMS, ...LIVE_TIME_KEYWORDS],
+      [...DISCOVERY_KEYWORDS, ...ATTRACTION_KEYWORDS, ...GENERIC_QUESTION_BIGRAMS, ...LIVE_TIME_KEYWORDS],
       /[的嗎吗呢呀啦啊喔吧好玩去仲還还開开著着緊紧邊边啲些有]/g
     );
 
     if (cjkRemainder.length <= 2) {
-      const openNowPlaces = enrichedPlaces.filter(place => place.liveStatus.isOpen === true);
-      const base = openNowPlaces.length > 0 ? openNowPlaces : enrichedPlaces;
+      const scoped = filterDiscoveryCandidates(enrichedPlaces, wantsAttractions);
+      const openNowPlaces = scoped.filter(place => place.liveStatus.isOpen === true);
+      const base = openNowPlaces.length > 0 ? openNowPlaces : scoped;
       const ordered = wantsProximity && userLocation ? sortByNearest(base) : base;
       return {
         matchedPlaces: ordered.slice(0, 8),
@@ -947,17 +1055,18 @@ export function rankRelevantPlaces(places, query, options = {}) {
 
   const isBroadDiscovery = DISCOVERY_KEYWORDS.some(keyword =>
     compactQuery.includes(keyword.replace(/\s+/g, "").toLowerCase()) || normalizedQuery.includes(keyword.toLowerCase())
-  );
+  ) || wantsAttractions;
 
   if (isBroadDiscovery && unknownBroadTokens.length === 0 && enrichedPlaces.length > 0) {
     const cjkRemainder = getCjkRemainder(
       compactQuery,
-      [...DISCOVERY_KEYWORDS, ...GENERIC_QUESTION_BIGRAMS],
-      /[的嗎吗呢呀啦啊喔吧好玩去]/g
+      [...DISCOVERY_KEYWORDS, ...ATTRACTION_KEYWORDS, ...GENERIC_QUESTION_BIGRAMS, ...PROXIMITY_KEYWORDS],
+      /[的嗎吗呢呀啦啊喔吧好玩去我]/g
     );
 
     if (cjkRemainder.length <= 2) {
-      const ordered = wantsProximity && userLocation ? sortByNearest(enrichedPlaces) : enrichedPlaces;
+      const scoped = filterDiscoveryCandidates(enrichedPlaces, wantsAttractions);
+      const ordered = wantsProximity && userLocation ? sortByNearest(scoped) : scoped;
       return {
         matchedPlaces: ordered.slice(0, 6),
         matchType: "discovery",
@@ -982,16 +1091,29 @@ function summarizeOpeningHours(openingHours) {
     return "尚未核實";
   }
 
-  return openingHours
-    .map(row => {
-      const day = row.specificDate
-        ? row.specificDate
-        : (WEEKDAY_LABELS[row.dayOfWeek] || "");
-      const time = row.isClosed
-        ? "休息"
-        : `${row.openTime}-${row.closeTime}`;
-      return row.note ? `${day} ${time}（${row.note}）` : `${day} ${time}`;
-    })
+  // Group identical daily schedules to keep grounding prompts compact and neuron-efficient.
+  const groups = [];
+  for (const row of openingHours) {
+    const day = row.specificDate
+      ? row.specificDate
+      : (WEEKDAY_LABELS[row.dayOfWeek] || "");
+    const desc = row.isClosed
+      ? (row.note ? `休息（${row.note}）` : "休息")
+      : (row.note ? `${row.openTime}-${row.closeTime}（${row.note}）` : `${row.openTime}-${row.closeTime}`);
+    const existing = groups.find(g => g.desc === desc);
+    if (existing) {
+      existing.days.push(day);
+    } else {
+      groups.push({ days: [day], desc });
+    }
+  }
+
+  if (groups.length === 1 && groups[0].days.length === 7) {
+    return `每日 ${groups[0].desc}`;
+  }
+
+  return groups
+    .map(g => `${g.days.join("、")} ${g.desc}`)
     .join("；");
 }
 
@@ -1045,26 +1167,24 @@ function formatGroundingContext(places, options = {}) {
   const { userLocation = null, lang = "zh" } = options;
   return places
     .map((p, index) => {
-      const sources = (p.fieldSources || [])
-        .map(s => `${s.fieldKey}=${s.sourceName}(${s.publisher || ""}${s.checkedAt ? `, ${String(s.checkedAt).slice(0, 10)}` : ""})`)
-        .join("；");
+      const uniqueSources = [...new Set((p.fieldSources || []).map(s => s.sourceName).filter(Boolean))].join("、");
       const distanceLine = userLocation && Number.isFinite(p.distanceMeters)
         ? `- 與使用者目前定位之直線距離：${formatDistanceLabel(p.distanceMeters, lang)}（${p.distanceMeters} 公尺）`
         : null;
+      const sensorLine = p.liveTelemetry
+        ? `- 現場開源硬體感測數據：${summarizeTelemetry(p.liveTelemetry)}`
+        : null;
 
       return [
-        `[${index + 1}] ${p.name}（ID: ${p.id}）`,
-        `- 類別：${p.categoryLabel}｜地區：${p.district || "澳門"}｜對象：${p.audience}`,
-        `- 核實狀態：${p.dataStatus}${p.lastVerifiedAt ? `（核實日期：${String(p.lastVerifiedAt).slice(0, 10)}）` : ""}`,
+        `[${index + 1}] ${p.name}（${p.categoryLabel}｜${p.district || "澳門"}）`,
         `- 地址：${p.address || "尚未提供"}`,
         distanceLine,
         `- 目前即時開放狀態：${p.liveStatus ? p.liveStatus.summary : "尚未核實"}`,
-        `- 現場開源硬體感測數據：${summarizeTelemetry(p.liveTelemetry)}`,
-        `- 簡介與介紹：${p.description || p.summary || "尚未提供"}`,
+        sensorLine,
+        `- 介紹：${p.description || p.summary || "尚未提供"}`,
         `- 開放時間：${summarizeOpeningHours(p.openingHours)}`,
-        `- 設施資訊：${summarizeFacilities(p.facilities)}`,
-        `- 座標：${p.latitude !== null && p.longitude !== null ? `${p.latitude}, ${p.longitude} (${p.coordinateSystem})` : "尚未核實"}`,
-        `- 官方來源：${sources || "尚未提供"}`
+        (p.facilities && p.facilities.length > 0) ? `- 設施：${summarizeFacilities(p.facilities)}` : null,
+        uniqueSources ? `- 官方來源：${uniqueSources}` : null
       ].filter(Boolean).join("\n");
     })
     .join("\n\n");
@@ -1131,7 +1251,11 @@ export function toPlaceCardSummary(place) {
   };
 }
 
-export function buildDeterministicGroundedAnswer(matchedPlaces, lang = "zh") {
+export function buildDeterministicGroundedAnswer(matchedPlaces, lang = "zh", options = {}) {
+  const { wantsProximity = false, userLocation = null } = options;
+  const top = matchedPlaces[0];
+  const hasTopDistance = Boolean(wantsProximity && userLocation && top && Number.isFinite(top.distanceMeters));
+
   const lines = matchedPlaces.slice(0, 3).map(place => {
     const distPart = Number.isFinite(place.distanceMeters)
       ? ` · ${formatDistanceLabel(place.distanceMeters, lang)}`
@@ -1140,6 +1264,10 @@ export function buildDeterministicGroundedAnswer(matchedPlaces, lang = "zh") {
     if (place.address) {
       const addrPrefix = lang === "en" ? "Address: " : (lang === "pt" ? "Morada: " : "地址：");
       parts.push(`${addrPrefix}${place.address}`);
+    }
+    if (place.liveStatus && place.liveStatus.summary && place.liveStatus.state !== "unknown") {
+      const statusPrefix = lang === "en" ? "Current status: " : (lang === "pt" ? "Estado atual: " : "目前狀態：");
+      parts.push(`${statusPrefix}${place.liveStatus.summary}`);
     }
     if (place.liveTelemetry && place.liveTelemetry.isOnline) {
       const sensorPrefix = lang === "en" ? "Live sensor: " : (lang === "pt" ? "Sensor em tempo real: " : "現場感測：");
@@ -1152,12 +1280,21 @@ export function buildDeterministicGroundedAnswer(matchedPlaces, lang = "zh") {
   });
 
   if (lang === "en") {
-    return `Based on officially verified Macao place records currently in our database:\n\n${lines.join("\n\n")}`;
+    const header = hasTopDistance
+      ? `The closest verified place to your location is ${top.name} (${formatDistanceLabel(top.distanceMeters, "en")} straight-line distance). Nearest verified records:`
+      : "Based on officially verified Macao place records currently in our database:";
+    return `${header}\n\n${lines.join("\n\n")}`;
   }
   if (lang === "pt") {
-    return `Com base nos registos oficiais verificados de Macau atualmente na nossa base de dados:\n\n${lines.join("\n\n")}`;
+    const header = hasTopDistance
+      ? `O local oficial verificado mais próximo da sua localização é ${top.name} (${formatDistanceLabel(top.distanceMeters, "pt")} em linha reta). Registos mais próximos:`
+      : "Com base nos registos oficiais verificados de Macau atualmente na nossa base de dados:";
+    return `${header}\n\n${lines.join("\n\n")}`;
   }
-  return `根據本平台目前收錄並核實的澳門官方地點資料，以下為相關資訊：\n\n${lines.join("\n\n")}`;
+  const header = hasTopDistance
+    ? `距離您目前定位最近的是【${top.name}】（直線距離${formatDistanceLabel(top.distanceMeters, "zh")}），以下依距離由近至遠列出官方核實資料：`
+    : "根據本平台目前收錄並核實的澳門官方地點資料，以下為相關資訊：";
+  return `${header}\n\n${lines.join("\n\n")}`;
 }
 
 export function buildInsufficientDataAnswer(query, availablePlaces, lang = "zh") {
@@ -1381,7 +1518,7 @@ export async function generateGroundedAnswer({ query, catalogPlaces, history = [
 
   if (!aiBinding || typeof aiBinding.run !== "function") {
     return {
-      answer: buildDeterministicGroundedAnswer(matchedPlaces, lang),
+      answer: buildDeterministicGroundedAnswer(matchedPlaces, lang, { wantsProximity, userLocation }),
       sufficientData: true,
       mode: "grounded_fallback",
       macauTime: macauNow.displayText,
@@ -1466,7 +1603,7 @@ export async function generateGroundedAnswer({ query, catalogPlaces, history = [
   }
 
   return {
-    answer: buildDeterministicGroundedAnswer(matchedPlaces, lang),
+    answer: buildDeterministicGroundedAnswer(matchedPlaces, lang, { wantsProximity, userLocation }),
     sufficientData: true,
     mode: "grounded_fallback",
     macauTime: macauNow.displayText,

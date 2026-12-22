@@ -648,3 +648,48 @@ test("rankRelevantPlaces and generateGroundedAnswer sort by GPS distance and inj
   });
   assert.match(noLocPrompt, /切勿輸出原始經緯度叫使用者自行計算/);
 });
+
+test("multi-turn fresh nearby/attraction queries never hijack previous turn's unrelated places", () => {
+  const geoCatalog = PUBLIC_SERVICE_CATALOG.map(place => {
+    if (place.id === "conde_s_januario_hospital") return { ...place, latitude: "22.1937700", longitude: "113.5464700" };
+    if (place.id === "kiang_wu_hospital") return { ...place, latitude: "22.1991400", longitude: "113.5426400" };
+    if (place.id === "macau_union_hospital") return { ...place, latitude: "22.1362100", longitude: "113.5653800" };
+    if (place.id === "ruins_of_st_paul") return { ...place, latitude: "22.1975000", longitude: "113.5405600" };
+    return place;
+  });
+
+  const hospitalHistory = [
+    { role: "user", content: "距離我最近的醫院" },
+    {
+      role: "assistant",
+      content: "距離你最近的醫院是鏡湖醫院。",
+      placeIds: ["kiang_wu_hospital", "conde_s_januario_hospital", "macau_union_hospital"]
+    }
+  ];
+  const userNearStPaul = { latitude: 22.1975, longitude: 113.54056 };
+
+  // Asking "最近的景點" after asking about hospitals must return nearest attractions, NOT repeat hospitals!
+  const nextAttractions = rankRelevantPlaces(geoCatalog, "最近的景點", {
+    history: hospitalHistory,
+    userLocation: userNearStPaul
+  });
+  assert.equal(nextAttractions.matchType, "nearby_discovery");
+  assert.equal(nextAttractions.matchedPlaces[0].id, "ruins_of_st_paul");
+  assert.ok(!nextAttractions.matchedPlaces.some(p => p.id === "kiang_wu_hospital"));
+
+  // Asking "我附近有咩地方？" after hospitals must also start fresh nearby discovery, NOT hijack hospitals!
+  const nextNearby = rankRelevantPlaces(geoCatalog, "我附近有咩地方？", {
+    history: hospitalHistory,
+    userLocation: userNearStPaul
+  });
+  assert.equal(nextNearby.matchType, "nearby_discovery");
+  assert.equal(nextNearby.matchedPlaces[0].id, "ruins_of_st_paul");
+
+  // Explicit pronoun follow-up ("那它地址在哪裡？") STILL carries over previous hospital cleanly!
+  const trueFollowup = rankRelevantPlaces(geoCatalog, "那它地址在哪裡？", {
+    history: hospitalHistory,
+    userLocation: userNearStPaul
+  });
+  assert.equal(trueFollowup.matchType, "followup");
+  assert.equal(trueFollowup.matchedPlaces[0].id, "kiang_wu_hospital");
+});
