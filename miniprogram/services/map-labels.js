@@ -1,18 +1,50 @@
-// Smart Google/Apple Maps-style pin label placement & 2D collision avoidance
-// for WeChat Mini Program <map> markers.
+// Smart Google/Apple Maps-style pin label placement, exact screen-space 2D
+// collision avoidance (pins + neighbor labels + screen edges), and alpha helpers
+// for WeChat Mini Program <map> customCallout pills.
 
 const PIN_LABEL_MIN_SCALE = 14;
 const PIN_CLEARANCE_X = 18; // Pin radius (12px) + 6px tap gap so label never covers the pin
-const PIN_CALLOUT_SIDE_ANCHOR_Y = 22; // Shifts callout down from above-pin to beside pin head
-const COLLISION_PAD = 4;
+const PIN_SIDE_ANCHOR_Y = 26; // Aligns tail-less customCallout pill horizontally level with pin head
+const COLLISION_PAD = 6;
+const SCREEN_EDGE_MARGIN = 10;
 
-function projectMercatorPx(lat, lng, scale) {
-  const worldPx = 256 * Math.pow(2, scale);
-  const x = ((lng + 180) / 360) * worldPx;
+function mercatorNormY(lat) {
   const clampedLat = Math.max(-85, Math.min(85, lat));
   const sinLat = Math.sin((clampedLat * Math.PI) / 180);
-  const y = (0.5 - Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI)) * worldPx;
+  return 0.5 - Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI);
+}
+
+function projectMercatorFallbackPx(lat, lng, scale) {
+  // Calibrated to Tencent Map logical screen pt (~128 * 2^scale world width).
+  const worldPt = 128 * Math.pow(2, scale);
+  const x = ((lng + 180) / 360) * worldPt;
+  const y = mercatorNormY(lat) * worldPt;
   return { x, y };
+}
+
+function projectToScreenPx(lat, lng, scale, region, viewport) {
+  if (
+    region &&
+    region.southwest &&
+    region.northeast &&
+    viewport &&
+    viewport.width > 0 &&
+    viewport.height > 0
+  ) {
+    const lngSpan = region.northeast.longitude - region.southwest.longitude;
+    const neY = mercatorNormY(region.northeast.latitude);
+    const swY = mercatorNormY(region.southwest.latitude);
+    const latSpan = swY - neY;
+
+    if (lngSpan > 0 && latSpan > 0) {
+      return {
+        x: ((lng - region.southwest.longitude) / lngSpan) * viewport.width,
+        y: ((mercatorNormY(lat) - neY) / latSpan) * viewport.height
+      };
+    }
+  }
+
+  return projectMercatorFallbackPx(lat, lng, scale);
 }
 
 function measureVisualUnits(text) {
@@ -23,7 +55,7 @@ function measureVisualUnits(text) {
   return units;
 }
 
-function formatPinLabelText(name, maxUnits = 18) {
+function formatPinLabelText(name, maxUnits = 16) {
   const str = String(name || "").trim();
   if (!str) {
     return "";
@@ -46,13 +78,15 @@ function formatPinLabelText(name, maxUnits = 18) {
 }
 
 function estimateLabelSize(text) {
+  // Generous bounds for bold 22rpx (~11-12px) text + 8rpx 18rpx padding + 2rpx border
+  // so adjacent pills never touch or overlap on iOS/Android.
   let textWidth = 0;
   for (const ch of String(text || "")) {
-    textWidth += /[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/.test(ch) ? 11.5 : 6.6;
+    textWidth += /[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/.test(ch) ? 13.5 : 7.5;
   }
   return {
-    width: Math.ceil(textWidth + 14),
-    height: 22
+    width: Math.ceil(textWidth + 22),
+    height: 28
   };
 }
 
@@ -65,34 +99,82 @@ function rectsOverlap(a, b, pad = COLLISION_PAD) {
   );
 }
 
-function hasCollision(candidateRect, occupiedRects) {
+function hasCollision(candidateRect, occupiedRects, ignoreOwnerId) {
   for (let i = 0; i < occupiedRects.length; i += 1) {
-    if (rectsOverlap(candidateRect, occupiedRects[i])) {
+    const occ = occupiedRects[i];
+    if (ignoreOwnerId !== undefined && occ.ownerMarkerId === ignoreOwnerId) {
+      continue;
+    }
+    if (rectsOverlap(candidateRect, occ)) {
       return true;
     }
   }
   return false;
 }
 
+function fitsInsideViewport(rect, bounds) {
+  if (!bounds) {
+    return true;
+  }
+  return (
+    rect.x1 >= bounds.minX &&
+    rect.x2 <= bounds.maxX &&
+    rect.y1 >= bounds.minY &&
+    rect.y2 <= bounds.maxY
+  );
+}
+
 function computePinLabelLayout(mappedPlaces, options) {
   const scale = Number(options && options.scale);
   const activeMarkerId = options && options.activeMarkerId !== undefined ? options.activeMarkerId : -1;
+  const region = options && options.region ? options.region : null;
+  const viewport = options && options.viewport ? options.viewport : null;
+  const hasSheet = Boolean(options && options.hasSheet);
 
   if (!Array.isArray(mappedPlaces) || mappedPlaces.length === 0 || !Number.isFinite(scale) || scale < PIN_LABEL_MIN_SCALE) {
     return {};
   }
 
+  const hasExactScreenBounds = Boolean(
+    region &&
+    region.southwest &&
+    region.northeast &&
+    viewport &&
+    viewport.width > 0 &&
+    viewport.height > 0
+  );
+
+  const safeBounds = hasExactScreenBounds
+    ? {
+      minX: SCREEN_EDGE_MARGIN,
+      maxX: viewport.width - SCREEN_EDGE_MARGIN,
+      minY: 96, // Below floating top audience filter & count pill
+      maxY: Math.max(140, viewport.height - (hasSheet ? 250 : 72)) // Above bottom chip strip / sheet card
+    }
+    : null;
+
   const projected = mappedPlaces.map(place => {
-    const pos = projectMercatorPx(place.mapLatitude, place.mapLongitude, scale);
+    const pos = projectToScreenPx(place.mapLatitude, place.mapLongitude, scale, region, viewport);
     return { place, px: pos.x, py: pos.y };
   });
 
-  // 1. Reserve EVERY pin's own hitbox first so no label can ever cover any pin (own or neighbor).
-  const occupiedRects = projected.map(({ place, px, py }) => {
+  // Only consider pins inside or just near the screen when exact bounds are available.
+  const visibleProjected = hasExactScreenBounds
+    ? projected.filter(item =>
+      item.px >= -60 &&
+      item.px <= viewport.width + 60 &&
+      item.py >= -60 &&
+      item.py <= viewport.height + 60
+    )
+    : projected;
+
+  // 1. Reserve EVERY visible pin's hitbox first so no label can ever cover a neighbor's pin.
+  const occupiedRects = visibleProjected.map(({ place, px, py }) => {
     const isSelected = place.markerId === activeMarkerId;
     const halfW = isSelected ? 18 : 14;
     const topH = isSelected ? 36 : 26;
     return {
+      ownerMarkerId: place.markerId,
       x1: px - halfW,
       y1: py - topH,
       x2: px + halfW,
@@ -100,23 +182,24 @@ function computePinLabelLayout(mappedPlaces, options) {
     };
   });
 
-  // 2. Also reserve the active marker's prominent callout bubble above its pin.
-  const activeEntry = projected.find(item => item.place.markerId === activeMarkerId);
+  // 2. Reserve the active marker's bold pill above its pin.
+  const activeEntry = visibleProjected.find(item => item.place.markerId === activeMarkerId);
   if (activeEntry) {
     const calloutSize = estimateLabelSize(`${activeEntry.place.symbol || ""} ${activeEntry.place.name || ""}`);
-    const halfCallout = Math.ceil((calloutSize.width + 16) / 2);
+    const halfCallout = Math.ceil((calloutSize.width + 12) / 2);
     occupiedRects.push({
       x1: activeEntry.px - halfCallout,
-      y1: activeEntry.py - 74,
+      y1: activeEntry.py - 72,
       x2: activeEntry.px + halfCallout,
-      y2: activeEntry.py - 32
+      y2: activeEntry.py - 34
     });
   }
 
-  // 3. Place each unselected pin's label: try RIGHT first, then LEFT; hide if both collide.
+  // 3. Place each unselected pin's pill horizontally level with the pin head:
+  //    try RIGHT first, then LEFT; check BOTH neighbor/pin collisions AND screen edges; hide if neither fits.
   const layout = {};
 
-  for (const { place, px, py } of projected) {
+  for (const { place, px, py } of visibleProjected) {
     if (place.markerId === activeMarkerId) {
       continue;
     }
@@ -128,7 +211,8 @@ function computePinLabelLayout(mappedPlaces, options) {
 
     const { width, height } = estimateLabelSize(content);
     const halfWidth = Math.ceil(width / 2);
-    const y1 = py - 24;
+    // Pill is horizontally centered on the pin head (~14px above pin tip)
+    const y1 = py - 14 - Math.ceil(height / 2);
     const y2 = y1 + height;
 
     const rightRect = {
@@ -138,12 +222,12 @@ function computePinLabelLayout(mappedPlaces, options) {
       y2
     };
 
-    if (!hasCollision(rightRect, occupiedRects)) {
+    if (fitsInsideViewport(rightRect, safeBounds) && !hasCollision(rightRect, occupiedRects, place.markerId)) {
       occupiedRects.push(rightRect);
       layout[place.markerId] = {
         side: "right",
         anchorX: halfWidth + PIN_CLEARANCE_X,
-        anchorY: PIN_CALLOUT_SIDE_ANCHOR_Y,
+        anchorY: PIN_SIDE_ANCHOR_Y,
         content
       };
       continue;
@@ -156,16 +240,16 @@ function computePinLabelLayout(mappedPlaces, options) {
       y2
     };
 
-    if (!hasCollision(leftRect, occupiedRects)) {
+    if (fitsInsideViewport(leftRect, safeBounds) && !hasCollision(leftRect, occupiedRects, place.markerId)) {
       occupiedRects.push(leftRect);
       layout[place.markerId] = {
         side: "left",
         anchorX: -(halfWidth + PIN_CLEARANCE_X),
-        anchorY: PIN_CALLOUT_SIDE_ANCHOR_Y,
+        anchorY: PIN_SIDE_ANCHOR_Y,
         content
       };
     }
-    // Otherwise both left and right collide -> keep hidden until zoomed in further.
+    // Otherwise both sides hit a neighbor, pin, or screen edge -> hide cleanly.
   }
 
   return layout;

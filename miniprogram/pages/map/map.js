@@ -18,10 +18,8 @@ const {
 } = require("../../services/i18n");
 
 const {
-  PIN_LABEL_MIN_SCALE,
   computePinLabelLayout,
-  areLayoutsEqual,
-  withAlphaHex
+  areLayoutsEqual
 } = require("../../services/map-labels");
 
 const MACAU_DEFAULT_CENTER = {
@@ -58,10 +56,11 @@ Page({
     this._animSeq = 0;
     this._isAnimating = false;
     this._labelPlacements = {};
-    this._lastLabelScale = MACAU_DEFAULT_CENTER.scale;
     this._labelAnimTimer = null;
     this._labelAnimSeq = 0;
     this._mapCtx = null;
+    this._region = null;
+    this._viewport = { width: 375, height: 640 };
     this._camera = {
       latitude: MACAU_DEFAULT_CENTER.latitude,
       longitude: MACAU_DEFAULT_CENTER.longitude,
@@ -73,6 +72,15 @@ Page({
         ? wx.getDeviceInfo()
         : wx.getSystemInfoSync();
       this._platform = (info && info.platform) || "";
+      const win = typeof wx.getWindowInfo === "function"
+        ? wx.getWindowInfo()
+        : wx.getSystemInfoSync();
+      if (win && win.windowWidth > 0 && win.windowHeight > 0) {
+        this._viewport = {
+          width: win.windowWidth,
+          height: Math.max(300, win.windowHeight - 56)
+        };
+      }
     } catch (e) {
       this._platform = "";
     }
@@ -105,6 +113,19 @@ Page({
 
   onReady() {
     this._mapCtx = wx.createMapContext("macau-map", this);
+    try {
+      wx.createSelectorQuery()
+        .in(this)
+        .select("#macau-map")
+        .boundingClientRect(rect => {
+          if (rect && rect.width > 0 && rect.height > 0) {
+            this._viewport = { width: rect.width, height: rect.height };
+          }
+        })
+        .exec();
+    } catch (e) {
+      // Fallback to window dimensions already computed in onLoad.
+    }
   },
 
   onUnload() {
@@ -233,7 +254,7 @@ Page({
     this.stopCameraAnimation();
     this.stopLabelAnimation();
     this._labelPlacements = {};
-    this._lastLabelScale = MACAU_DEFAULT_CENTER.scale;
+    this._region = null;
     this._camera = {
       latitude: MACAU_DEFAULT_CENTER.latitude,
       longitude: MACAU_DEFAULT_CENTER.longitude,
@@ -290,7 +311,10 @@ Page({
         return;
       }
 
-      const result = { ...this._camera };
+      const result = {
+        ...this._camera,
+        region: this._region
+      };
       let pending = 0;
       let settled = false;
 
@@ -309,7 +333,7 @@ Page({
         }
       };
 
-      const fallbackTimer = setTimeout(finish, 120);
+      const fallbackTimer = setTimeout(finish, 140);
 
       if (typeof this._mapCtx.getCenterLocation === "function") {
         pending += 1;
@@ -336,6 +360,21 @@ Page({
         });
       }
 
+      if (typeof this._mapCtx.getRegion === "function") {
+        pending += 1;
+        this._mapCtx.getRegion({
+          success: res => {
+            if (res && res.southwest && res.northeast) {
+              result.region = {
+                southwest: res.southwest,
+                northeast: res.northeast
+              };
+            }
+          },
+          complete: doneOne
+        });
+      }
+
       if (pending === 0) {
         finish();
       }
@@ -356,8 +395,8 @@ Page({
     }
 
     if (e.type === "end" && !this._isAnimating) {
-      // Always sync live camera & zoom-dependent pin labels after drag, pinch-zoom,
-      // or double-tap zoom (iOS pinch-zoom may report causedBy as 'gesture', 'scale', or '').
+      // Always sync live camera, exact visible region & screen-edge/collision pin labels
+      // after drag, pinch-zoom, or double-tap zoom.
       const detail = e.detail || {};
       if (detail.centerLocation && typeof detail.centerLocation.latitude === "number" && typeof detail.centerLocation.longitude === "number") {
         this._camera.latitude = detail.centerLocation.latitude;
@@ -365,41 +404,42 @@ Page({
       }
       if (typeof detail.scale === "number" && detail.scale >= 3 && detail.scale <= 20) {
         this._camera.scale = detail.scale;
-        this.syncPinLabelsForScale(detail.scale);
+      }
+      if (detail.region && detail.region.southwest && detail.region.northeast) {
+        this._region = {
+          southwest: detail.region.southwest,
+          northeast: detail.region.northeast
+        };
       }
 
       this.readLiveCamera().then(cam => {
         if (!this._isAnimating) {
-          this._camera = cam;
-          this.syncPinLabelsForScale(cam.scale);
+          this._camera = {
+            latitude: cam.latitude,
+            longitude: cam.longitude,
+            scale: cam.scale
+          };
+          if (cam.region) {
+            this._region = cam.region;
+          }
+          this.syncPinLabels(cam.scale, this._region);
         }
       });
     }
   },
 
-  syncPinLabelsForScale(scale, force) {
+  syncPinLabels(scale, region) {
     if (typeof scale !== "number" || !this.data.mappedPlaces || this.data.mappedPlaces.length === 0) {
       return;
     }
 
-    const hadLabels = Object.keys(this._labelPlacements || {}).length > 0;
-    const willShow = scale >= PIN_LABEL_MIN_SCALE;
-    const scaleDelta = Math.abs(scale - (this._lastLabelScale || 0));
-
-    if (!force && !hadLabels && !willShow) {
-      this._lastLabelScale = scale;
-      return;
-    }
-
-    if (!force && hadLabels && willShow && scaleDelta < 0.35) {
-      return;
-    }
-
-    this._lastLabelScale = scale;
     const activeId = this.data.selectedPlace ? this.data.selectedPlace.markerId : -1;
     const nextLayout = computePinLabelLayout(this.data.mappedPlaces, {
       scale,
-      activeMarkerId: activeId
+      region: region || this._region,
+      viewport: this._viewport,
+      activeMarkerId: activeId,
+      hasSheet: Boolean(this.data.selectedPlace)
     });
 
     if (areLayoutsEqual(this._labelPlacements, nextLayout)) {
@@ -526,7 +566,19 @@ Page({
       } else {
         this._animTimer = null;
         this._isAnimating = false;
-        this.syncPinLabelsForScale(this._camera.scale, true);
+        this.readLiveCamera().then(cam => {
+          if (!this._isAnimating) {
+            this._camera = {
+              latitude: cam.latitude,
+              longitude: cam.longitude,
+              scale: cam.scale
+            };
+            if (cam.region) {
+              this._region = cam.region;
+            }
+            this.syncPinLabels(cam.scale, this._region);
+          }
+        });
       }
     };
 
@@ -553,60 +605,40 @@ Page({
     const labelMap = labelMapOverride !== undefined
       ? labelMapOverride
       : this.toOpacityMap(this._labelPlacements, 1);
-    const isDark = this.data.theme === "dark";
-    const textHex = isDark ? "#EEF3F8" : "#1B2838";
-    const bgHex = isDark ? "#162231" : "#FFFFFF";
-    const borderHex = isDark ? "#2E445D" : "#D6E0EB";
 
     return mappedPlaces.map(place => {
       const isSelected = place.markerId === activeMarkerId;
       const placement = !isSelected ? labelMap[place.markerId] : null;
-      const showSideCallout = Boolean(placement && placement.opacity > 0.02);
+      const showSidePill = Boolean(placement && placement.opacity > 0.02);
 
-      let callout;
+      let customCallout;
+      let calloutText;
+      let calloutOpacity;
+
       if (isSelected) {
-        callout = {
-          content: `${place.symbol} ${place.name}`,
-          color: "#FFFFFF",
-          fontSize: 12,
-          borderRadius: 14,
-          bgColor: "#1E4D7B",
-          padding: 7,
+        customCallout = {
           display: "ALWAYS",
           anchorX: 0,
-          anchorY: 0,
-          borderWidth: 1,
-          borderColor: "#1E4D7B"
+          anchorY: -4
         };
-      } else if (showSideCallout) {
-        const op = placement.opacity;
-        callout = {
-          content: placement.content,
-          color: withAlphaHex(textHex, op),
-          fontSize: 11,
-          borderRadius: 12,
-          bgColor: withAlphaHex(bgHex, op * 0.95),
-          padding: 5,
+        calloutText = `${place.symbol} ${place.name}`;
+        calloutOpacity = 1;
+      } else if (showSidePill) {
+        customCallout = {
           display: "ALWAYS",
           anchorX: placement.anchorX,
-          anchorY: placement.anchorY,
-          borderWidth: 1,
-          borderColor: withAlphaHex(borderHex, op * 0.9)
+          anchorY: placement.anchorY
         };
+        calloutText = placement.content;
+        calloutOpacity = Number(placement.opacity.toFixed(2));
       } else {
-        callout = {
-          content: `${place.symbol} ${place.name}`,
-          color: "#1B2838",
-          fontSize: 12,
-          borderRadius: 14,
-          bgColor: "#FFFFFF",
-          padding: 7,
+        customCallout = {
           display: "BYCLICK",
           anchorX: 0,
-          anchorY: 0,
-          borderWidth: 1,
-          borderColor: "#D6E0EB"
+          anchorY: -4
         };
+        calloutText = `${place.symbol} ${place.name}`;
+        calloutOpacity = 0;
       }
 
       return {
@@ -616,7 +648,10 @@ Page({
         title: place.name,
         width: isSelected ? 34 : 24,
         height: isSelected ? 34 : 24,
-        callout
+        isSelected,
+        calloutText,
+        calloutOpacity,
+        customCallout
       };
     });
   },
@@ -628,7 +663,10 @@ Page({
 
     const nextLayout = computePinLabelLayout(this.data.mappedPlaces, {
       scale: this._camera.scale,
-      activeMarkerId: -1
+      region: this._region,
+      viewport: this._viewport,
+      activeMarkerId: -1,
+      hasSheet: false
     });
     this.setData({
       selectedPlace: null,

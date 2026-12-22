@@ -15,6 +15,53 @@ page {
   height: calc(100vh - 104rpx - env(safe-area-inset-bottom));
 }
 
+/* Tail-less Bold Pin Pills (customCallout) */
+
+.map-pin-pill {
+  padding: 8rpx 18rpx;
+  border-radius: 28rpx;
+  background-color: rgba(255, 255, 255, 0.96);
+  border: 2rpx solid #D6E0EB;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.map-pin-pill-text {
+  font-size: 22rpx;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #1B2838;
+  white-space: nowrap;
+}
+
+.map-pin-pill-dark {
+  background-color: rgba(22, 34, 49, 0.96);
+  border-color: #2E445D;
+}
+
+.map-pin-pill-dark .map-pin-pill-text {
+  color: #EEF3F8;
+}
+
+.map-pin-pill-active {
+  padding: 10rpx 22rpx;
+  border-radius: 30rpx;
+  background-color: #1E4D7B;
+  border-color: #1E4D7B;
+}
+
+.map-pin-pill-active .map-pin-pill-text {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.map-pin-pill-dark.map-pin-pill-active {
+  background-color: #3B82C4;
+  border-color: #3B82C4;
+}
+
 /* Floating Top Bar */
 
 .floating-top {
