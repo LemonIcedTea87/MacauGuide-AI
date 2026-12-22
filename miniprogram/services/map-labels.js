@@ -3,7 +3,7 @@
 // for WeChat Mini Program <map> customCallout pills.
 
 const PIN_LABEL_MIN_SCALE = 14;
-const PIN_CLEARANCE_X = 18; // Pin radius (12px) + 6px tap gap so label never covers the pin
+const PIN_CLEARANCE_X = 13; // Snug clearance right outside the 12px pin radius without covering pin
 const PIN_SIDE_ANCHOR_Y = 26; // Aligns tail-less customCallout pill horizontally level with pin head
 const COLLISION_PAD = 6;
 const SCREEN_EDGE_MARGIN = 10;
@@ -78,14 +78,16 @@ function formatPinLabelText(name, maxUnits = 16) {
 }
 
 function estimateLabelSize(text) {
-  // Generous bounds for bold 22rpx (~11-12px) text + 8rpx 18rpx padding + 2rpx border
-  // so adjacent pills never touch or overlap on iOS/Android.
-  let textWidth = 0;
+  // visualWidth matches rendered bold 22rpx pill closely for snug anchorX placement;
+  // collisionWidth adds a small safety buffer so neighboring pills never touch.
+  let visualTextW = 0;
   for (const ch of String(text || "")) {
-    textWidth += /[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/.test(ch) ? 13.5 : 7.5;
+    visualTextW += /[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/.test(ch) ? 11.4 : 6.4;
   }
+  const visualWidth = Math.ceil(visualTextW + 18);
   return {
-    width: Math.ceil(textWidth + 22),
+    visualWidth,
+    width: visualWidth + 8,
     height: 28
   };
 }
@@ -209,8 +211,8 @@ function computePinLabelLayout(mappedPlaces, options) {
       continue;
     }
 
-    const { width, height } = estimateLabelSize(content);
-    const halfWidth = Math.ceil(width / 2);
+    const { visualWidth, width, height } = estimateLabelSize(content);
+    const halfVisualWidth = Math.ceil(visualWidth / 2);
     // Pill is horizontally centered on the pin head (~14px above pin tip)
     const y1 = py - 14 - Math.ceil(height / 2);
     const y2 = y1 + height;
@@ -226,7 +228,7 @@ function computePinLabelLayout(mappedPlaces, options) {
       occupiedRects.push(rightRect);
       layout[place.markerId] = {
         side: "right",
-        anchorX: halfWidth + PIN_CLEARANCE_X,
+        anchorX: halfVisualWidth + PIN_CLEARANCE_X,
         anchorY: PIN_SIDE_ANCHOR_Y,
         content
       };
@@ -244,7 +246,7 @@ function computePinLabelLayout(mappedPlaces, options) {
       occupiedRects.push(leftRect);
       layout[place.markerId] = {
         side: "left",
-        anchorX: -(halfWidth + PIN_CLEARANCE_X),
+        anchorX: -(halfVisualWidth + PIN_CLEARANCE_X),
         anchorY: PIN_SIDE_ANCHOR_Y,
         content
       };

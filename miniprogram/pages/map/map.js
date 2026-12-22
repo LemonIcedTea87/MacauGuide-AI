@@ -58,6 +58,7 @@ Page({
     this._labelPlacements = {};
     this._labelAnimTimer = null;
     this._labelAnimSeq = 0;
+    this._regionSyncTimers = [];
     this._mapCtx = null;
     this._region = null;
     this._viewport = { width: 375, height: 640 };
@@ -131,6 +132,7 @@ Page({
   onUnload() {
     this.stopCameraAnimation();
     this.stopLabelAnimation();
+    this.clearRegionSyncTimers();
   },
 
   onShow() {
@@ -253,6 +255,7 @@ Page({
 
     this.stopCameraAnimation();
     this.stopLabelAnimation();
+    this.clearRegionSyncTimers();
     this._labelPlacements = {};
     this._region = null;
     this._camera = {
@@ -291,6 +294,55 @@ Page({
     if (this._labelAnimTimer) {
       clearTimeout(this._labelAnimTimer);
       this._labelAnimTimer = null;
+    }
+  },
+
+  clearRegionSyncTimers() {
+    if (Array.isArray(this._regionSyncTimers)) {
+      for (let i = 0; i < this._regionSyncTimers.length; i += 1) {
+        clearTimeout(this._regionSyncTimers[i]);
+      }
+    }
+    this._regionSyncTimers = [];
+  },
+
+  runLiveRegionCheck() {
+    if (this._isAnimating) {
+      return;
+    }
+    this.readLiveCamera().then(cam => {
+      if (this._isAnimating) {
+        return;
+      }
+      this._camera = {
+        latitude: cam.latitude,
+        longitude: cam.longitude,
+        scale: cam.scale
+      };
+      if (cam.region) {
+        this._region = cam.region;
+      }
+      this.syncPinLabels(cam.scale, this._region);
+    });
+  },
+
+  scheduleRegionSync(immediate) {
+    this.clearRegionSyncTimers();
+
+    if (immediate) {
+      this.runLiveRegionCheck();
+    }
+    // Follow-up checks catch iOS/Android pinch-zoom inertia settle where
+    // getScale()/getRegion() at t=0ms still reflects the pre-settle zoom.
+    this._regionSyncTimers = [
+      setTimeout(() => this.runLiveRegionCheck(), 180),
+      setTimeout(() => this.runLiveRegionCheck(), 460)
+    ];
+  },
+
+  onMapTouchEnd() {
+    if (!this._isAnimating) {
+      this.scheduleRegionSync(false);
     }
   },
 
@@ -333,7 +385,7 @@ Page({
         }
       };
 
-      const fallbackTimer = setTimeout(finish, 140);
+      const fallbackTimer = setTimeout(finish, 450);
 
       if (typeof this._mapCtx.getCenterLocation === "function") {
         pending += 1;
@@ -382,22 +434,29 @@ Page({
   },
 
   onRegionChange(e) {
-    const causedBy = e && e.causedBy;
+    const detail = (e && e.detail) || {};
+    const evType = (e && e.type === "regionchange" && detail.type) || (e && e.type) || detail.type || "";
+    const causedBy = (e && e.causedBy) || detail.causedBy || "";
 
-    if (e.type === "begin") {
+    if (evType === "begin") {
       // Stop JS glide/fade on any user gesture (drag, scale, gesture, etc.),
       // but ignore our own programmatic setData updates.
       if (causedBy !== "update") {
         this.stopCameraAnimation();
         this.stopLabelAnimation();
+        this.clearRegionSyncTimers();
+        // Safety fallback in case iOS pinch-zoom omits the matching 'end' event.
+        this._regionSyncTimers = [
+          setTimeout(() => this.runLiveRegionCheck(), 650),
+          setTimeout(() => this.runLiveRegionCheck(), 1100)
+        ];
       }
       return;
     }
 
-    if (e.type === "end" && !this._isAnimating) {
+    if (evType === "end" && !this._isAnimating) {
       // Always sync live camera, exact visible region & screen-edge/collision pin labels
-      // after drag, pinch-zoom, or double-tap zoom.
-      const detail = e.detail || {};
+      // after drag, pinch-zoom, or double-tap zoom (plus delayed settle checks).
       if (detail.centerLocation && typeof detail.centerLocation.latitude === "number" && typeof detail.centerLocation.longitude === "number") {
         this._camera.latitude = detail.centerLocation.latitude;
         this._camera.longitude = detail.centerLocation.longitude;
@@ -412,19 +471,7 @@ Page({
         };
       }
 
-      this.readLiveCamera().then(cam => {
-        if (!this._isAnimating) {
-          this._camera = {
-            latitude: cam.latitude,
-            longitude: cam.longitude,
-            scale: cam.scale
-          };
-          if (cam.region) {
-            this._region = cam.region;
-          }
-          this.syncPinLabels(cam.scale, this._region);
-        }
-      });
+      this.scheduleRegionSync(true);
     }
   },
 

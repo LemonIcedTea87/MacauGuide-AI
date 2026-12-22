@@ -10,6 +10,7 @@
     markers="{{markers}}"
     show-location
     bindtap="onMapTap"
+    bindtouchend="onMapTouchEnd"
     bindregionchange="onRegionChange"
     bindmarkertap="onMarkerTap"
     bindcallouttap="onCalloutTap"
