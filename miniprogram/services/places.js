@@ -266,6 +266,56 @@ function formatFieldSourceRow(row, lang) {
   };
 }
 
+const NON_OFFICIAL_WEBSITE_HOSTS = [
+  "openstreetmap.org",
+  "webmap.gis.gov.mo",
+  "wikimedia.org",
+  "wikipedia.org"
+];
+
+const GENERAL_PORTAL_HOSTS = [
+  "macaotourism.gov.mo"
+];
+
+function extractOfficialWebsite(fieldSources) {
+  if (!Array.isArray(fieldSources) || fieldSources.length === 0) {
+    return null;
+  }
+
+  let best = null;
+  let bestRank = -1;
+
+  for (const item of fieldSources) {
+    const rawUrl = item && typeof item.evidenceUrl === "string" ? item.evidenceUrl.trim() : "";
+    if (!rawUrl || !/^https?:\/\//i.test(rawUrl)) {
+      continue;
+    }
+
+    const lower = rawUrl.toLowerCase();
+    if (NON_OFFICIAL_WEBSITE_HOSTS.some(host => lower.includes(host))) {
+      continue;
+    }
+
+    let rank = 3; // Venue-specific / department official site (highest priority)
+    if (lower.includes("iam.gov.mo")) {
+      rank = 2; // Municipal Affairs Bureau (prefer csraem.gov.mo / wh.mo if also present)
+    } else if (GENERAL_PORTAL_HOSTS.some(host => lower.includes(host))) {
+      rank = 1; // Macao Government Tourism Office fallback portal
+    }
+
+    if (rank > bestRank) {
+      bestRank = rank;
+      best = {
+        url: rawUrl,
+        displayUrl: rawUrl.replace(/^https?:\/\//i, "").replace(/\/$/, ""),
+        sourceName: (item && (item.sourceName || item.publisher)) || ""
+      };
+    }
+  }
+
+  return best;
+}
+
 function normalizePlaceDetail(raw, options) {
   const lang = normalizeLang((options && options.lang) || getCurrentLang());
   const base = normalizePlaceSummary(raw, { ...(options || {}), lang });
@@ -278,6 +328,7 @@ function normalizePlaceDetail(raw, options) {
   const fieldSources = Array.isArray(raw.fieldSources)
     ? raw.fieldSources.map(row => formatFieldSourceRow(row, lang))
     : [];
+  const officialWebsite = extractOfficialWebsite(raw.fieldSources);
 
   return {
     ...base,
@@ -285,6 +336,7 @@ function normalizePlaceDetail(raw, options) {
     namePt: raw.namePt || "",
     nameEn: raw.nameEn || "",
     address: raw.address || "",
+    officialWebsite,
     latitude: raw.latitude !== undefined ? raw.latitude : null,
     longitude: raw.longitude !== undefined ? raw.longitude : null,
     coordinateSystem: raw.coordinateSystem || null,
@@ -688,6 +740,7 @@ async function submitPlaceReport(params) {
 module.exports = {
   askAiAssistant,
   buildDistrictOptions,
+  extractOfficialWebsite,
   fetchPlaceDetail,
   fetchPlaces,
   filterDemoPlaces,

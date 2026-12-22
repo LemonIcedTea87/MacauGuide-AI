@@ -7,6 +7,7 @@ const { buildQueryString, buildUrl, requestJson } = require("../miniprogram/serv
 const {
   askAiAssistant,
   buildDistrictOptions,
+  extractOfficialWebsite,
   fetchPlaceDetail,
   fetchPlaces,
   resetCatalogState,
@@ -282,6 +283,16 @@ test("fetchPlaceDetail normalizes live detail with opening hours, facilities, an
   assert.equal(detail.place.facilities[1].availabilityLabel, "未知／待核實");
   assert.equal(detail.place.fieldSources[0].fieldLabel, "開放時間");
   assert.equal(detail.place.fieldSources[0].checkedDate, "2026-12-20");
+  assert.equal(detail.place.officialWebsite.url, "https://example.gov.mo/library");
+
+  // Venue-specific official website outranks general tourism portal and ignores OSM/DSCC map URLs.
+  const ranked = extractOfficialWebsite([
+    { sourceName: "OpenStreetMap", evidenceUrl: "https://www.openstreetmap.org/" },
+    { sourceName: "澳門旅遊局", evidenceUrl: "https://www.macaotourism.gov.mo/" },
+    { sourceName: "澳門倫敦人官網", evidenceUrl: "https://hk.londonermacao.com/" }
+  ]);
+  assert.equal(ranked.url, "https://hk.londonermacao.com/");
+  assert.equal(extractOfficialWebsite([{ evidenceUrl: "https://www.openstreetmap.org/" }]), null);
 });
 
 test("fetchPlaceDetail handles demo hint and buildDistrictOptions deduplicates districts", async () => {

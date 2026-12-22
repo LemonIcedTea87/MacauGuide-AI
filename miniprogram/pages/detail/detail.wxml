@@ -162,6 +162,18 @@
         <text class="info-block-value">{{place.address || t.notProvided}}</text>
       </view>
 
+      <!-- Official Website (when available) -->
+      <view wx:if="{{place.officialWebsite}}" class="info-block">
+        <view class="info-row-head">
+          <text class="info-label">{{t.labelWebsite}}</text>
+          <view class="copy-pill" bindtap="onCopyOfficialWebsite">
+            <text>{{t.copyWebsite}}</text>
+          </view>
+        </view>
+        <text class="website-link" bindtap="onCopyOfficialWebsite">{{place.officialWebsite.url}}</text>
+        <text wx:if="{{place.officialWebsite.sourceName}}" class="website-source">{{place.officialWebsite.sourceName}}</text>
+      </view>
+
       <!-- Today's Hours + Collapsible Full Week -->
       <view class="info-block">
         <view class="info-row-head">

@@ -503,6 +503,20 @@ page {
   padding-bottom: 0;
 }
 
+.website-link {
+  color: #1E4D7B;
+  font-size: 24rpx;
+  font-weight: 600;
+  line-height: 1.5;
+  word-break: break-all;
+}
+
+.website-source {
+  color: #7D8D9E;
+  font-size: 20rpx;
+  line-height: 1.4;
+}
+
 .mini-map-card {
   margin-top: 8rpx;
   border-radius: 18rpx;
@@ -1111,6 +1125,14 @@ page {
 .theme-dark .report-entry-arrow {
   background: #1C3550;
   color: #7AB8F5;
+}
+
+.theme-dark .website-link {
+  color: #7AB8F5;
+}
+
+.theme-dark .website-source {
+  color: #8EA3B8;
 }
 
 .theme-dark .today-hours-box,

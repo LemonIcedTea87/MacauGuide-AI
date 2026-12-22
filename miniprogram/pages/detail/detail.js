@@ -265,6 +265,24 @@ Page({
     });
   },
 
+  onCopyOfficialWebsite() {
+    const url = this.data.place && this.data.place.officialWebsite && this.data.place.officialWebsite.url;
+    if (!url) {
+      return;
+    }
+
+    const copiedTitle = this.data.t.toastCopiedWebsite;
+    wx.setClipboardData({
+      data: url,
+      success() {
+        wx.showToast({
+          title: copiedTitle,
+          icon: "none"
+        });
+      }
+    });
+  },
+
   onCopySourceUrl(e) {
     const url = e.currentTarget.dataset.url;
     if (!url) {
