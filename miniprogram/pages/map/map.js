@@ -344,18 +344,20 @@ Page({
 
   onRegionChange(e) {
     const causedBy = e && e.causedBy;
-    const isUserGesture = causedBy === "drag" || causedBy === "scale";
-    if (!isUserGesture) {
-      return;
-    }
 
     if (e.type === "begin") {
-      this.stopCameraAnimation();
-      this.stopLabelAnimation();
+      // Stop JS glide/fade on any user gesture (drag, scale, gesture, etc.),
+      // but ignore our own programmatic setData updates.
+      if (causedBy !== "update") {
+        this.stopCameraAnimation();
+        this.stopLabelAnimation();
+      }
       return;
     }
 
     if (e.type === "end" && !this._isAnimating) {
+      // Always sync live camera & zoom-dependent pin labels after drag, pinch-zoom,
+      // or double-tap zoom (iOS pinch-zoom may report causedBy as 'gesture', 'scale', or '').
       const detail = e.detail || {};
       if (detail.centerLocation && typeof detail.centerLocation.latitude === "number" && typeof detail.centerLocation.longitude === "number") {
         this._camera.latitude = detail.centerLocation.latitude;
@@ -558,45 +560,64 @@ Page({
 
     return mappedPlaces.map(place => {
       const isSelected = place.markerId === activeMarkerId;
-      const marker = {
+      const placement = !isSelected ? labelMap[place.markerId] : null;
+      const showSideCallout = Boolean(placement && placement.opacity > 0.02);
+
+      let callout;
+      if (isSelected) {
+        callout = {
+          content: `${place.symbol} ${place.name}`,
+          color: "#FFFFFF",
+          fontSize: 12,
+          borderRadius: 14,
+          bgColor: "#1E4D7B",
+          padding: 7,
+          display: "ALWAYS",
+          anchorX: 0,
+          anchorY: 0,
+          borderWidth: 1,
+          borderColor: "#1E4D7B"
+        };
+      } else if (showSideCallout) {
+        const op = placement.opacity;
+        callout = {
+          content: placement.content,
+          color: withAlphaHex(textHex, op),
+          fontSize: 11,
+          borderRadius: 12,
+          bgColor: withAlphaHex(bgHex, op * 0.95),
+          padding: 5,
+          display: "ALWAYS",
+          anchorX: placement.anchorX,
+          anchorY: placement.anchorY,
+          borderWidth: 1,
+          borderColor: withAlphaHex(borderHex, op * 0.9)
+        };
+      } else {
+        callout = {
+          content: `${place.symbol} ${place.name}`,
+          color: "#1B2838",
+          fontSize: 12,
+          borderRadius: 14,
+          bgColor: "#FFFFFF",
+          padding: 7,
+          display: "BYCLICK",
+          anchorX: 0,
+          anchorY: 0,
+          borderWidth: 1,
+          borderColor: "#D6E0EB"
+        };
+      }
+
+      return {
         id: place.markerId,
         latitude: place.mapLatitude,
         longitude: place.mapLongitude,
         title: place.name,
         width: isSelected ? 34 : 24,
         height: isSelected ? 34 : 24,
-        callout: {
-          content: `${place.symbol} ${place.name}`,
-          color: isSelected ? "#FFFFFF" : "#1B2838",
-          fontSize: 12,
-          borderRadius: 14,
-          bgColor: isSelected ? "#1E4D7B" : "#FFFFFF",
-          padding: 7,
-          display: isSelected ? "ALWAYS" : "BYCLICK",
-          borderWidth: 1,
-          borderColor: isSelected ? "#1E4D7B" : "#D6E0EB"
-        }
+        callout
       };
-
-      const placement = !isSelected ? labelMap[place.markerId] : null;
-      if (placement && placement.opacity > 0.02) {
-        const op = placement.opacity;
-        marker.label = {
-          content: placement.content,
-          color: withAlphaHex(textHex, op),
-          fontSize: 11,
-          anchorX: placement.anchorX,
-          anchorY: placement.anchorY,
-          borderRadius: 10,
-          bgColor: withAlphaHex(bgHex, op * 0.94),
-          borderWidth: 1,
-          borderColor: withAlphaHex(borderHex, op * 0.9),
-          padding: 4,
-          textAlign: placement.side === "left" ? "right" : "left"
-        };
-      }
-
-      return marker;
     });
   },
 

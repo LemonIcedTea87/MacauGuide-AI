@@ -741,12 +741,12 @@ test("map-labels resolves collisions by flipping right/left and hiding crowded l
   assert.deepEqual(computePinLabelLayout(crowded, { scale: 12, activeMarkerId: -1 }), {});
 
   const at15 = computePinLabelLayout(crowded, { scale: 15, activeMarkerId: -1 });
-  // #1's right side hits #3's pin -> flips cleanly to LEFT with negative anchorX clearing pin radius!
+  // #1's right side hits #3's pin -> flips cleanly to LEFT with negative center-offset anchorX clearing pin!
   assert.equal(at15[1].side, "left");
-  assert.ok(at15[1].anchorX < -30);
-  // #2's right side is clear -> stays on RIGHT clearing pin radius (18px)!
+  assert.ok(at15[1].anchorX < -40);
+  // #2's right side is clear -> stays on RIGHT with positive center-offset anchorX clearing pin!
   assert.equal(at15[2].side, "right");
-  assert.equal(at15[2].anchorX, 18);
+  assert.ok(at15[2].anchorX > 40);
   // #3 is sandwiched between #1 and #2 -> cleanly hidden!
   assert.equal(at15[3], undefined);
 

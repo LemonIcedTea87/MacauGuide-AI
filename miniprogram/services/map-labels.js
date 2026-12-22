@@ -3,7 +3,7 @@
 
 const PIN_LABEL_MIN_SCALE = 14;
 const PIN_CLEARANCE_X = 18; // Pin radius (12px) + 6px tap gap so label never covers the pin
-const PIN_LABEL_ANCHOR_Y = -22;
+const PIN_CALLOUT_SIDE_ANCHOR_Y = 22; // Shifts callout down from above-pin to beside pin head
 const COLLISION_PAD = 4;
 
 function projectMercatorPx(lat, lng, scale) {
@@ -127,7 +127,8 @@ function computePinLabelLayout(mappedPlaces, options) {
     }
 
     const { width, height } = estimateLabelSize(content);
-    const y1 = py + PIN_LABEL_ANCHOR_Y;
+    const halfWidth = Math.ceil(width / 2);
+    const y1 = py - 24;
     const y2 = y1 + height;
 
     const rightRect = {
@@ -141,16 +142,15 @@ function computePinLabelLayout(mappedPlaces, options) {
       occupiedRects.push(rightRect);
       layout[place.markerId] = {
         side: "right",
-        anchorX: PIN_CLEARANCE_X,
-        anchorY: PIN_LABEL_ANCHOR_Y,
+        anchorX: halfWidth + PIN_CLEARANCE_X,
+        anchorY: PIN_CALLOUT_SIDE_ANCHOR_Y,
         content
       };
       continue;
     }
 
-    const leftAnchorX = -Math.round(width + PIN_CLEARANCE_X);
     const leftRect = {
-      x1: px + leftAnchorX,
+      x1: px - PIN_CLEARANCE_X - width,
       y1,
       x2: px - PIN_CLEARANCE_X,
       y2
@@ -160,8 +160,8 @@ function computePinLabelLayout(mappedPlaces, options) {
       occupiedRects.push(leftRect);
       layout[place.markerId] = {
         side: "left",
-        anchorX: leftAnchorX,
-        anchorY: PIN_LABEL_ANCHOR_Y,
+        anchorX: -(halfWidth + PIN_CLEARANCE_X),
+        anchorY: PIN_CALLOUT_SIDE_ANCHOR_Y,
         content
       };
     }
