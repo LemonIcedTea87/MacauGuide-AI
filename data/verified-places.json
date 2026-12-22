@@ -6153,8 +6153,8 @@
       "addressZh": "澳門氹仔偉龍馬路",
       "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Macau_International_Airport_%2850961888098%29.jpg/960px-Macau_International_Airport_%2850961888098%29.jpg",
       "imageCredit": "Wikimedia Commons (CC BY-SA 2.0)",
-      "latitude": 22.14944,
-      "longitude": 113.59167,
+      "latitude": 22.15744,
+      "longitude": 113.57434,
       "coordinateSystem": "WGS84",
       "dataStatus": "verified",
       "publicationStatus": "published",
@@ -6241,7 +6241,7 @@
           "evidenceUrl": "https://www.openstreetmap.org/",
           "verificationStatus": "verified",
           "checkedAt": "2026-12-22T02:30:00Z",
-          "notes": "WGS84 座標 22.14944, 113.59167（參考澳門網上地圖地理分類核對）。"
+          "notes": "WGS84 座標 22.15744, 113.57434（澳門國際機場客運大樓入口，依 OpenStreetMap 核對）。"
         },
         {
           "fieldKey": "name_zh",
