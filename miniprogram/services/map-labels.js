@@ -225,158 +225,34 @@ function fitsInsideViewport(rect, bounds) {
   );
 }
 
-function buildActiveCalloutCandidates(px, py, pillWidth, pillHeight) {
-  const halfW = Math.ceil(pillWidth / 2);
-  const sideGapX = 20; // Selected marker half-width (17px) + 3px clearance
-  return [
-    {
-      side: "top",
-      anchorX: 0,
-      anchorY: -4,
-      rect: {
-        x1: px - halfW,
-        y1: py - 34 - 4 - pillHeight,
-        x2: px + halfW,
-        y2: py - 38
-      }
-    },
-    {
-      side: "right",
-      anchorX: halfW + sideGapX,
-      anchorY: 25,
-      rect: {
-        x1: px + sideGapX,
-        y1: py - 34 + 25 - pillHeight,
-        x2: px + sideGapX + pillWidth,
-        y2: py - 34 + 25
-      }
-    },
-    {
-      side: "left",
-      anchorX: -(halfW + sideGapX),
-      anchorY: 25,
-      rect: {
-        x1: px - sideGapX - pillWidth,
-        y1: py - 34 + 25 - pillHeight,
-        x2: px - sideGapX,
-        y2: py - 34 + 25
-      }
-    },
-    {
-      side: "bottom",
-      anchorX: 0,
-      anchorY: 66,
-      rect: {
-        x1: px - halfW,
-        y1: py + 4,
-        x2: px + halfW,
-        y2: py + 4 + pillHeight
-      }
-    }
-  ];
-}
-
 function computeActiveCalloutPlacement(mappedPlaces, activePlace, options) {
-  const calloutText = `${activePlace.symbol || ""} ${activePlace.name || ""}`.trim();
+  const calloutText = `${activePlace && activePlace.symbol ? `${activePlace.symbol} ` : ""}${activePlace && activePlace.name ? activePlace.name : ""}`.trim();
   const { pillWidth, height } = estimateLabelSize(calloutText, true);
-  const fallback = {
+  const halfW = Math.ceil(pillWidth / 2);
+  let rect = null;
+
+  if (activePlace && typeof activePlace.mapLatitude === "number" && typeof activePlace.mapLongitude === "number") {
+    const opts = options || {};
+    const scale = typeof opts.scale === "number" ? opts.scale : 15;
+    const region = opts.region || null;
+    const viewport = opts.viewport || null;
+    const activePos = projectToScreenPx(activePlace.mapLatitude, activePlace.mapLongitude, scale, region, viewport);
+    rect = {
+      x1: activePos.x - halfW,
+      y1: activePos.y - 34 - 4 - height,
+      x2: activePos.x + halfW,
+      y2: activePos.y - 38
+    };
+  }
+
+  return {
     side: "top",
     anchorX: 0,
     anchorY: -4,
     width: pillWidth,
     text: calloutText,
-    rect: null
+    rect
   };
-
-  if (!Array.isArray(mappedPlaces) || mappedPlaces.length === 0 || !activePlace) {
-    return fallback;
-  }
-
-  const opts = options || {};
-  const scale = typeof opts.scale === "number" ? opts.scale : 15;
-  const region = opts.region || null;
-  const viewport = opts.viewport || null;
-  const hasSheet = opts.hasSheet !== false;
-
-  const hasExactScreenBounds = Boolean(
-    region && region.southwest && region.northeast && viewport && viewport.width > 0 && viewport.height > 0
-  );
-  const bounds = hasExactScreenBounds
-    ? {
-      minX: SCREEN_EDGE_EXIT,
-      maxX: viewport.width - SCREEN_EDGE_EXIT,
-      minY: 92,
-      maxY: Math.max(140, viewport.height - (hasSheet ? 250 : 72))
-    }
-    : null;
-
-  const activePos = projectToScreenPx(activePlace.mapLatitude, activePlace.mapLongitude, scale, region, viewport);
-  const otherPinRects = [];
-  for (let i = 0; i < mappedPlaces.length; i += 1) {
-    const p = mappedPlaces[i];
-    if (p.markerId === activePlace.markerId) {
-      continue;
-    }
-    const pos = projectToScreenPx(p.mapLatitude, p.mapLongitude, scale, region, viewport);
-    if (
-      hasExactScreenBounds &&
-      (pos.x < -60 || pos.x > viewport.width + 60 || pos.y < -60 || pos.y > viewport.height + 60)
-    ) {
-      continue;
-    }
-    otherPinRects.push({
-      isPin: true,
-      ownerMarkerId: p.markerId,
-      x1: pos.x - 14,
-      y1: pos.y - 30,
-      x2: pos.x + 14,
-      y2: pos.y + 2
-    });
-  }
-
-  const candidates = buildActiveCalloutCandidates(activePos.x, activePos.y, pillWidth, height);
-  let best = null;
-  let bestScore = Infinity;
-
-  for (let i = 0; i < candidates.length; i += 1) {
-    const c = candidates[i];
-    const inBounds = fitsInsideViewport(c.rect, bounds);
-    let overlaps = 0;
-    for (let j = 0; j < otherPinRects.length; j += 1) {
-      if (rectsOverlap(c.rect, otherPinRects[j], 3)) {
-        overlaps += 1;
-      }
-    }
-
-    if (inBounds && overlaps === 0) {
-      return {
-        side: c.side,
-        anchorX: c.anchorX,
-        anchorY: c.anchorY,
-        width: pillWidth,
-        text: calloutText,
-        rect: c.rect
-      };
-    }
-
-    // Score prefers in-bounds first, then fewest pin overlaps, then TOP > RIGHT > LEFT > BOTTOM.
-    const score = (inBounds ? 0 : 100) + overlaps * 10 + i * 0.1;
-    if (score < bestScore) {
-      bestScore = score;
-      best = c;
-    }
-  }
-
-  return best
-    ? {
-      side: best.side,
-      anchorX: best.anchorX,
-      anchorY: best.anchorY,
-      width: pillWidth,
-      text: calloutText,
-      rect: best.rect
-    }
-    : fallback;
 }
 
 function computePinLabelLayout(mappedPlaces, options) {
@@ -572,6 +448,25 @@ function withAlphaHex(hex6, alpha01) {
   return `${hex6}${alphaHex.toUpperCase()}`;
 }
 
+function interpolateHexColor(hexA, hexB, t01) {
+  const t = Math.max(0, Math.min(1, Number(t01) || 0));
+  const parse = hex => {
+    const clean = String(hex || "#000000").replace("#", "");
+    return [
+      parseInt(clean.slice(0, 2), 16) || 0,
+      parseInt(clean.slice(2, 4), 16) || 0,
+      parseInt(clean.slice(4, 6), 16) || 0
+    ];
+  };
+  const [r1, g1, b1] = parse(hexA);
+  const [r2, g2, b2] = parse(hexB);
+  const toHex = n => {
+    const v = Math.max(0, Math.min(255, Math.round(n)));
+    return v < 16 ? `0${v.toString(16)}` : v.toString(16);
+  };
+  return `#${toHex(r1 + (r2 - r1) * t)}${toHex(g1 + (g2 - g1) * t)}${toHex(b1 + (b2 - b1) * t)}`.toUpperCase();
+}
+
 function calibrateScaleModel(knownPropScale, region, viewportWidth, rawScale) {
   if (typeof knownPropScale !== "number" || knownPropScale < 3 || knownPropScale > 20) {
     return null;
@@ -645,6 +540,7 @@ module.exports = {
   areLayoutsEqual,
   formatPinLabelText,
   withAlphaHex,
+  interpolateHexColor,
   calibrateScaleModel,
   derivePropScale
 };

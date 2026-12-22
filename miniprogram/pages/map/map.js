@@ -20,9 +20,9 @@ const {
 const {
   computePinLabelLayout,
   computeActiveCalloutPlacement,
-  estimateRegionForCenter,
   estimateLabelSize,
   areLayoutsEqual,
+  interpolateHexColor,
   calibrateScaleModel,
   derivePropScale
 } = require("../../services/map-labels");
@@ -79,6 +79,10 @@ Page({
     this._labelFadeDirty = false;
     this._labelAnimTimer = null;
     this._labelAnimSeq = 0;
+    this._morphAnimTimer = null;
+    this._morphAnimSeq = 0;
+    this._morphingMarkerIds = {};
+    this._activeMorphTargets = [];
     this._regionSyncTimers = [];
     this._devtoolsZoomWatcher = null;
     this._mapCtx = null;
@@ -174,6 +178,7 @@ Page({
   onUnload() {
     this.stopCameraAnimation();
     this.stopLabelAnimation();
+    this.stopMarkerMorph();
     this.clearRegionSyncTimers();
     this.clearBlankTapTimer();
     this.clearGestureGuard();
@@ -324,6 +329,7 @@ Page({
 
     this.stopCameraAnimation();
     this.stopLabelAnimation();
+    this.stopMarkerMorph();
     this.clearRegionSyncTimers();
     this._labelPlacements = {};
     this._targetLabelPlacements = {};
@@ -381,6 +387,189 @@ Page({
       this._labelAnimTimer = null;
       this._targetLabelPlacements = this._labelPlacements || {};
     }
+  },
+
+  stopMarkerMorph() {
+    this._morphAnimSeq = (this._morphAnimSeq || 0) + 1;
+    if (this._morphAnimTimer) {
+      clearTimeout(this._morphAnimTimer);
+      this._morphAnimTimer = null;
+    }
+    this._morphingMarkerIds = {};
+  },
+
+  getPillPalette() {
+    if (this.data.theme === "dark") {
+      return {
+        idleBg: "#162231",
+        idleBorder: "#2E445D",
+        idleText: "#EEF3F8",
+        activeBg: "#3B82C4",
+        activeBorder: "#3B82C4",
+        activeText: "#FFFFFF"
+      };
+    }
+    return {
+      idleBg: "#FFFFFF",
+      idleBorder: "#D6E0EB",
+      idleText: "#1B2838",
+      activeBg: "#1E4D7B",
+      activeBorder: "#1E4D7B",
+      activeText: "#FFFFFF"
+    };
+  },
+
+  animateMarkerMorph(transitions, basePatch, onComplete) {
+    const prevTargets = Array.isArray(this._activeMorphTargets) ? this._activeMorphTargets : [];
+    this.stopMarkerMorph();
+    const morphId = this._morphAnimSeq;
+    const valid = Array.isArray(transitions) ? transitions.filter(tr => tr && tr.idx >= 0) : [];
+    const nextIdxSet = {};
+    for (let i = 0; i < valid.length; i += 1) {
+      nextIdxSet[valid[i].idx] = true;
+    }
+
+    // Settle any previously morphing marker that is NOT part of the new transition so
+    // rapid clicking across 3+ places never leaves an old pin stuck mid-size or mid-color.
+    const initialPatch = { ...(basePatch || {}) };
+    const markers = this.data.markers || [];
+    for (let i = 0; i < prevTargets.length; i += 1) {
+      const old = prevTargets[i];
+      if (old && old.idx >= 0 && !nextIdxSet[old.idx] && markers[old.idx]) {
+        const isCurrentActive = this.data.selectedPlace && markers[old.idx].id === this.data.selectedPlace.markerId;
+        if (!isCurrentActive) {
+          initialPatch[`markers[${old.idx}].width`] = 24;
+          initialPatch[`markers[${old.idx}].height`] = 24;
+          initialPatch[`markers[${old.idx}].zIndex`] = 1;
+          initialPatch[`markers[${old.idx}].isSelected`] = false;
+          initialPatch[`markers[${old.idx}].calloutOpacity`] = 0;
+          initialPatch[`markers[${old.idx}].calloutMorphStyle`] = "";
+          initialPatch[`markers[${old.idx}].calloutTextMorphStyle`] = "";
+          initialPatch[`markers[${old.idx}].customCallout`] = {
+            display: "BYCLICK",
+            anchorX: 0,
+            anchorY: -4
+          };
+        }
+      }
+    }
+
+    if (valid.length === 0) {
+      this._activeMorphTargets = [];
+      if (Object.keys(initialPatch).length > 0) {
+        this.setData(initialPatch);
+      }
+      if (typeof onComplete === "function") {
+        onComplete();
+      }
+      return;
+    }
+
+    const morphIds = {};
+    for (let i = 0; i < valid.length; i += 1) {
+      morphIds[valid[i].markerId] = true;
+    }
+    this._morphingMarkerIds = morphIds;
+    this._activeMorphTargets = valid.map(tr => ({ idx: tr.idx, markerId: tr.markerId }));
+
+    const palette = this.getPillPalette();
+    const totalSteps = 8;
+    const stepMs = 30;
+    let step = 0;
+
+    const buildFramePatch = (t, isFinal, seedPatch) => {
+      const patch = seedPatch ? { ...seedPatch } : {};
+      // Smooth ease-in-out quadratic for natural pin growth/shrink and pill glide.
+      const eased = t < 0.5
+        ? 2 * t * t
+        : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+      for (let i = 0; i < valid.length; i += 1) {
+        const tr = valid[i];
+        const idx = tr.idx;
+        const pinSize = isFinal
+          ? tr.toPinSize
+          : Math.round(tr.fromPinSize + (tr.toPinSize - tr.fromPinSize) * eased);
+        patch[`markers[${idx}].width`] = pinSize;
+        patch[`markers[${idx}].height`] = pinSize;
+
+        if (isFinal) {
+          patch[`markers[${idx}].zIndex`] = tr.toZIndex;
+          patch[`markers[${idx}].isSelected`] = Boolean(tr.toSelected);
+          patch[`markers[${idx}].calloutText`] = tr.toText;
+          patch[`markers[${idx}].calloutWidth`] = tr.toWidth;
+          patch[`markers[${idx}].calloutOpacity`] = tr.toOpacity;
+          patch[`markers[${idx}].calloutMorphStyle`] = "";
+          patch[`markers[${idx}].calloutTextMorphStyle`] = "";
+          patch[`markers[${idx}].customCallout`] = {
+            display: tr.toDisplay,
+            anchorX: tr.toAnchorX,
+            anchorY: tr.toAnchorY
+          };
+          continue;
+        }
+
+        const ax = Math.round(tr.fromAnchorX + (tr.toAnchorX - tr.fromAnchorX) * eased);
+        const ay = Math.round(tr.fromAnchorY + (tr.toAnchorY - tr.fromAnchorY) * eased);
+        const widthProgress = tr.toSelected ? Math.pow(eased, 0.7) : eased;
+        const w = Math.round(tr.fromWidth + (tr.toWidth - tr.fromWidth) * widthProgress);
+        const h = Math.round(tr.fromHeight + (tr.toHeight - tr.fromHeight) * eased);
+        const radius = Math.round(h / 2);
+        const op = Number((tr.fromOpacity + (tr.toOpacity - tr.fromOpacity) * eased).toFixed(2));
+        const colorProgress = tr.colorFrom === tr.colorTo
+          ? (tr.colorTo === "active" ? 1 : 0)
+          : (tr.colorTo === "active" ? eased : 1 - eased);
+        const bg = interpolateHexColor(palette.idleBg, palette.activeBg, colorProgress);
+        const border = interpolateHexColor(palette.idleBorder, palette.activeBorder, colorProgress);
+        const textColor = interpolateHexColor(palette.idleText, palette.activeText, colorProgress);
+        const text = (tr.toSelected ? t >= 0.35 : t < 0.35) ? tr.activeText : tr.idleText;
+
+        const padX = Math.round((tr.fromHeight > 26 ? 12 : 8) + ((tr.toHeight > 26 ? 12 : 8) - (tr.fromHeight > 26 ? 12 : 8)) * eased);
+        const fontSize = Number(((tr.fromHeight > 26 ? 12 : 11) + ((tr.toHeight > 26 ? 12 : 11) - (tr.fromHeight > 26 ? 12 : 11)) * eased).toFixed(1));
+        patch[`markers[${idx}].zIndex`] = tr.duringZIndex;
+        patch[`markers[${idx}].calloutText`] = text;
+        patch[`markers[${idx}].calloutWidth`] = w;
+        patch[`markers[${idx}].calloutOpacity`] = op;
+        patch[`markers[${idx}].calloutMorphStyle`] = `height: ${h}px; padding: 0 ${padX}px; border-radius: ${radius}px; background-color: ${bg}; border-color: ${border};`;
+        patch[`markers[${idx}].calloutTextMorphStyle`] = `font-size: ${fontSize}px; color: ${textColor}; line-height: ${Math.max(18, h - 2)}px;`;
+        patch[`markers[${idx}].customCallout`] = {
+          display: "ALWAYS",
+          anchorX: ax,
+          anchorY: ay
+        };
+      }
+
+      return patch;
+    };
+
+    // Frame 1 executes synchronously together with basePatch so selection responds with 0ms latency.
+    step = 1;
+    this.setData(buildFramePatch(step / totalSteps, false, initialPatch));
+
+    const tick = () => {
+      if (morphId !== this._morphAnimSeq) {
+        return;
+      }
+      step += 1;
+      const isFinal = step >= totalSteps;
+      const patch = buildFramePatch(Math.min(1, step / totalSteps), isFinal, null);
+
+      if (isFinal) {
+        this._morphAnimTimer = null;
+        this._morphingMarkerIds = {};
+        this._activeMorphTargets = [];
+        this.setData(patch, () => {
+          if (typeof onComplete === "function") {
+            onComplete();
+          }
+        });
+      } else {
+        this.setData(patch);
+        this._morphAnimTimer = setTimeout(tick, stepMs);
+      }
+    };
+
+    this._morphAnimTimer = setTimeout(tick, stepMs);
   },
 
   clearRegionSyncTimers() {
@@ -749,46 +938,21 @@ Page({
     }
   },
 
-  syncActiveCalloutPlacement(scale, region) {
-    const activePlace = this.data.selectedPlace;
-    if (!activePlace || !this.data.mappedPlaces || this.data.mappedPlaces.length === 0) {
-      this._activeCalloutPlacement = null;
-      return null;
-    }
-
-    const nextActive = computeActiveCalloutPlacement(this.data.mappedPlaces, activePlace, {
-      scale,
-      region: region || this._region,
-      viewport: this._viewport,
-      hasSheet: true
-    });
-    const prev = this._activeCalloutPlacement;
-    this._activeCalloutPlacement = nextActive;
-
-    const markers = this.data.markers || [];
-    const idx = markers.findIndex(m => m.id === activePlace.markerId);
-    if (
-      idx >= 0 &&
-      (!prev || prev.anchorX !== nextActive.anchorX || prev.anchorY !== nextActive.anchorY)
-    ) {
-      this.setData({
-        [`markers[${idx}].customCallout`]: {
-          display: "ALWAYS",
-          anchorX: nextActive.anchorX,
-          anchorY: nextActive.anchorY
-        }
-      });
-    }
-    return nextActive;
-  },
-
   syncPinLabels(scale, region) {
     if (typeof scale !== "number" || !this.data.mappedPlaces || this.data.mappedPlaces.length === 0) {
       return;
     }
 
     const activeId = this.data.selectedPlace ? this.data.selectedPlace.markerId : -1;
-    const activePlacement = activeId > 0 ? this.syncActiveCalloutPlacement(scale, region) : null;
+    const activePlacement = activeId > 0
+      ? computeActiveCalloutPlacement(this.data.mappedPlaces, this.data.selectedPlace, {
+        scale,
+        region: region || this._region,
+        viewport: this._viewport,
+        hasSheet: true
+      })
+      : null;
+    this._activeCalloutPlacement = activePlacement;
     const prevRef = this._targetLabelPlacements || this._labelPlacements || {};
     const nextLayout = computePinLabelLayout(this.data.mappedPlaces, {
       scale,
@@ -831,7 +995,7 @@ Page({
     for (let i = 0; i < markers.length; i += 1) {
       const m = markers[i];
       const id = m.id;
-      if (id === activeMarkerId) {
+      if (id === activeMarkerId || (this._morphingMarkerIds && this._morphingMarkerIds[id])) {
         continue;
       }
 
@@ -1057,11 +1221,10 @@ Page({
       let calloutOpacity;
 
       if (isSelected) {
-        const activePos = this._activeCalloutPlacement || { anchorX: 0, anchorY: -4 };
         customCallout = {
           display: "ALWAYS",
-          anchorX: activePos.anchorX,
-          anchorY: activePos.anchorY
+          anchorX: 0,
+          anchorY: -4
         };
         calloutText = `${place.symbol} ${place.name}`;
         calloutWidth = estimateLabelSize(calloutText, true).pillWidth;
@@ -1098,6 +1261,8 @@ Page({
         calloutText,
         calloutWidth,
         calloutOpacity,
+        calloutMorphStyle: "",
+        calloutTextMorphStyle: "",
         customCallout
       };
     });
@@ -1120,31 +1285,97 @@ Page({
     const prevKey = String(prevSelected.markerId);
     const nextPlacements = { ...(this._labelPlacements || {}) };
     delete nextPlacements[prevKey];
+    const nextLayout = computePinLabelLayout(this.data.mappedPlaces, {
+      scale: this._camera.scale,
+      region: this._region,
+      viewport: this._viewport,
+      activeMarkerId: -1,
+      hasSheet: false,
+      prevLayout: nextPlacements
+    });
+    const targetSide = nextLayout[prevKey] || null;
+    if (targetSide) {
+      nextPlacements[prevKey] = targetSide;
+    }
     this._labelPlacements = nextPlacements;
     this._targetLabelPlacements = nextPlacements;
 
     // Never touch centerLat/centerLng/scale on deselect so the map preserves the exact
     // current viewport and zoom scale on both mobile and PC DevTools.
-    const payload = {
+    const basePatch = {
       selectedPlace: null,
       selectedIsFavorited: false
     };
+
     const markers = this.data.markers || [];
     const prevIdx = markers.findIndex(m => m.id === prevSelected.markerId);
+    const transitions = [];
     if (prevIdx >= 0) {
-      payload[`markers[${prevIdx}].width`] = 24;
-      payload[`markers[${prevIdx}].height`] = 24;
-      payload[`markers[${prevIdx}].zIndex`] = 1;
-      payload[`markers[${prevIdx}].isSelected`] = false;
-      payload[`markers[${prevIdx}].calloutOpacity`] = 0;
-      payload[`markers[${prevIdx}].customCallout`] = {
-        display: "BYCLICK",
-        anchorX: 0,
-        anchorY: -4
-      };
+      const m = markers[prevIdx];
+      const activeText = `${prevSelected.symbol} ${prevSelected.name}`;
+      const activeWidth = estimateLabelSize(activeText, true).pillWidth;
+      const fromAnchorX = m.customCallout ? (m.customCallout.anchorX || 0) : 0;
+      const fromAnchorY = m.customCallout ? (m.customCallout.anchorY !== undefined ? m.customCallout.anchorY : -4) : -4;
+      const fromPinSize = typeof m.width === "number" ? m.width : 34;
+      const fromWidth = typeof m.calloutWidth === "number" ? m.calloutWidth : activeWidth;
+
+      if (targetSide) {
+        const sideWidth = targetSide.width || estimateLabelSize(targetSide.content, false).pillWidth;
+        transitions.push({
+          idx: prevIdx,
+          markerId: prevSelected.markerId,
+          fromPinSize,
+          toPinSize: 24,
+          fromAnchorX,
+          toAnchorX: targetSide.anchorX,
+          fromAnchorY,
+          toAnchorY: targetSide.anchorY,
+          fromWidth,
+          toWidth: sideWidth,
+          fromHeight: 28,
+          toHeight: 24,
+          fromOpacity: 1,
+          toOpacity: 1,
+          colorFrom: "active",
+          colorTo: "idle",
+          activeText,
+          idleText: targetSide.content,
+          toText: targetSide.content,
+          toSelected: false,
+          toDisplay: "ALWAYS",
+          duringZIndex: 999,
+          toZIndex: 20
+        });
+      } else {
+        transitions.push({
+          idx: prevIdx,
+          markerId: prevSelected.markerId,
+          fromPinSize,
+          toPinSize: 24,
+          fromAnchorX,
+          toAnchorX: 0,
+          fromAnchorY,
+          toAnchorY: 6,
+          fromWidth,
+          toWidth: Math.max(48, Math.round(fromWidth * 0.9)),
+          fromHeight: 28,
+          toHeight: 24,
+          fromOpacity: typeof m.calloutOpacity === "number" ? m.calloutOpacity : 1,
+          toOpacity: 0,
+          colorFrom: "active",
+          colorTo: "active",
+          activeText,
+          idleText: activeText,
+          toText: activeText,
+          toSelected: false,
+          toDisplay: "BYCLICK",
+          duringZIndex: 999,
+          toZIndex: 1
+        });
+      }
     }
 
-    this.setData(payload, () => {
+    this.animateMarkerMorph(transitions, basePatch, () => {
       this.runLiveRegionCheck();
     });
   },
@@ -1208,25 +1439,17 @@ Page({
       }
     }
 
-    // Predict the destination viewport at scale 15 so the active blue pill immediately
-    // opens on its collision-free side (TOP/RIGHT/LEFT/BOTTOM) without jumping later.
-    const destRegion = estimateRegionForCenter(
-      place.mapLatitude,
-      place.mapLongitude,
-      15,
-      this._viewport,
-      this._scaleCalibration
-    ) || this._region;
-    const activePlacement = computeActiveCalloutPlacement(this.data.mappedPlaces, place, {
-      scale: 15,
-      region: destRegion,
-      viewport: this._viewport,
-      hasSheet: true
-    });
-    this._activeCalloutPlacement = activePlacement;
+    const activeText = `${place.symbol} ${place.name}`;
+    const activeWidth = estimateLabelSize(activeText, true).pillWidth;
+    this._activeCalloutPlacement = {
+      side: "top",
+      anchorX: 0,
+      anchorY: -4,
+      width: activeWidth,
+      text: activeText,
+      rect: null
+    };
 
-    // Surgically update ONLY the previously selected marker and newly selected marker
-    // so neighboring markers' side pills NEVER rebuild or flicker on iOS!
     const nextPlacements = { ...(this._labelPlacements || {}) };
     if (prevSelected) {
       delete nextPlacements[String(prevSelected.markerId)];
@@ -1238,7 +1461,7 @@ Page({
     const markers = this.data.markers || [];
     const prevIdx = prevSelected ? markers.findIndex(m => m.id === prevSelected.markerId) : -1;
     const nextIdx = markers.findIndex(m => m.id === place.markerId);
-    const patch = {
+    const basePatch = {
       selectedPlace: place,
       selectedIsFavorited: isFavorite(place.id),
       centerLat: this._camera.latitude,
@@ -1246,35 +1469,88 @@ Page({
       scale: this._camera.scale
     };
 
+    const transitions = [];
+
     if (prevIdx >= 0 && prevIdx !== nextIdx) {
-      patch[`markers[${prevIdx}].width`] = 24;
-      patch[`markers[${prevIdx}].height`] = 24;
-      patch[`markers[${prevIdx}].zIndex`] = 1;
-      patch[`markers[${prevIdx}].isSelected`] = false;
-      patch[`markers[${prevIdx}].calloutOpacity`] = 0;
-      patch[`markers[${prevIdx}].customCallout`] = {
-        display: "BYCLICK",
-        anchorX: 0,
-        anchorY: -4
-      };
+      const pm = markers[prevIdx];
+      const prevActiveText = `${prevSelected.symbol} ${prevSelected.name}`;
+      const fromWidth = typeof pm.calloutWidth === "number" ? pm.calloutWidth : estimateLabelSize(prevActiveText, true).pillWidth;
+      transitions.push({
+        idx: prevIdx,
+        markerId: prevSelected.markerId,
+        fromPinSize: typeof pm.width === "number" ? pm.width : 34,
+        toPinSize: 24,
+        fromAnchorX: pm.customCallout ? (pm.customCallout.anchorX || 0) : 0,
+        toAnchorX: 0,
+        fromAnchorY: pm.customCallout ? (pm.customCallout.anchorY !== undefined ? pm.customCallout.anchorY : -4) : -4,
+        toAnchorY: 6,
+        fromWidth,
+        toWidth: Math.max(48, Math.round(fromWidth * 0.9)),
+        fromHeight: 28,
+        toHeight: 24,
+        fromOpacity: typeof pm.calloutOpacity === "number" ? pm.calloutOpacity : 1,
+        toOpacity: 0,
+        colorFrom: "active",
+        colorTo: "active",
+        activeText: prevActiveText,
+        idleText: prevActiveText,
+        toText: prevActiveText,
+        toSelected: false,
+        toDisplay: "BYCLICK",
+        duringZIndex: 900,
+        toZIndex: 1
+      });
     }
 
     if (nextIdx >= 0) {
-      patch[`markers[${nextIdx}].width`] = 34;
-      patch[`markers[${nextIdx}].height`] = 34;
-      patch[`markers[${nextIdx}].zIndex`] = 999;
-      patch[`markers[${nextIdx}].isSelected`] = true;
-      patch[`markers[${nextIdx}].calloutText`] = activePlacement.text;
-      patch[`markers[${nextIdx}].calloutWidth`] = activePlacement.width;
-      patch[`markers[${nextIdx}].calloutOpacity`] = 1;
-      patch[`markers[${nextIdx}].customCallout`] = {
-        display: "ALWAYS",
-        anchorX: activePlacement.anchorX,
-        anchorY: activePlacement.anchorY
-      };
+      const nm = markers[nextIdx];
+      const hasVisibleSidePill = Boolean(
+        !nm.isSelected &&
+        nm.customCallout &&
+        nm.customCallout.display === "ALWAYS" &&
+        typeof nm.calloutOpacity === "number" &&
+        nm.calloutOpacity > 0.1
+      );
+      const fromPinSize = typeof nm.width === "number" ? nm.width : 24;
+      const fromAnchorX = hasVisibleSidePill ? (nm.customCallout.anchorX || 0) : 0;
+      const fromAnchorY = hasVisibleSidePill
+        ? (nm.customCallout.anchorY !== undefined ? nm.customCallout.anchorY : 18)
+        : (nm.isSelected ? -4 : 8);
+      const fromWidth = hasVisibleSidePill && typeof nm.calloutWidth === "number"
+        ? nm.calloutWidth
+        : (nm.isSelected ? activeWidth : Math.max(52, Math.round(activeWidth * 0.88)));
+      const fromOpacity = hasVisibleSidePill
+        ? nm.calloutOpacity
+        : (nm.isSelected ? 1 : 0);
+
+      transitions.push({
+        idx: nextIdx,
+        markerId: place.markerId,
+        fromPinSize,
+        toPinSize: 34,
+        fromAnchorX,
+        toAnchorX: 0,
+        fromAnchorY,
+        toAnchorY: -4,
+        fromWidth,
+        toWidth: activeWidth,
+        fromHeight: nm.isSelected ? 28 : 24,
+        toHeight: 28,
+        fromOpacity,
+        toOpacity: 1,
+        colorFrom: hasVisibleSidePill ? "idle" : "active",
+        colorTo: "active",
+        activeText,
+        idleText: hasVisibleSidePill && nm.calloutText ? nm.calloutText : activeText,
+        toText: activeText,
+        toSelected: true,
+        toDisplay: "ALWAYS",
+        duringZIndex: 999,
+        toZIndex: 999
+      });
     }
 
-    this.setData(patch);
+    this.animateMarkerMorph(transitions, basePatch);
     this.runJsCameraGlide(place.mapLatitude, place.mapLongitude, 15, animId);
   },
 

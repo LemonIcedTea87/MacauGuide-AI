@@ -45,6 +45,7 @@ const {
   estimateRegionForCenter,
   formatPinLabelText,
   withAlphaHex,
+  interpolateHexColor,
   calibrateScaleModel,
   derivePropScale
 } = require("../miniprogram/services/map-labels.js");
@@ -817,7 +818,7 @@ test("calibrateScaleModel and derivePropScale cancel getScale offsets and intege
   assert.equal(derivePropScale(null, viewportWidth, 12, cal, 12), 13);
 });
 
-test("computeActiveCalloutPlacement shifts selected pill off neighboring pins (e.g. Science Center)", () => {
+test("computeActiveCalloutPlacement keeps active pill fixed above pin and reserves space while selected", () => {
   const viewport = { width: 390, height: 700 };
   const scienceCenter = {
     markerId: 1,
@@ -841,6 +842,13 @@ test("computeActiveCalloutPlacement shifts selected pill off neighboring pins (e
     mapLatitude: 22.1881,
     mapLongitude: 113.5553
   };
+  const ferryTerminal = {
+    markerId: 4,
+    id: "outer_harbour_ferry_terminal",
+    name: "外港客運碼頭",
+    mapLatitude: 22.1965,
+    mapLongitude: 113.5592
+  };
   const destRegion = estimateRegionForCenter(
     scienceCenter.mapLatitude,
     scienceCenter.mapLongitude,
@@ -851,25 +859,33 @@ test("computeActiveCalloutPlacement shifts selected pill off neighboring pins (e
   assert.ok(destRegion);
 
   const placement = computeActiveCalloutPlacement(
-    [scienceCenter, northPinA, northPinB],
+    [scienceCenter, northPinA, northPinB, ferryTerminal],
     scienceCenter,
     { scale: 15, region: destRegion, viewport, hasSheet: true }
   );
-  // TOP collides with the two pins immediately north -> automatically shifts RIGHT into open space!
-  assert.equal(placement.side, "right");
-  assert.ok(placement.anchorX > 40);
+  assert.equal(placement.side, "top");
+  assert.equal(placement.anchorX, 0);
+  assert.equal(placement.anchorY, -4);
+  assert.ok(placement.rect);
 
-  // Also verify computePinLabelLayout succeeds while an active marker IS selected (both with & without precomputed activePlacement).
+  // Verify computePinLabelLayout works cleanly while an active marker IS selected:
+  // pins overlapping the top active pill stay hidden, while clear neighbors display normally.
   const layoutWithActive = computePinLabelLayout(
-    [scienceCenter, northPinA, northPinB],
+    [scienceCenter, northPinA, northPinB, ferryTerminal],
     { scale: 15, region: destRegion, viewport, activeMarkerId: 1, activePlacement: placement, hasSheet: true }
   );
   assert.equal(layoutWithActive[1], undefined, "Active marker uses its blue pill, not an unselected side pill");
-  assert.ok(layoutWithActive[2] || layoutWithActive[3], "Neighboring unselected places still compute labels while a place is selected");
+  assert.ok(layoutWithActive[4], "Clear neighboring place still displays its label while a place is selected");
 
   const layoutAutoActive = computePinLabelLayout(
-    [scienceCenter, northPinA, northPinB],
+    [scienceCenter, northPinA, northPinB, ferryTerminal],
     { scale: 15, region: destRegion, viewport, activeMarkerId: 1, hasSheet: true }
   );
   assert.equal(layoutAutoActive[1], undefined);
+  assert.ok(layoutAutoActive[4]);
+
+  // Verify RGB color interpolation for smooth pill morphing.
+  assert.equal(interpolateHexColor("#FFFFFF", "#1E4D7B", 0), "#FFFFFF");
+  assert.equal(interpolateHexColor("#FFFFFF", "#1E4D7B", 1), "#1E4D7B");
+  assert.equal(interpolateHexColor("#000000", "#FFFFFF", 0.5), "#808080");
 });

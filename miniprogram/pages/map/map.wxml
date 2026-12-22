@@ -27,9 +27,9 @@
           wx:key="id"
           marker-id="{{item.id}}"
           class="map-pin-pill {{item.isSelected ? 'map-pin-pill-active' : ''}} {{theme === 'dark' ? 'map-pin-pill-dark' : ''}}"
-          style="width: {{item.calloutWidth}}px; opacity: {{item.calloutOpacity}};"
+          style="width: {{item.calloutWidth}}px; opacity: {{item.calloutOpacity}};{{item.calloutMorphStyle || ''}}"
         >
-          <cover-view class="map-pin-pill-text">{{item.calloutText}}</cover-view>
+          <cover-view class="map-pin-pill-text" style="{{item.calloutTextMorphStyle || ''}}">{{item.calloutText}}</cover-view>
         </cover-view>
       </cover-view>
     </map>
