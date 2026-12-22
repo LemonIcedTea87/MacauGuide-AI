@@ -423,7 +423,7 @@ Page({
 
   onAiTap() {
     wx.redirectTo({
-      url: `/pages/assistant/assistant?mode=${encodeURIComponent(this.data.mode)}`
+      url: "/pages/assistant/assistant"
     });
   },
 
@@ -434,7 +434,7 @@ Page({
     }
 
     wx.redirectTo({
-      url: `/pages/assistant/assistant?mode=${encodeURIComponent(this.data.mode)}&q=${encodeURIComponent(prompt)}`
+      url: `/pages/assistant/assistant?q=${encodeURIComponent(prompt)}`
     });
   },
 

@@ -277,6 +277,15 @@
       "sourceUrl": "https://hk.londonermacao.com/",
       "licenseInfo": "場地官方公開營業資訊。",
       "notes": "用於核查倫敦人購物中心地址與營業時間。"
+    },
+    {
+      "sourceId": "dsi_macao",
+      "name": "澳門身份證明局官方網站",
+      "publisher": "澳門特別行政區政府身份證明局",
+      "sourceType": "official_website",
+      "sourceUrl": "https://www.dsi.gov.mo/",
+      "licenseInfo": "澳門特別行政區政府公開資訊，引用請註明官方來源並遵守原網站使用條款。",
+      "notes": "用於核查身份證明局總辦事處及綜合服務中心身份證明服務專區之地址、辦公時間、澳門居民身份證續期／更換、特區護照及一戶通／24 小時自助辦證服務資訊。"
     }
   ],
   "places": [
@@ -1220,8 +1229,8 @@
       "categoryId": "public_service",
       "districtId": "macau_peninsula",
       "audience": "resident",
-      "summaryZh": "一站式特區政府公共服務中心（原黑沙環政府綜合服務大樓於 2025 年 10 月搬遷並更名），週一至週五 09:00–18:00 辦公。",
-      "descriptionZh": "政府綜合服務中心為澳門居民提供跨部門一站式公共行政服務（原位於黑沙環新街 52 號的「政府綜合服務大樓」已於 2025 年 10 月 6 日起正式搬遷至慕拉士大馬路 222 號地下並更名）。辦公時間為星期一至星期五上午 09:00 至下午 18:00（中午照常辦公），星期六、星期日及公眾假期休息。",
+      "summaryZh": "一站式特區政府公共服務中心（原黑沙環政府綜合服務大樓於 2025 年 10 月搬遷至慕拉士 222 號地下），內設身份證明局服務專區可辦理澳門居民身份證續期／更換及特區護照，週一至五 09:00–18:00 辦公。",
+      "descriptionZh": "政府綜合服務中心為澳門居民提供跨部門一站式公共行政服務（原位於黑沙環新街 52 號的「政府綜合服務大樓」已於 2025 年 10 月 6 日起正式搬遷至慕拉士大馬路 222 號地下並更名）。中心內設有身份證明局服務專區，可辦理澳門居民身份證首次申領、續期、更換、補領、澳門特區護照、旅行證件及刑事紀錄證明書（行為紙）等服務，並配備政府 24 小時自助服務機（合資格永久性居民亦可透過「一戶通」手機應用程式線上辦理身份證續期）。櫃檯辦公時間為星期一至星期五上午 09:00 至下午 18:00（中午照常辦公），星期六、星期日及公眾假期休息。",
       "addressZh": "澳門慕拉士大馬路222號地下（慕拉士社屋望信樓）",
       "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Bairro_Social_da_Venceslau_de_Morais_02-09-2024%281%29.jpg/960px-Bairro_Social_da_Venceslau_de_Morais_02-09-2024%281%29.jpg",
       "imageCredit": "Wikimedia Commons (CC BY-SA 4.0)",
@@ -1230,7 +1239,7 @@
       "coordinateSystem": "WGS84",
       "dataStatus": "verified",
       "publicationStatus": "published",
-      "lastVerifiedAt": "2026-12-21T13:58:00Z",
+      "lastVerifiedAt": "2026-12-23T02:45:00Z",
       "openingHours": [
         {
           "dayOfWeek": 0,
@@ -1322,12 +1331,20 @@
           "verificationStatus": "verified",
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "WGS84 座標 22.20445, 113.55351（對照澳門網上地圖地理分區位置核對）。"
+        },
+        {
+          "fieldKey": "description_zh",
+          "sourceId": "dsi_macao",
+          "evidenceUrl": "https://www.dsi.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-23T02:45:00Z",
+          "notes": "核對身份證明局官方資訊：慕拉士政府綜合服務中心內設身份證明服務專區，辦理澳門居民身份證續期／更換／補領、特區護照及刑事紀錄證明書，週一至五 09:00-18:00。"
         }
       ],
-      "summaryEn": "One-stop SAR Government Services Centre (relocated from Areia Preta in Oct 2025 to Av. Venceslau de Morais). Open Mon–Fri 09:00–18:00.",
-      "summaryPt": "Centro de serviços públicos integrados da RAEM (transferido em out. de 2025 para a Av. de Venceslau de Morais). Aberto seg.–sex. 09:00–18:00.",
-      "descriptionEn": "Provides cross-departmental one-stop public administrative services for Macao residents. Relocated on 6 October 2025 from the former Areia Preta centre to G/F, No. 222 Avenida de Venceslau de Morais (Mong Son Building). Open Monday–Friday 09:00–18:00 (open through lunch); closed Saturdays, Sundays, and public holidays.",
-      "descriptionPt": "Oferece serviços administrativos públicos integrados aos residentes de Macau, tendo sido transferido em 6 de outubro de 2025 para a Av. de Venceslau de Morais n.º 222, R/C (Edifício Mong Son). Aberto de segunda a sexta das 09:00 às 18:00 (sem pausa de almoço); encerra aos fins de semana e feriados.",
+      "summaryEn": "One-stop SAR Government Services Centre (relocated Oct 2025 to Av. Venceslau de Morais 222 G/F) with a DSI counter for Macao ID card (BIR) renewal/replacement and SAR passports. Open Mon–Fri 09:00–18:00.",
+      "summaryPt": "Centro de serviços públicos integrados da RAEM (transferido em out. de 2025 para a Av. de Venceslau de Morais n.º 222, R/C), com zona de atendimento da DSI para renovação/substituição do BIR e passaporte da RAEM. Aberto seg.–sex. 09:00–18:00.",
+      "descriptionEn": "Provides cross-departmental one-stop public administrative services for Macao residents. Relocated on 6 October 2025 from the former Areia Preta centre to G/F, No. 222 Avenida de Venceslau de Morais (Mong Son Building). Includes an Identification Services Bureau (DSI) service zone handling Macao Resident Identity Card (BIR) first issuance, renewal, replacement, and lost-card reissuance, Macao SAR passports, travel documents, and criminal record certificates, alongside 24-hour self-service kiosks (eligible permanent residents may also renew online via the Macao One Account app). Counter hours: Monday–Friday 09:00–18:00 (open through lunch); closed weekends and public holidays.",
+      "descriptionPt": "Oferece serviços administrativos públicos integrados aos residentes de Macau, transferido em 6 de outubro de 2025 para a Av. de Venceslau de Morais n.º 222, R/C (Edifício Mong Son). Dispõe de zona de atendimento da DSI para emissão, renovação, substituição e segunda via do BIR, Passaporte da RAEM, documentos de viagem e certificado de registo criminal, bem como quiosques de autoatendimento 24 horas (residentes permanentes elegíveis podem também renovar via aplicação Conta Única). Atendimento ao balcão: seg.–sex. 09:00–18:00 (sem pausa de almoço); encerra aos fins de semana e feriados.",
       "addressEn": "G/F, No. 222 Avenida de Venceslau de Morais (Mong Son Building), Macao",
       "addressPt": "Av. de Venceslau de Morais, n.º 222, R/C (Edifício Mong Son), Macau"
     },
@@ -1783,8 +1800,8 @@
       "categoryId": "public_service",
       "districtId": "taipa",
       "audience": "resident",
-      "summaryZh": "位於氹仔哥英布拉街 225 號濠珀 3 樓的一站式政府公共服務中心，週一至週五 09:00–18:00 辦公。",
-      "descriptionZh": "離島政府綜合服務中心由市政署管理，位於澳門氹仔哥英布拉街 225 號 3 樓（濠珀 3 樓），為離島居民提供多部門一站式公共行政服務。辦公時間為星期一至星期五上午 09:00 至下午 18:00（中午照常辦公），星期六、星期日及公眾假期休息。",
+      "summaryZh": "位於氹仔哥英布拉街 225 號濠珀 3 樓的一站式政府公共服務中心，內設身份證明局服務專區可辦理澳門居民身份證續期／更換及特區護照，週一至五 09:00–18:00 辦公。",
+      "descriptionZh": "離島政府綜合服務中心由市政署管理，位於澳門氹仔哥英布拉街 225 號 3 樓（濠珀 3 樓），為離島居民提供多部門一站式公共行政服務。中心內設有身份證明局服務專區，可辦理澳門居民身份證首次申領、續期、更換、補領、澳門特區護照、旅行證件及刑事紀錄證明書（行為紙）等服務，並配備自助辦證機（合資格永久性居民亦可透過「一戶通」線上辦理身份證續期）。櫃檯辦公時間為星期一至星期五上午 09:00 至下午 18:00（中午照常辦公），星期六、星期日及公眾假期休息。",
       "addressZh": "澳門氹仔哥英布拉街225號3樓（濠珀3樓）",
       "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Centro_de_Servi%C3%A7os_da_RAEM_das_Ilhas.jpg/960px-Centro_de_Servi%C3%A7os_da_RAEM_das_Ilhas.jpg",
       "imageCredit": "Wikimedia Commons (CC BY-SA 4.0)",
@@ -1793,7 +1810,7 @@
       "coordinateSystem": "WGS84",
       "dataStatus": "verified",
       "publicationStatus": "published",
-      "lastVerifiedAt": "2026-12-21T15:36:00Z",
+      "lastVerifiedAt": "2026-12-23T02:45:00Z",
       "openingHours": [
         {
           "dayOfWeek": 0,
@@ -1877,12 +1894,20 @@
           "verificationStatus": "verified",
           "checkedAt": "2026-12-22T02:30:00Z",
           "notes": "WGS84 座標 22.15789, 113.55609（對照澳門網上地圖地理分區位置核對）。"
+        },
+        {
+          "fieldKey": "description_zh",
+          "sourceId": "dsi_macao",
+          "evidenceUrl": "https://www.dsi.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-23T02:45:00Z",
+          "notes": "核對身份證明局官方資訊：離島政府綜合服務中心內設身份證明服務專區，辦理澳門居民身份證續期／更換／補領、特區護照及刑事紀錄證明書，週一至五 09:00-18:00。"
         }
       ],
-      "summaryEn": "One-stop Government Services Centre in Taipa (3/F Nova Park, Rua de Coimbra 225). Open Mon–Fri 09:00–18:00.",
-      "summaryPt": "Centro de Serviços da RAEM das Ilhas na Taipa (Rua de Coimbra n.º 225, 3.º andar). Aberto seg.–sex. 09:00–18:00.",
-      "descriptionEn": "Managed by IAM on 3/F of Nova Park, No. 225 Rua de Coimbra in Taipa, providing multi-departmental public services for Islands residents. Open Monday–Friday 09:00–18:00 (open through lunch); closed weekends and public holidays.",
-      "descriptionPt": "Gerido pelo IAM no 3.º andar do Edifício Nova Park, Rua de Coimbra n.º 225, Taipa, prestando serviços públicos integrados aos residentes das Ilhas. Aberto de segunda a sexta das 09:00 às 18:00.",
+      "summaryEn": "One-stop Government Services Centre in Taipa (3/F Nova Park, Rua de Coimbra 225) with a DSI counter for Macao ID card (BIR) renewal/replacement and SAR passports. Open Mon–Fri 09:00–18:00.",
+      "summaryPt": "Centro de Serviços da RAEM das Ilhas na Taipa (Rua de Coimbra n.º 225, 3.º andar), com zona de atendimento da DSI para renovação/substituição do BIR e passaporte da RAEM. Aberto seg.–sex. 09:00–18:00.",
+      "descriptionEn": "Managed by IAM on 3/F of Nova Park, No. 225 Rua de Coimbra in Taipa, providing multi-departmental public services for Islands residents. Includes an Identification Services Bureau (DSI) service zone handling Macao Resident Identity Card (BIR) first issuance, renewal, replacement, and lost-card reissuance, Macao SAR passports, travel documents, and criminal record certificates, plus self-service kiosks (eligible permanent residents may also renew online via the Macao One Account app). Counter hours: Monday–Friday 09:00–18:00 (open through lunch); closed weekends and public holidays.",
+      "descriptionPt": "Gerido pelo IAM no 3.º andar do Edifício Nova Park, Rua de Coimbra n.º 225, Taipa, prestando serviços públicos integrados aos residentes das Ilhas. Inclui zona de atendimento da DSI para emissão, renovação, substituição e segunda via do BIR, Passaporte da RAEM, documentos de viagem e certificado de registo criminal, além de quiosques de autoatendimento (residentes permanentes elegíveis podem também renovar via Conta Única). Atendimento ao balcão: seg.–sex. 09:00–18:00 (sem pausa de almoço); encerra aos fins de semana e feriados.",
       "addressEn": "3/F, Nova Park, No. 225 Rua de Coimbra, Taipa, Macao",
       "addressPt": "Rua de Coimbra, n.º 225, 3.º andar (Nova Park), Taipa"
     },
@@ -6258,6 +6283,133 @@
       "descriptionPt": "Localizado na Av. Wai Long na Taipa, o Aeroporto Internacional de Macau (MFM) funciona 24 horas por dia em terminal, migração e alfândega, com ligação direta à Estação do Aeroporto do Metro Ligeiro.",
       "addressEn": "Avenida Wai Long, Taipa, Macao",
       "addressPt": "Av. Wai Long, Taipa, Macau"
+    },
+    {
+      "placeId": "dsi_headquarters",
+      "nameZh": "身份證明局總辦事處（中華廣場）",
+      "namePt": "Direcção dos Serviços de Identificação (China Plaza)",
+      "nameEn": "Identification Services Bureau (China Plaza HQ)",
+      "categoryId": "public_service",
+      "districtId": "macau_peninsula",
+      "audience": "resident",
+      "summaryZh": "澳門身份證明局總辦事處（南灣中華廣場 1 樓），專責辦理澳門居民身份證首次申領／續期／更換／補領、特區護照及刑事紀錄證明書，週一至五 09:00–18:00 辦公。",
+      "descriptionZh": "澳門特別行政區政府身份證明局（DSI）總辦事處位於澳門南灣大馬路 804 號中華廣場 1 樓，專責辦理澳門居民身份證（首次申領、續期、更換、更改個人資料及遺失補領）、澳門特別行政區護照、旅行證件及刑事紀錄證明書（俗稱「行為紙」）等服務。櫃檯辦公時間為星期一至星期五 09:00 至 18:00（星期六、日及政府假期休息）。此外，合資格的澳門永久性居民亦可透過「一戶通」手機應用程式線上辦理身份證續期（本次發證日年滿 18 歲、有效期少於 6 個月或已逾期且無須更改身份資料），或於政府 24 小時自助服務中心的自助辦證機辦理續期（本次發證日年滿 5 歲；更改個人資料或遺失補領則須親臨櫃檯辦理）。",
+      "addressZh": "澳門南灣大馬路804號中華廣場1樓",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Edif%C3%ADcio_China_Plaza.jpg/960px-Edif%C3%ADcio_China_Plaza.jpg",
+      "imageCredit": "Wikimedia Commons (CC BY-SA 3.0)",
+      "latitude": 22.19257,
+      "longitude": 113.5432,
+      "coordinateSystem": "WGS84",
+      "dataStatus": "verified",
+      "publicationStatus": "published",
+      "lastVerifiedAt": "2026-12-23T02:45:00Z",
+      "openingHours": [
+        {
+          "dayOfWeek": 0,
+          "specificDate": null,
+          "isClosed": true,
+          "openTime": null,
+          "closeTime": null,
+          "note": "星期日及政府假期休息"
+        },
+        {
+          "dayOfWeek": 1,
+          "specificDate": null,
+          "isClosed": false,
+          "openTime": "09:00",
+          "closeTime": "18:00",
+          "note": "政府假期休息"
+        },
+        {
+          "dayOfWeek": 2,
+          "specificDate": null,
+          "isClosed": false,
+          "openTime": "09:00",
+          "closeTime": "18:00",
+          "note": "政府假期休息"
+        },
+        {
+          "dayOfWeek": 3,
+          "specificDate": null,
+          "isClosed": false,
+          "openTime": "09:00",
+          "closeTime": "18:00",
+          "note": "政府假期休息"
+        },
+        {
+          "dayOfWeek": 4,
+          "specificDate": null,
+          "isClosed": false,
+          "openTime": "09:00",
+          "closeTime": "18:00",
+          "note": "政府假期休息"
+        },
+        {
+          "dayOfWeek": 5,
+          "specificDate": null,
+          "isClosed": false,
+          "openTime": "09:00",
+          "closeTime": "18:00",
+          "note": "政府假期休息"
+        },
+        {
+          "dayOfWeek": 6,
+          "specificDate": null,
+          "isClosed": true,
+          "openTime": null,
+          "closeTime": null,
+          "note": "星期六及政府假期休息"
+        }
+      ],
+      "facilities": [],
+      "fieldSources": [
+        {
+          "fieldKey": "name_zh",
+          "sourceId": "dsi_macao",
+          "evidenceUrl": "https://www.dsi.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-23T02:45:00Z",
+          "notes": "核對澳門特別行政區政府身份證明局（DSI）總辦事處官方名稱。"
+        },
+        {
+          "fieldKey": "address_zh",
+          "sourceId": "dsi_macao",
+          "evidenceUrl": "https://www.dsi.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-23T02:45:00Z",
+          "notes": "核對身份證明局官方網站所載總辦事處地址：澳門南灣大馬路804號中華廣場1樓。"
+        },
+        {
+          "fieldKey": "opening_hours",
+          "sourceId": "dsi_macao",
+          "evidenceUrl": "https://www.dsi.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-23T02:45:00Z",
+          "notes": "核對身份證明局官方辦公時間：週一至週五 09:00-18:00，週六、日及政府假期休息。"
+        },
+        {
+          "fieldKey": "description_zh",
+          "sourceId": "dsi_macao",
+          "evidenceUrl": "https://www.dsi.gov.mo/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-23T02:45:00Z",
+          "notes": "核對身份證明局官方服務範圍：澳門居民身份證首次申領／續期／更換／補領、特區護照、旅行證件、刑事紀錄證明書，以及「一戶通」與政府 24 小時自助辦證機續期條件。"
+        },
+        {
+          "fieldKey": "coordinates",
+          "sourceId": "open_geo_osm_wikidata",
+          "evidenceUrl": "https://www.openstreetmap.org/",
+          "verificationStatus": "verified",
+          "checkedAt": "2026-12-23T02:45:00Z",
+          "notes": "WGS84 座標 22.19257, 113.5432（澳門南灣中華廣場）。"
+        }
+      ],
+      "summaryEn": "Macao Identification Services Bureau (DSI) HQ at 1/F China Plaza for Macao ID card (BIR) renewal/replacement, SAR passports, and criminal record certificates. Open Mon–Fri 09:00–18:00.",
+      "summaryPt": "Sede da Direcção dos Serviços de Identificação (DSI) no 1.º andar do Edifício China Plaza para renovação/substituição do BIR, Passaporte da RAEM e certificado de registo criminal. Aberta seg.–sex. 09:00–18:00.",
+      "descriptionEn": "Headquarters of the Macao SAR Identification Services Bureau (DSI) at 1/F, Edifício China Plaza, No. 804 Avenida da Praia Grande. Handles Macao Resident Identity Card (BIR) first issuance, renewal, replacement, personal data updates, and lost-card reissuance, plus Macao SAR passports, travel documents, and criminal record certificates. Counter hours: Monday–Friday 09:00–18:00 (closed weekends and government holidays). Eligible permanent residents may also renew online via the Macao One Account app (aged 18+ on issue date, validity under 6 months or expired, no personal data changes) or at 24-hour Government Self-Service Centre kiosks (aged 5+ on issue date; personal data changes or lost cards require an in-person counter visit).",
+      "descriptionPt": "Sede da Direcção dos Serviços de Identificação (DSI) situada na Av. da Praia Grande, n.º 804, Edifício China Plaza, 1.º andar. Trata da emissão, renovação, substituição, alteração de dados e segunda via do Bilhete de Identidade de Residente (BIR), Passaporte da RAEM, documentos de viagem e certificado de registo criminal. Horário de atendimento: segunda a sexta-feira das 09:00 às 18:00 (encerrada aos fins de semana e feriados). Residentes permanentes elegíveis podem também renovar através da aplicação Conta Única de Macau (maiores de 18 anos sem alteração de dados) ou nos quiosques de autoatendimento 24 horas (alteração de dados ou extravio requerem atendimento ao balcão).",
+      "addressEn": "1/F, China Plaza, No. 804 Avenida da Praia Grande, Macao",
+      "addressPt": "Av. da Praia Grande, n.º 804, Edifício China Plaza, 1.º andar, Macau"
     }
   ]
 }

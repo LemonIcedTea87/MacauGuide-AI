@@ -19,9 +19,65 @@ const CATEGORY_HINTS = {
   shopping: ["購物", "购物", "商場", "商场", "百貨", "百货", "官也街", "手信", "美食街", "威尼斯人", "大運河", "大运河", "新八佰伴", "八佰伴", "倫敦人", "伦敦人", "路氹", "路氹城", "shopping", "mall", "malls", "shops", "venetian", "londoner", "yaohan", "cunha", "compras", "centro comercial", "lojas"],
   library: ["圖書館", "图书馆", "閱覽", "阅览", "自修", "借書", "借书", "溫書", "温书", "荷蘭園", "荷兰园", "中央公園", "中央公园", "何東", "何东", "沙梨頭", "沙梨头", "路環圖書館", "路环图书馆", "library", "libraries", "biblioteca", "bibliotecas", "leitura"],
   park: ["公園", "公园", "園林", "园林", "海灘", "海滩", "沙灘", "沙滩", "盧廉若", "卢廉若", "羅利老", "罗利老", "石排灣", "石排湾", "熊貓", "熊猫", "氹仔中央公園", "氹仔中央公园", "白鴿巢", "白鸽巢", "賈梅士", "贾梅士", "黑沙", "二龍喉", "二龙喉", "松山纜車", "松山缆车", "孫中山", "孙中山", "散步", "休憩", "park", "parks", "garden", "gardens", "beach", "beaches", "panda", "parque", "parques", "jardim", "jardins", "praia", "praias"],
-  public_service: ["政府", "綜合服務", "综合服务", "服務中心", "服务中心", "服務大樓", "服务大楼", "黑沙環", "黑沙环", "慕拉士", "離島", "离岛", "濠珀", "哥英布拉", "醫院", "医院", "山頂", "山顶", "仁伯爵", "協和", "协和", "急診", "急诊", "看病", "求診", "求诊", "郵政", "邮政", "郵電局", "邮电局", "寄信", "辦證", "办证", "辦公", "办公", "public service", "government", "services", "hospital", "hospitals", "emergency", "post", "correios", "servicos", "hospitais", "raem", "urgencia"],
+  public_service: ["政府", "綜合服務", "综合服务", "服務中心", "服务中心", "服務大樓", "服务大楼", "公共服務", "公共服务", "黑沙環", "黑沙环", "慕拉士", "離島", "离岛", "濠珀", "哥英布拉", "辦公", "办公", "public service", "government", "services", "servicos", "raem"],
   transport: ["交通", "口岸", "通關", "通关", "過關", "过关", "關閘", "关闸", "青茂", "港珠澳", "大橋", "大桥", "橫琴", "横琴", "碼頭", "码头", "北安", "外港", "渡輪", "船", "機場", "机场", "飛機", "飞机", "航班", "輕軌", "轻轨", "媽閣", "妈阁", "首班車", "尾班車", "transport", "border", "borders", "port", "ports", "qingmao", "hzmb", "bridge", "hengqin", "ferry", "ferries", "airport", "lrt", "barra", "aeroporto", "terminal", "terminais", "fronteira", "fronteiras", "metro", "postos"]
 };
+
+const TASK_INTENT_RULES = [
+  {
+    id: "macao_id_passport_dsi",
+    placeIds: ["dsi_headquarters", "public_services_centre", "islands_services_centre"],
+    primaryPlaceId: "dsi_headquarters",
+    keywords: [
+      "身份證", "澳門居民身份證", "居民身份證", "永久性居民身份證", "非永久性居民身份證",
+      "換證", "換身份證", "更換身份證", "身份證更換", "身份證續期", "續期身份證", "續證",
+      "補領身份證", "身份證補領", "補辦身份證", "遺失身份證", "申領身份證", "申請身份證",
+      "辦證", "自助辦證", "一戶通辦證", "一戶通續期",
+      "身份證明局", "中華廣場",
+      "特區護照", "澳門護照", "護照", "旅行證件",
+      "行為紙", "刑事紀錄", "無犯罪",
+      "id card", "identity card", "macao id", "macau id", "resident id", "bir", "dsi",
+      "passport", "travel document", "criminal record",
+      "bilhete de identidade", "identidade", "passaporte", "registo criminal"
+    ]
+  },
+  {
+    id: "hospital_emergency",
+    placeIds: ["conde_s_januario_hospital", "macau_union_hospital"],
+    keywords: [
+      "急診", "急诊", "急症", "睇醫生", "看醫生", "看医生", "看病", "求診", "求诊",
+      "醫院", "医院", "山頂", "山顶", "仁伯爵", "協和", "协和", "急救", "掛號", "挂号",
+      "hospital", "hospitals", "emergency", "urgent care", "doctor", "medical",
+      "urgencia", "urgencias", "medico"
+    ]
+  },
+  {
+    id: "post_mail_stamps",
+    placeIds: ["macao_post_headquarters"],
+    keywords: [
+      "寄信", "寄包裹", "寄件", "寄明信片", "郵寄", "邮寄", "郵票", "邮票", "集郵", "集邮",
+      "郵局", "邮局", "郵政", "邮政", "郵電局", "邮电局", "特快專遞", "特快专递",
+      "post office", "send mail", "parcel", "postcard", "stamps", "ctt",
+      "correios", "encomenda", "selos"
+    ]
+  },
+  {
+    id: "giant_panda",
+    placeIds: ["seac_pai_van_park"],
+    keywords: [
+      "睇熊貓", "看熊貓", "看熊猫", "大熊貓", "大熊猫", "熊貓館", "熊猫馆",
+      "giant panda", "panda", "pandas"
+    ]
+  },
+  {
+    id: "border_24h",
+    placeIds: ["qingmao_port", "hengqin_port_macao", "hzmb_macao_port"],
+    keywords: [
+      "24小時通關", "24小时通关", "24小時過關", "24小时过关", "通宵過關", "通宵过关", "半夜過關", "半夜过关",
+      "24 hour border", "24-hour border", "24h border", "fronteira 24 horas"
+    ]
+  }
+];
 
 const DISCOVERY_KEYWORDS = [
   "推薦",
@@ -232,8 +288,49 @@ const TYPO_REPLACEMENTS = [
   ["石排彎", "石排灣"],
   ["聖方濟閣", "聖方濟各"],
   ["人伯爵", "仁伯爵"],
-  ["正家大屋", "鄭家大屋"]
+  ["正家大屋", "鄭家大屋"],
+  ["中華廣塲", "中華廣場"],
+  ["中花廣場", "中華廣場"]
 ];
+
+const VARIANT_CHAR_NORMALIZATIONS = [
+  ["身份証", "身份證"],
+  ["身分證", "身份證"],
+  ["身分証", "身份證"],
+  ["身份证", "身份證"],
+  ["護炤", "護照"],
+  ["护照", "護照"],
+  ["續証", "續證"],
+  ["续证", "續證"],
+  ["续期", "續期"],
+  ["換証", "換證"],
+  ["换证", "換證"],
+  ["更换", "更換"],
+  ["補証", "補證"],
+  ["补证", "補證"],
+  ["补领", "補領"],
+  ["补办", "補辦"],
+  ["辦証", "辦證"],
+  ["办证", "辦證"],
+  ["证件", "證件"],
+  ["身份证明局", "身份證明局"],
+  ["行为纸", "行為紙"],
+  ["刑事记录", "刑事紀錄"],
+  ["无犯罪", "無犯罪"],
+  ["一户通", "一戶通"],
+  ["中华广场", "中華廣場"],
+  ["特区", "特區"]
+];
+
+function normalizeVariantChars(text) {
+  let out = String(text || "");
+  for (const [variant, canonical] of VARIANT_CHAR_NORMALIZATIONS) {
+    if (out.includes(variant)) {
+      out = out.split(variant).join(canonical);
+    }
+  }
+  return out;
+}
 
 const GENERIC_FUZZY_ASCII_WORDS = new Set([
   "macao", "macau", "center", "centre", "museum", "museu", "square", "praca", "largo",
@@ -357,7 +454,7 @@ function computeCjkNameFuzzyScore(compactQuery, placeNameZh) {
 }
 
 function normalizeText(text) {
-  return String(text || "")
+  return normalizeVariantChars(text)
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
@@ -509,9 +606,26 @@ export function rankRelevantPlaces(places, query, options = {}) {
     liveStatus: evaluatePlaceLiveStatus(place.openingHours, nowDate)
   }));
 
+  const matchedTaskRules = TASK_INTENT_RULES.filter(rule =>
+    rule.keywords.some(kw => {
+      const kwNorm = normalizeText(kw);
+      const kwCompact = kwNorm.replace(/\s+/g, "");
+      if (!kwCompact) {
+        return false;
+      }
+      if (/^[a-z0-9\s-]+$/i.test(kwNorm)) {
+        const escaped = kwNorm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        return new RegExp(`\\b${escaped}\\b`).test(normalizedQuery);
+      }
+      return compactQuery.includes(kwCompact);
+    })
+  );
+
   const scored = enrichedPlaces.map(place => {
     let score = 0;
     let usedFuzzy = false;
+    let directNameMatch = false;
+    let taskIntentMatch = false;
 
     const nameNorm = normalizeText(place.name);
     const nameCompact = nameNorm.replace(/\s+/g, "");
@@ -534,8 +648,18 @@ export function rankRelevantPlaces(places, query, options = {}) {
     const fullCompact = fullText.replace(/\s+/g, "");
 
     if (nameCompact && compactQuery.includes(nameCompact)) {
-      score += 50;
+      score += 55;
+      directNameMatch = true;
     }
+
+    let taskBonus = 0;
+    for (const rule of matchedTaskRules) {
+      if (rule.placeIds.includes(place.id)) {
+        taskBonus += rule.primaryPlaceId === place.id ? 38 : 36;
+        taskIntentMatch = true;
+      }
+    }
+    score += taskBonus;
 
     const hints = CATEGORY_HINTS[place.categoryId] || [];
     for (const hint of hints) {
@@ -587,7 +711,7 @@ export function rankRelevantPlaces(places, query, options = {}) {
       score += 6;
     }
 
-    return { place, score, usedFuzzy };
+    return { place, score, scoreWithoutTask: score - taskBonus, usedFuzzy, directNameMatch, taskIntentMatch };
   });
 
   const positive = scored
@@ -597,13 +721,14 @@ export function rankRelevantPlaces(places, query, options = {}) {
   let matched = [];
   let matchedByFuzzy = false;
   if (positive.length > 0) {
-    const topScore = positive[0].score;
-    // If the query directly names one or more specific places (score >= 50),
-    // exclude bystander places that only matched a broad category keyword.
-    const cutoff = topScore >= 50 ? 45 : 8;
-    const kept = positive
-      .filter(item => item.score >= cutoff)
-      .slice(0, 6);
+    const hasDirectName = positive.some(item => item.directNameMatch);
+    const hasTaskIntent = positive.some(item => item.taskIntentMatch);
+    // If the query directly names one or more specific places, exclude category/task bystanders.
+    // If it matches a civic/service task intent (e.g. Macao ID card renewal), keep all venues serving that task.
+    const kept = (hasDirectName
+      ? positive.filter(item => item.directNameMatch || item.scoreWithoutTask >= 45)
+      : positive.filter(item => item.score >= (hasTaskIntent ? 30 : 8))
+    ).slice(0, 6);
     matched = kept.map(item => item.place);
     matchedByFuzzy = kept.some(item => item.usedFuzzy) || typoNormalizedRaw !== String(query || "");
   }
@@ -944,11 +1069,24 @@ function filterPlacesMentionedInAnswer(places, answerText) {
       .filter(Boolean)
       .map(s => String(s).toLowerCase());
 
-    // Also match common short forms (e.g., "大三巴" for "大三巴牌坊", "關閘" for "關閘邊檢大樓")
-    if (place.nameZh && place.nameZh.length >= 4) {
-      candidates.push(place.nameZh.slice(0, 3).toLowerCase());
-    } else if (place.name && place.name.length >= 4 && /[\u4e00-\u9fff]/.test(place.name)) {
-      candidates.push(place.name.slice(0, 3).toLowerCase());
+    // Also match common short forms (e.g., "大三巴" for "大三巴牌坊", "身份證明局總辦事處" for "身份證明局總辦事處（中華廣場）")
+    const zhName = place.nameZh || (place.name && /[\u4e00-\u9fff]/.test(place.name) ? place.name : "");
+    if (zhName) {
+      const baseZh = zhName.split("（")[0].split("(")[0].trim();
+      if (baseZh.length >= 3) {
+        candidates.push(baseZh.toLowerCase());
+      }
+      if (baseZh.length >= 4) {
+        candidates.push(baseZh.slice(0, 3).toLowerCase());
+      }
+    }
+    for (const latinName of [place.nameEn, place.namePt]) {
+      if (latinName) {
+        const baseLatin = String(latinName).split("(")[0].trim().toLowerCase();
+        if (baseLatin.length >= 5) {
+          candidates.push(baseLatin);
+        }
+      }
     }
 
     let firstIndex = -1;
@@ -979,17 +1117,25 @@ async function resolvePlacesWithAi({ query, catalogPlaces, nowDate, aiBinding })
   }
 
   const catalogLines = catalogPlaces
-    .map(p => `${p.id} | ${p.nameZh || p.name} | ${p.nameEn || ""} | ${p.namePt || ""} | ${p.categoryLabel || ""} | ${p.district || ""}`)
+    .map(p => {
+      const shortSummary = String(p.summary || p.description || "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 88);
+      return `${p.id} | ${p.nameZh || p.name} | ${p.nameEn || ""} | ${p.namePt || ""} | ${p.categoryLabel || ""} | ${p.district || ""} | ${shortSummary}`;
+    })
     .join("\n");
 
   const resolverSystemPrompt = [
     "You are a strict Macau place-ID resolver for MacauGuide AI.",
-    "Given the user's question and the verified catalog below, identify 1 to 3 matching place IDs ONLY if the user clearly refers to a catalogued place via typos, homophones, Cantonese nicknames, abbreviations, or unique descriptive clues (e.g., '貝聿銘設計嗰間館' -> macao_science_center, '大三八' -> ruins_of_st_paul, '有鐵塔嗰間酒店' -> parisian_eiffel_tower).",
-    "CRITICAL ANTI-HALLUCINATION RULE: If the user asks about a place, brand, restaurant, hotel, or attraction NOT listed in the catalog (e.g. Starbucks, Disneyland, Tokyo Tower, McDonald's, or any uncatalogued Macau venue), you MUST return {\"placeIds\":[]}. Never guess an unrelated place.",
+    "Given the user's question and the verified catalog below, identify 1 to 3 matching place IDs when the user:",
+    "1) clearly refers to a catalogued place via typos, homophones, Cantonese nicknames, abbreviations, or unique descriptive clues (e.g., '貝聿銘設計嗰間館' -> macao_science_center, '大三八' -> ruins_of_st_paul, '有鐵塔嗰間酒店' -> parisian_eiffel_tower); OR",
+    "2) asks where to handle a practical civic service, transport need, or activity that is explicitly covered by a catalogued place's summary (e.g., renewing/replacing a Macao ID card or passport -> dsi_headquarters, public_services_centre, islands_services_centre; seeing giant pandas -> seac_pai_van_park; emergency hospital -> conde_s_januario_hospital, macau_union_hospital; mailing parcels/stamps -> macao_post_headquarters).",
+    "CRITICAL ANTI-HALLUCINATION RULE: If the user asks about a place, brand, restaurant, hotel, attraction, or government procedure NOT explicitly covered in the catalog summaries (e.g. Starbucks, Disneyland, Tokyo Tower, McDonald's, or any uncatalogued venue/service), you MUST return {\"placeIds\":[]}. Never guess an unrelated place.",
     "Output ONLY valid minified JSON with no extra text: {\"placeIds\":[\"id1\"]}"
   ].join("\n");
 
-  const resolverUserPrompt = `User query: ${query}\n\nVerified catalog (id | zh | en | pt | category | district):\n${catalogLines}`;
+  const resolverUserPrompt = `User query: ${query}\n\nVerified catalog (id | zh | en | pt | category | district | summary):\n${catalogLines}`;
 
   try {
     const aiResult = await aiBinding.run(AI_MODEL, {
@@ -1098,8 +1244,9 @@ export async function generateGroundedAnswer({ query, catalogPlaces, history = [
     "1. 你只能根據下方提供的「已核實官方地點資料」回答，絕不可使用訓練記憶補充未在資料中出現的地點、地址、開放時間、票價、電話、交通路線或設施。",
     "2. 若使用者問到「現在／而家是否開放」或即時狀態，請嚴格依據每筆地點的「目前即時開放狀態」與目前澳門時間回答，切勿自行估算錯誤。",
     "3. 若使用者問到現場溫度、濕度或人流，只能依據「現場開源硬體感測數據」回答；若顯示未部署或離線，必須明確說明目前沒有即時感測數據，絕不可猜測；若標註為「開發模擬節點測試數據」，須如實說明其為測試模擬數據。",
-    "4. 若使用者問到資料中未涵蓋的細節（例如設施標示為「尚未核實」或「未知」，或座標尚未核實），請明確告知「目前資料尚未核實／暫無官方紀錄」，切勿猜測。",
-    languageDirective
+    "4. 若使用者問到「在哪裡辦理／更換／申請某項服務」（例如更換澳門居民身份證、特區護照、急診、寄件等），請條理分明地列出資料中所有適用的已核實地點（含正式名稱、地址、辦公時間），以及資料內有記載的官方網上或自助辦理渠道（如「一戶通」、政府 24 小時自助辦證機等）；但絕不可補充資料中未記載的收費、電話、文件清單或未列出的地點。",
+    "5. 若使用者問到資料中未涵蓋的細節（例如設施標示為「尚未核實」或「未知」，或座標尚未核實），請明確告知「目前資料尚未核實／暫無官方紀錄」，切勿猜測。",
+    languageDirective.replace(/^5\./, "6.")
   ].join("\n");
 
   const historyMessages = (history || [])
@@ -1129,7 +1276,7 @@ export async function generateGroundedAnswer({ query, catalogPlaces, history = [
         { role: "user", content: userPrompt }
       ],
       temperature: 0.1,
-      max_tokens: 512
+      max_tokens: 680
     });
 
     const text = extractAiText(aiResult);

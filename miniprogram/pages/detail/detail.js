@@ -364,7 +364,7 @@ Page({
         ? `Qual é a morada e o horário de ${place.name}?`
         : `請問${place.name}的地址同開放時間係點？`);
     wx.redirectTo({
-      url: `/pages/assistant/assistant?mode=${encodeURIComponent(place.audience === "resident" ? "resident" : "tourist")}&q=${encodeURIComponent(query)}`
+      url: `/pages/assistant/assistant?q=${encodeURIComponent(query)}`
     });
   },
 

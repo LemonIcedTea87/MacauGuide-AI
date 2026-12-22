@@ -88,10 +88,10 @@ const QUICK_AI_PROMPTS = {
 const ASSISTANT_SUGGESTIONS = {
   zh: {
     all: [
+      "澳門身份證要去邊度換？",
       "而家仲有邊啲地方開緊？",
       "大三巴星期二幾點休館？",
-      "港珠澳大橋澳門口岸珠澳旅檢大廳幾點開？",
-      "政府綜合服務大樓搬去邊度？"
+      "港珠澳大橋澳門口岸珠澳旅檢大廳幾點開？"
     ],
     tourist: [
       "而家仲有邊啲景點開緊？",
@@ -100,18 +100,18 @@ const ASSISTANT_SUGGESTIONS = {
       "澳門國際機場係咪24小時運作？"
     ],
     resident: [
+      "澳門身份證要去邊度換？",
       "而家仲有邊啲圖書館或口岸開緊？",
       "青茂口岸係咪24小時通關？",
-      "澳門輕軌媽閣站尾班車幾點？",
       "政府綜合服務大樓搬去邊度？"
     ]
   },
   en: {
     all: [
+      "Where to renew Macao ID card?",
       "What places are open right now?",
       "When does Ruins of St. Paul's close on Tuesday?",
-      "What are HZMB Macao Port clearance hours?",
-      "Where is Macao Government Services Centre?"
+      "What are HZMB Macao Port clearance hours?"
     ],
     tourist: [
       "Which attractions are open right now?",
@@ -120,18 +120,18 @@ const ASSISTANT_SUGGESTIONS = {
       "Is Macao International Airport open 24 hours?"
     ],
     resident: [
+      "Where to renew Macao ID card?",
       "Which libraries or ports are open now?",
       "Is Qingmao Port open 24 hours?",
-      "When is the last LRT train at Barra Station?",
       "Where did Government Services Centre relocate?"
     ]
   },
   pt: {
     all: [
+      "Onde renovar o BIR de Macau?",
       "Que locais estão abertos agora?",
       "A que horas fecham as Ruínas de São Paulo na terça?",
-      "Qual é o horário do Posto da Ponte HZMB?",
-      "Onde fica o Centro de Serviços da RAEM?"
+      "Qual é o horário do Posto da Ponte HZMB?"
     ],
     tourist: [
       "Que atrações estão abertas agora?",
@@ -140,9 +140,9 @@ const ASSISTANT_SUGGESTIONS = {
       "O Aeroporto de Macau funciona 24 horas?"
     ],
     resident: [
+      "Onde renovar o BIR de Macau?",
       "Que bibliotecas ou fronteiras estão abertas agora?",
       "O Posto de Qingmao funciona 24 horas?",
-      "Qual é o horário do Metro Ligeiro na Barra?",
       "Qual é a nova morada do Centro de Serviços da RAEM?"
     ]
   }

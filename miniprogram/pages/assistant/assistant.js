@@ -46,7 +46,6 @@ Page({
     this._msgCounter = 0;
 
     const app = getApp();
-    const fallbackMode = app && typeof app.getMode === "function" ? app.getMode() : "all";
     const theme = app && typeof app.getTheme === "function" ? app.getTheme() : "light";
     const lang = app && typeof app.getLang === "function" ? app.getLang() : "zh";
     const t = getMessages(lang);
@@ -57,7 +56,7 @@ Page({
     const requested = options && options.mode;
     const audience = requested === "tourist" || requested === "resident" || requested === "all"
       ? requested
-      : fallbackMode;
+      : "all";
 
     const initialQuery = options && options.q ? decodeURIComponent(options.q).trim() : "";
 
@@ -102,13 +101,6 @@ Page({
       audience === this.data.audience
     ) {
       return;
-    }
-
-    if (audience === "tourist" || audience === "resident") {
-      const app = getApp();
-      if (app && typeof app.setMode === "function") {
-        app.setMode(audience);
-      }
     }
 
     this.setData({

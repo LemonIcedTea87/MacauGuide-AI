@@ -346,3 +346,204 @@ test("generateGroundedAnswer uses AI semantic resolver for descriptive clues and
   assert.equal(result.matchedPlaces.length, 1);
   assert.equal(result.matchedPlaces[0].id, "macao_science_center");
 });
+
+const PUBLIC_SERVICE_CATALOG = [
+  ...SAMPLE_CATALOG,
+  {
+    id: "dsi_headquarters",
+    name: "身份證明局總辦事處（中華廣場）",
+    nameZh: "身份證明局總辦事處（中華廣場）",
+    nameEn: "Identification Services Bureau (China Plaza HQ)",
+    namePt: "Direcção dos Serviços de Identificação (China Plaza)",
+    categoryId: "public_service",
+    categoryLabel: "公共服務",
+    district: "澳門半島",
+    address: "澳門南灣大馬路804號中華廣場1樓",
+    summary: "專責辦理澳門居民身份證續期／更換／補領、特區護照及刑事紀錄證明書，週一至五 09:00–18:00。",
+    description: "澳門特別行政區政府身份證明局總辦事處，合資格永久性居民亦可透過一戶通或 24 小時自助辦證機續期。",
+    audience: "resident",
+    dataStatus: "verified",
+    openingHours: [],
+    facilities: [],
+    fieldSources: [
+      {
+        fieldKey: "address_zh",
+        sourceId: "dsi_macao",
+        sourceName: "澳門身份證明局官方網站",
+        publisher: "澳門特別行政區政府身份證明局",
+        verificationStatus: "verified",
+        checkedAt: "2026-12-23T02:45:00.000Z",
+        evidenceUrl: "https://www.dsi.gov.mo/"
+      }
+    ]
+  },
+  {
+    id: "islands_services_centre",
+    name: "離島政府綜合服務中心",
+    nameZh: "離島政府綜合服務中心",
+    nameEn: "Macao Government Services Centre in Islands",
+    namePt: "Centro de Serviços da RAEM das Ilhas",
+    categoryId: "public_service",
+    categoryLabel: "公共服務",
+    district: "氹仔",
+    address: "澳門氹仔哥英布拉街225號3樓（濠珀3樓）",
+    summary: "內設身份證明局服務專區可辦理澳門居民身份證續期／更換及特區護照，週一至五 09:00–18:00。",
+    description: "位於氹仔哥英布拉街225號3樓。",
+    audience: "resident",
+    dataStatus: "verified",
+    openingHours: [],
+    facilities: [],
+    fieldSources: [
+      {
+        fieldKey: "description_zh",
+        sourceId: "dsi_macao",
+        sourceName: "澳門身份證明局官方網站",
+        publisher: "澳門特別行政區政府身份證明局",
+        verificationStatus: "verified",
+        checkedAt: "2026-12-23T02:45:00.000Z",
+        evidenceUrl: "https://www.dsi.gov.mo/"
+      }
+    ]
+  },
+  {
+    id: "conde_s_januario_hospital",
+    name: "仁伯爵綜合醫院",
+    nameZh: "仁伯爵綜合醫院",
+    nameEn: "Conde S. Januário Hospital",
+    namePt: "Centro Hospitalar Conde de São Januário",
+    categoryId: "public_service",
+    categoryLabel: "公共服務",
+    district: "澳門半島",
+    address: "澳門若憲馬路",
+    summary: "俗稱山頂醫院，急診部 24 小時運作。",
+    description: "澳門衛生局轄下主要公立綜合醫院。",
+    audience: "both",
+    dataStatus: "verified",
+    openingHours: [],
+    facilities: [],
+    fieldSources: []
+  },
+  {
+    id: "macau_union_hospital",
+    name: "澳門協和醫院",
+    nameZh: "澳門協和醫院",
+    nameEn: "Macao Union Hospital",
+    namePt: "Complexo de Cuidados de Saúde das Ilhas",
+    categoryId: "public_service",
+    categoryLabel: "公共服務",
+    district: "路氹城",
+    address: "澳門離島醫院大馬路",
+    summary: "設有急診及專科門診。",
+    description: "離島醫療綜合體北京協和醫院澳門醫學中心。",
+    audience: "both",
+    dataStatus: "verified",
+    openingHours: [],
+    facilities: [],
+    fieldSources: []
+  },
+  {
+    id: "macao_post_headquarters",
+    name: "澳門郵政總局",
+    nameZh: "澳門郵政總局",
+    nameEn: "Macao Post Headquarters",
+    namePt: "Edifício Sede dos Correios de Macau",
+    categoryId: "public_service",
+    categoryLabel: "公共服務",
+    district: "澳門半島",
+    address: "澳門議事亭前地",
+    summary: "提供寄信、包裹及集郵服務。",
+    description: "澳門郵電局總部大樓。",
+    audience: "both",
+    dataStatus: "verified",
+    openingHours: [],
+    facilities: [],
+    fieldSources: []
+  }
+];
+
+test("rankRelevantPlaces routes civic service task queries cleanly without cross-bleeding", () => {
+  // Traditional variant '証' + service question
+  const idZh = rankRelevantPlaces(PUBLIC_SERVICE_CATALOG, "身份証要在哪裡更換？");
+  assert.equal(idZh.matchedPlaces[0].id, "dsi_headquarters");
+  assert.deepEqual(
+    idZh.matchedPlaces.map(p => p.id).sort(),
+    ["dsi_headquarters", "islands_services_centre", "public_services_centre"]
+  );
+  assert.equal(idZh.matchType, "specific");
+
+  // Simplified Chinese
+  const idSimp = rankRelevantPlaces(PUBLIC_SERVICE_CATALOG, "澳门身份证在哪里更换？");
+  assert.equal(idSimp.matchedPlaces[0].id, "dsi_headquarters");
+  assert.deepEqual(
+    idSimp.matchedPlaces.map(p => p.id).sort(),
+    ["dsi_headquarters", "islands_services_centre", "public_services_centre"]
+  );
+
+  // English & Portuguese ID card / BIR renewal queries
+  const idEn = rankRelevantPlaces(PUBLIC_SERVICE_CATALOG, "Where can I renew my Macao ID card?");
+  assert.equal(idEn.matchedPlaces[0].id, "dsi_headquarters");
+  assert.deepEqual(
+    idEn.matchedPlaces.map(p => p.id).sort(),
+    ["dsi_headquarters", "islands_services_centre", "public_services_centre"]
+  );
+
+  const idPt = rankRelevantPlaces(PUBLIC_SERVICE_CATALOG, "Onde posso renovar o meu bilhete de identidade em Macau?");
+  assert.equal(idPt.matchedPlaces[0].id, "dsi_headquarters");
+  assert.deepEqual(
+    idPt.matchedPlaces.map(p => p.id).sort(),
+    ["dsi_headquarters", "islands_services_centre", "public_services_centre"]
+  );
+
+  // Emergency hospital query must NOT pull in DSI or Post Office
+  const er = rankRelevantPlaces(PUBLIC_SERVICE_CATALOG, "半夜唔舒服去邊度睇急症？");
+  assert.deepEqual(
+    er.matchedPlaces.map(p => p.id).sort(),
+    ["conde_s_januario_hospital", "macau_union_hospital"]
+  );
+
+  // Direct hospital name match should keep ONLY that specific hospital
+  const exactHospital = rankRelevantPlaces(PUBLIC_SERVICE_CATALOG, "仁伯爵綜合醫院地址在哪裡？");
+  assert.deepEqual(exactHospital.matchedPlaces.map(p => p.id), ["conde_s_januario_hospital"]);
+
+  // Post office query must NOT pull in DSI or hospitals
+  const mail = rankRelevantPlaces(PUBLIC_SERVICE_CATALOG, "邊度可以寄明信片同買郵票？");
+  assert.deepEqual(mail.matchedPlaces.map(p => p.id), ["macao_post_headquarters"]);
+});
+
+test("generateGroundedAnswer preserves all 3 DSI venues and passes summaries to AI resolver", async () => {
+  const result = await generateGroundedAnswer({
+    query: "身份証要在哪裡更換？",
+    catalogPlaces: PUBLIC_SERVICE_CATALOG,
+    aiBinding: {
+      async run() {
+        return {
+          response: "更換澳門居民身份證可前往身份證明局總辦事處（中華廣場 1 樓）、政府綜合服務中心（慕拉士大馬路 222 號地下）或離島政府綜合服務中心（氹仔哥英布拉街 225 號 3 樓）。"
+        };
+      }
+    }
+  });
+
+  assert.equal(result.sufficientData, true);
+  assert.equal(result.mode, "ai");
+  assert.deepEqual(
+    result.matchedPlaces.map(p => p.id),
+    ["dsi_headquarters", "public_services_centre", "islands_services_centre"]
+  );
+  assert.ok(result.citations.some(c => c.sourceId === "dsi_macao"));
+
+  // Verify AI resolver prompt includes place summaries for general semantic task matching
+  let resolverPrompt = "";
+  const semanticRes = await generateGroundedAnswer({
+    query: "想去領養寵物或者辦車牌要點做？",
+    catalogPlaces: PUBLIC_SERVICE_CATALOG,
+    aiBinding: {
+      async run(_model, input) {
+        resolverPrompt = input.messages[1].content;
+        return { response: "{\"placeIds\":[]}" };
+      }
+    }
+  });
+
+  assert.equal(semanticRes.sufficientData, false);
+  assert.match(resolverPrompt, /專責辦理澳門居民身份證續期/);
+});
