@@ -39,6 +39,11 @@ const {
   getTabItems,
   normalizeLang
 } = require("../miniprogram/services/i18n.js");
+const {
+  computePinLabelLayout,
+  formatPinLabelText,
+  withAlphaHex
+} = require("../miniprogram/services/map-labels.js");
 
 function mockRequester(handler) {
   return options => {
@@ -723,4 +728,31 @@ test("geo native map helpers build POI-accurate Google Maps URL and handle WGS84
       globalThis.wx = prevWx;
     }
   }
+});
+
+test("map-labels resolves collisions by flipping right/left and hiding crowded labels without covering pins", () => {
+  // Below threshold scale -> all labels hidden
+  const crowded = [
+    { markerId: 1, name: "大三巴牌坊", mapLatitude: 22.1975, mapLongitude: 113.5405 },
+    { markerId: 2, name: "澳門博物館", mapLatitude: 22.1975, mapLongitude: 113.5415 }, // east -> blocks #1's right side at scale 15
+    { markerId: 3, name: "夾在中間", mapLatitude: 22.1975, mapLongitude: 113.5410 }   // sandwiched between #1 and #2 -> collides both sides
+  ];
+
+  assert.deepEqual(computePinLabelLayout(crowded, { scale: 12, activeMarkerId: -1 }), {});
+
+  const at15 = computePinLabelLayout(crowded, { scale: 15, activeMarkerId: -1 });
+  // #1's right side hits #3's pin -> flips cleanly to LEFT with negative anchorX clearing pin radius!
+  assert.equal(at15[1].side, "left");
+  assert.ok(at15[1].anchorX < -30);
+  // #2's right side is clear -> stays on RIGHT clearing pin radius (18px)!
+  assert.equal(at15[2].side, "right");
+  assert.equal(at15[2].anchorX, 18);
+  // #3 is sandwiched between #1 and #2 -> cleanly hidden!
+  assert.equal(at15[3], undefined);
+
+  assert.equal(formatPinLabelText("大三巴牌坊"), "大三巴牌坊");
+  assert.match(formatPinLabelText("Macao Government Services Centre Areia Preta"), /…$/);
+  assert.equal(withAlphaHex("#FFFFFF", 0.5), "#FFFFFF80");
+  assert.equal(withAlphaHex("#162231", 0), "#16223100");
+  assert.equal(withAlphaHex("#162231", 1), "#162231FF");
 });

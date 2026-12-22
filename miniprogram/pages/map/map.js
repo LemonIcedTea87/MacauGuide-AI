@@ -17,13 +17,18 @@ const {
   getMessages
 } = require("../../services/i18n");
 
+const {
+  PIN_LABEL_MIN_SCALE,
+  computePinLabelLayout,
+  areLayoutsEqual,
+  withAlphaHex
+} = require("../../services/map-labels");
+
 const MACAU_DEFAULT_CENTER = {
   latitude: 22.172,
   longitude: 113.553,
   scale: 12
 };
-
-const PIN_LABEL_MIN_SCALE = 14;
 
 Page({
   data: {
@@ -52,7 +57,10 @@ Page({
     this._animTimer = null;
     this._animSeq = 0;
     this._isAnimating = false;
-    this._showPinLabels = false;
+    this._labelPlacements = {};
+    this._lastLabelScale = MACAU_DEFAULT_CENTER.scale;
+    this._labelAnimTimer = null;
+    this._labelAnimSeq = 0;
     this._mapCtx = null;
     this._camera = {
       latitude: MACAU_DEFAULT_CENTER.latitude,
@@ -101,6 +109,7 @@ Page({
 
   onUnload() {
     this.stopCameraAnimation();
+    this.stopLabelAnimation();
   },
 
   onShow() {
@@ -127,10 +136,10 @@ Page({
     }, () => {
       if (langChanged) {
         this.loadMapPlaces();
-      } else if (themeChanged && this._showPinLabels && this.data.mappedPlaces.length > 0) {
+      } else if (themeChanged && Object.keys(this._labelPlacements || {}).length > 0 && this.data.mappedPlaces.length > 0) {
         const activeId = this.data.selectedPlace ? this.data.selectedPlace.markerId : -1;
         this.setData({
-          markers: this.buildMarkers(this.data.mappedPlaces, activeId)
+          markers: this.buildMarkers(this.data.mappedPlaces, activeId, this.toOpacityMap(this._labelPlacements, 1))
         });
       }
     });
@@ -222,14 +231,16 @@ Page({
     });
 
     this.stopCameraAnimation();
-    this._showPinLabels = MACAU_DEFAULT_CENTER.scale >= PIN_LABEL_MIN_SCALE;
+    this.stopLabelAnimation();
+    this._labelPlacements = {};
+    this._lastLabelScale = MACAU_DEFAULT_CENTER.scale;
     this._camera = {
       latitude: MACAU_DEFAULT_CENTER.latitude,
       longitude: MACAU_DEFAULT_CENTER.longitude,
       scale: MACAU_DEFAULT_CENTER.scale
     };
 
-    const markers = this.buildMarkers(mappedPlaces, -1);
+    const markers = this.buildMarkers(mappedPlaces, -1, {});
 
     this.setData({
       loading: false,
@@ -252,6 +263,24 @@ Page({
       this._animTimer = null;
     }
     this._isAnimating = false;
+  },
+
+  stopLabelAnimation() {
+    this._labelAnimSeq = (this._labelAnimSeq || 0) + 1;
+    if (this._labelAnimTimer) {
+      clearTimeout(this._labelAnimTimer);
+      this._labelAnimTimer = null;
+    }
+  },
+
+  toOpacityMap(layout, opacity) {
+    const result = {};
+    const keys = Object.keys(layout || {});
+    for (let i = 0; i < keys.length; i += 1) {
+      const k = keys[i];
+      result[k] = { ...layout[k], opacity };
+    }
+    return result;
   },
 
   readLiveCamera() {
@@ -322,6 +351,7 @@ Page({
 
     if (e.type === "begin") {
       this.stopCameraAnimation();
+      this.stopLabelAnimation();
       return;
     }
 
@@ -345,21 +375,106 @@ Page({
     }
   },
 
-  syncPinLabelsForScale(scale) {
+  syncPinLabelsForScale(scale, force) {
     if (typeof scale !== "number" || !this.data.mappedPlaces || this.data.mappedPlaces.length === 0) {
       return;
     }
 
-    const shouldShow = scale >= PIN_LABEL_MIN_SCALE;
-    if (shouldShow === Boolean(this._showPinLabels)) {
+    const hadLabels = Object.keys(this._labelPlacements || {}).length > 0;
+    const willShow = scale >= PIN_LABEL_MIN_SCALE;
+    const scaleDelta = Math.abs(scale - (this._lastLabelScale || 0));
+
+    if (!force && !hadLabels && !willShow) {
+      this._lastLabelScale = scale;
       return;
     }
 
-    this._showPinLabels = shouldShow;
+    if (!force && hadLabels && willShow && scaleDelta < 0.35) {
+      return;
+    }
+
+    this._lastLabelScale = scale;
     const activeId = this.data.selectedPlace ? this.data.selectedPlace.markerId : -1;
-    this.setData({
-      markers: this.buildMarkers(this.data.mappedPlaces, activeId)
+    const nextLayout = computePinLabelLayout(this.data.mappedPlaces, {
+      scale,
+      activeMarkerId: activeId
     });
+
+    if (areLayoutsEqual(this._labelPlacements, nextLayout)) {
+      return;
+    }
+
+    this.animatePinLabelsTo(nextLayout, activeId);
+  },
+
+  animatePinLabelsTo(nextLayout, activeMarkerId) {
+    const prevLayout = this._labelPlacements || {};
+    this.stopLabelAnimation();
+    const animId = this._labelAnimSeq;
+    const totalSteps = 6;
+    const stepMs = 28;
+    let step = 0;
+
+    const tick = () => {
+      if (animId !== this._labelAnimSeq) {
+        return;
+      }
+
+      step += 1;
+      const t = Math.min(1, step / totalSteps);
+      // Smooth ease-out curve for crisp fade-in and fade-out.
+      const eased = 1 - Math.pow(1 - t, 2);
+      const frameLabels = {};
+
+      if (step === totalSteps) {
+        this._labelPlacements = nextLayout;
+        this._labelAnimTimer = null;
+        const finalKeys = Object.keys(nextLayout);
+        for (let i = 0; i < finalKeys.length; i += 1) {
+          const k = finalKeys[i];
+          frameLabels[k] = { ...nextLayout[k], opacity: 1 };
+        }
+        this.setData({
+          markers: this.buildMarkers(this.data.mappedPlaces, activeMarkerId, frameLabels)
+        });
+        return;
+      }
+
+      // Entering & persisting labels
+      const nextKeys = Object.keys(nextLayout);
+      for (let i = 0; i < nextKeys.length; i += 1) {
+        const k = nextKeys[i];
+        const prev = prevLayout[k];
+        const isPersistingSameSide = Boolean(prev && prev.side === nextLayout[k].side);
+        frameLabels[k] = {
+          ...nextLayout[k],
+          opacity: isPersistingSameSide ? 1 : eased
+        };
+      }
+
+      // Exiting labels fade out smoothly before removal
+      const prevKeys = Object.keys(prevLayout);
+      for (let i = 0; i < prevKeys.length; i += 1) {
+        const k = prevKeys[i];
+        if (!nextLayout[k]) {
+          const fadeOut = 1 - eased;
+          if (fadeOut > 0.05) {
+            frameLabels[k] = {
+              ...prevLayout[k],
+              opacity: fadeOut
+            };
+          }
+        }
+      }
+
+      this.setData({
+        markers: this.buildMarkers(this.data.mappedPlaces, activeMarkerId, frameLabels)
+      });
+
+      this._labelAnimTimer = setTimeout(tick, stepMs);
+    };
+
+    this._labelAnimTimer = setTimeout(tick, 16);
   },
 
   runJsCameraGlide(targetLat, targetLng, targetScale, animId) {
@@ -409,7 +524,7 @@ Page({
       } else {
         this._animTimer = null;
         this._isAnimating = false;
-        this.syncPinLabelsForScale(this._camera.scale);
+        this.syncPinLabelsForScale(this._camera.scale, true);
       }
     };
 
@@ -432,9 +547,14 @@ Page({
     this.runJsCameraGlide(targetLat, targetLng, targetScale, animId);
   },
 
-  buildMarkers(mappedPlaces, activeMarkerId) {
-    const showLabels = Boolean(this._showPinLabels);
+  buildMarkers(mappedPlaces, activeMarkerId, labelMapOverride) {
+    const labelMap = labelMapOverride !== undefined
+      ? labelMapOverride
+      : this.toOpacityMap(this._labelPlacements, 1);
     const isDark = this.data.theme === "dark";
+    const textHex = isDark ? "#EEF3F8" : "#1B2838";
+    const bgHex = isDark ? "#162231" : "#FFFFFF";
+    const borderHex = isDark ? "#2E445D" : "#D6E0EB";
 
     return mappedPlaces.map(place => {
       const isSelected = place.markerId === activeMarkerId;
@@ -458,19 +578,21 @@ Page({
         }
       };
 
-      if (showLabels && !isSelected) {
+      const placement = !isSelected ? labelMap[place.markerId] : null;
+      if (placement && placement.opacity > 0.02) {
+        const op = placement.opacity;
         marker.label = {
-          content: place.name,
-          color: isDark ? "#EEF3F8" : "#1B2838",
+          content: placement.content,
+          color: withAlphaHex(textHex, op),
           fontSize: 11,
-          anchorX: 16,
-          anchorY: -20,
+          anchorX: placement.anchorX,
+          anchorY: placement.anchorY,
           borderRadius: 10,
-          bgColor: isDark ? "#162231" : "#FFFFFF",
+          bgColor: withAlphaHex(bgHex, op * 0.94),
           borderWidth: 1,
-          borderColor: isDark ? "#2E445D" : "#D6E0EB",
+          borderColor: withAlphaHex(borderHex, op * 0.9),
           padding: 4,
-          textAlign: "left"
+          textAlign: placement.side === "left" ? "right" : "left"
         };
       }
 
@@ -483,12 +605,21 @@ Page({
       return;
     }
 
-    const markers = this.buildMarkers(this.data.mappedPlaces, -1);
+    const nextLayout = computePinLabelLayout(this.data.mappedPlaces, {
+      scale: this._camera.scale,
+      activeMarkerId: -1
+    });
     this.setData({
       selectedPlace: null,
-      selectedIsFavorited: false,
-      markers
+      selectedIsFavorited: false
     });
+    if (areLayoutsEqual(this._labelPlacements, nextLayout)) {
+      this.setData({
+        markers: this.buildMarkers(this.data.mappedPlaces, -1)
+      });
+    } else {
+      this.animatePinLabelsTo(nextLayout, -1);
+    }
   },
 
   onMapTap() {
