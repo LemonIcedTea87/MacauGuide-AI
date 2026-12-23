@@ -3,11 +3,14 @@ import assert from "node:assert/strict";
 import worker from "../src/index.js";
 import { parseDeviceId, parseTelemetryBody } from "../src/filters.js";
 import {
+  classifyDeviceLocateResult,
   computeDeviceLedState,
   formatTelemetrySnapshot,
+  TELEMETRY_STALE_MINUTES,
   sha256Hex,
   verifyDeviceKey
 } from "../src/hardware.js";
+import { buildTriggerDeviceLocateQuery } from "../src/queries.js";
 import { generateGroundedAnswer } from "../src/ai.js";
 
 test("verifies device key via SHA-256 constant-time digest", async () => {
@@ -116,6 +119,34 @@ test("computes LED state from opening hours and active locate override", () => {
   assert.equal(locating.ledColor, "blue");
   assert.equal(locating.blink, true);
   assert.equal(locating.overrideRemainingSec, 15);
+});
+
+test("rejects locate updates for inactive or stale hardware nodes", () => {
+  const query = buildTriggerDeviceLocateQuery("esp32_ruins_01");
+
+  assert.deepEqual(query.values, ["esp32_ruins_01", TELEMETRY_STALE_MINUTES]);
+  assert.match(query.text, /target\.is_active = TRUE/);
+  assert.match(query.text, /target\.last_activity_at IS NOT NULL/);
+  assert.match(query.text, /target\.last_activity_at >= NOW\(\) - \(\$2::int \* INTERVAL '1 minute'\)/);
+  assert.match(query.text, /\(u\.device_id IS NOT NULL\) AS "updated"/);
+  assert.doesNotMatch(query.text, /d\.last_seen_at,\s*\)/);
+
+  assert.equal(classifyDeviceLocateResult(null).status, "not_found");
+  assert.equal(classifyDeviceLocateResult({ isActive: false, updated: false }).status, "not_found");
+  assert.equal(classifyDeviceLocateResult({ isActive: true, updated: false, isOnline: false }).status, "offline");
+
+  const updated = classifyDeviceLocateResult({
+    isActive: true,
+    updated: true,
+    deviceId: "esp32_ruins_01",
+    placeId: "ruins_of_st_paul",
+    deviceName: "Ruins node",
+    ledOverride: "locate",
+    ledOverrideUntil: "2026-12-22T02:00:20Z"
+  });
+  assert.equal(updated.status, "updated");
+  assert.equal(updated.data.deviceId, "esp32_ruins_01");
+  assert.equal(updated.data.ledOverride, "locate");
 });
 
 test("enforces auth, methods, and validation on hardware endpoints", async () => {

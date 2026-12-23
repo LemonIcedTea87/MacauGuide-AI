@@ -23,6 +23,7 @@ import {
   buildTriggerDeviceLocateQuery
 } from "./queries.js";
 import {
+  classifyDeviceLocateResult,
   computeDeviceLedState,
   formatTelemetrySnapshot,
   verifyDeviceKey
@@ -349,7 +350,7 @@ async function triggerDeviceLocate(connectionString, deviceId) {
 
   return withPostgres(connectionString, async client => {
     const result = await client.query(query.text, query.values);
-    return result.rows[0] || null;
+    return classifyDeviceLocateResult(result.rows[0]);
   });
 }
 
@@ -551,8 +552,8 @@ export default {
       }
 
       try {
-        const updated = await triggerDeviceLocate(connectionString, parsedDevice.deviceId);
-        if (!updated) {
+        const locate = await triggerDeviceLocate(connectionString, parsedDevice.deviceId);
+        if (locate.status === "not_found") {
           return jsonResponse({
             ok: false,
             error: {
@@ -562,10 +563,20 @@ export default {
           }, 404);
         }
 
+        if (locate.status === "offline") {
+          return jsonResponse({
+            ok: false,
+            error: {
+              code: "DEVICE_OFFLINE",
+              message: "硬體節點目前離線，無法發送亮燈定位指令。請確認裝置供電及連線後再試。"
+            }
+          }, 409);
+        }
+
         return jsonResponse({
           ok: true,
           data: {
-            ...updated,
+            ...locate.data,
             ledColor: "blue",
             durationSeconds: 20
           }

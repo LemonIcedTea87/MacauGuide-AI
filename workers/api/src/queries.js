@@ -1,3 +1,5 @@
+import { TELEMETRY_STALE_MINUTES } from "./hardware.js";
+
 const SEARCH_FIELDS = [
   "p.name_zh",
   "p.name_pt",
@@ -669,22 +671,56 @@ export function buildDeviceStateQueries(deviceId) {
   return { device, openingHours };
 }
 
-export function buildTriggerDeviceLocateQuery(deviceId) {
+export function buildTriggerDeviceLocateQuery(deviceId, staleMinutes = TELEMETRY_STALE_MINUTES) {
   return {
     text: [
-      "UPDATE place_devices",
-      "SET",
-      "  led_override = 'locate',",
-      "  led_override_until = NOW() + INTERVAL '20 seconds'",
-      "WHERE device_id = $1",
-      "  AND is_active = TRUE",
-      "RETURNING",
-      "  device_id AS \"deviceId\",",
-      "  place_id AS \"placeId\",",
-      "  device_name AS \"deviceName\",",
-      "  led_override AS \"ledOverride\",",
-      "  led_override_until AS \"ledOverrideUntil\""
+      "WITH target AS (",
+      "  SELECT",
+      "    d.device_id,",
+      "    d.is_active,",
+      "    COALESCE(",
+      "      (",
+      "        SELECT MAX(t.recorded_at)",
+      "        FROM place_telemetry t",
+      "        WHERE t.device_id = d.device_id",
+      "      ),",
+      "      d.last_seen_at",
+      "    ) AS last_activity_at",
+      "  FROM place_devices d",
+      "  WHERE d.device_id = $1",
+      "),",
+      "updated AS (",
+      "  UPDATE place_devices d",
+      "  SET",
+      "    led_override = 'locate',",
+      "    led_override_until = NOW() + INTERVAL '20 seconds'",
+      "  FROM target",
+      "  WHERE d.device_id = target.device_id",
+      "    AND target.is_active = TRUE",
+      "    AND target.last_activity_at IS NOT NULL",
+      "    AND target.last_activity_at >= NOW() - ($2::int * INTERVAL '1 minute')",
+      "  RETURNING",
+      "    d.device_id,",
+      "    d.place_id,",
+      "    d.device_name,",
+      "    d.led_override,",
+      "    d.led_override_until",
+      ")",
+      "SELECT",
+      "  t.is_active AS \"isActive\",",
+      "  (u.device_id IS NOT NULL) AS \"updated\",",
+      "  COALESCE(u.device_id, t.device_id) AS \"deviceId\",",
+      "  u.place_id AS \"placeId\",",
+      "  u.device_name AS \"deviceName\",",
+      "  u.led_override AS \"ledOverride\",",
+      "  u.led_override_until AS \"ledOverrideUntil\",",
+      "  CASE",
+      "    WHEN t.last_activity_at IS NULL THEN FALSE",
+      "    ELSE t.last_activity_at >= NOW() - ($2::int * INTERVAL '1 minute')",
+      "  END AS \"isOnline\"",
+      "FROM target t",
+      "LEFT JOIN updated u ON u.device_id = t.device_id"
     ].join("\n"),
-    values: [deviceId]
+    values: [deviceId, staleMinutes]
   };
 }

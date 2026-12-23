@@ -167,7 +167,7 @@
               <text>{{t.placeDetailBtn}}</text>
             </view>
             <view
-              class="node-btn node-btn-locate {{locatingDeviceId === item.deviceId ? 'btn-disabled' : ''}}"
+              class="node-btn node-btn-locate {{!item.isOnline || locatingDeviceId === item.deviceId ? 'btn-disabled' : ''}}"
               data-device-id="{{item.deviceId}}"
               bindtap="onLocateNode"
             >

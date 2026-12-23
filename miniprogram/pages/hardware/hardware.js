@@ -352,6 +352,19 @@ Page({
       return;
     }
 
+    const node = (this.data.nodes || []).find(item => item.deviceId === deviceId);
+    if (!node) {
+      return;
+    }
+
+    if (!node.isOnline) {
+      wx.showToast({
+        title: this.data.t.hwLocateOffline,
+        icon: "none"
+      });
+      return;
+    }
+
     this.setData({
       locatingDeviceId: deviceId
     });
@@ -362,8 +375,11 @@ Page({
     });
 
     if (!res.ok) {
+      const isOffline = Boolean(res.error && res.error.code === "DEVICE_OFFLINE");
       wx.showToast({
-        title: (res.error && res.error.message) || "發送亮燈指令失敗",
+        title: isOffline
+          ? this.data.t.hwLocateOffline
+          : (res.error && res.error.message) || "發送亮燈指令失敗",
         icon: "none"
       });
       return;

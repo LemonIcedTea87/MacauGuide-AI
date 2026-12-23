@@ -117,7 +117,7 @@
             <text>{{t.hwRefresh}}</text>
           </view>
           <view
-            class="hw-action-btn hw-action-locate {{locatingDevice ? 'hw-btn-disabled' : ''}}"
+            class="hw-action-btn hw-action-locate {{!place.liveTelemetry.isOnline || locatingDevice ? 'hw-btn-disabled' : ''}}"
             bindtap="onLocateHardwareNode"
           >
             <text>{{locatingDevice ? t.hwSending : t.hwLocate}}</text>

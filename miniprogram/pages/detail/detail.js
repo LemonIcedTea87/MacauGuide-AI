@@ -467,6 +467,17 @@ Page({
       return;
     }
 
+    if (!telemetry.isOnline) {
+      this.setData({
+        locateFeedback: ""
+      });
+      wx.showToast({
+        title: this.data.t.hwLocateOffline,
+        icon: "none"
+      });
+      return;
+    }
+
     this.setData({
       locatingDevice: true,
       locateFeedback: ""
@@ -474,11 +485,14 @@ Page({
 
     const res = await triggerDeviceLocate(telemetry.deviceId);
     if (!res.ok) {
+      const isOffline = Boolean(res.error && res.error.code === "DEVICE_OFFLINE");
       this.setData({
         locatingDevice: false
       });
       wx.showToast({
-        title: (res.error && res.error.message) || "發送亮燈指令失敗",
+        title: isOffline
+          ? this.data.t.hwLocateOffline
+          : (res.error && res.error.message) || "發送亮燈指令失敗",
         icon: "none"
       });
       return;

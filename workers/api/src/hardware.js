@@ -95,6 +95,27 @@ export function formatTelemetrySnapshot(row, nowDate = new Date()) {
   };
 }
 
+export function classifyDeviceLocateResult(row) {
+  if (!row || !row.isActive) {
+    return { status: "not_found" };
+  }
+
+  if (!row.updated) {
+    return { status: "offline" };
+  }
+
+  return {
+    status: "updated",
+    data: {
+      deviceId: row.deviceId,
+      placeId: row.placeId,
+      deviceName: row.deviceName,
+      ledOverride: row.ledOverride,
+      ledOverrideUntil: row.ledOverrideUntil
+    }
+  };
+}
+
 export function computeDeviceLedState({
   openingHours = [],
   ledOverride = "auto",
