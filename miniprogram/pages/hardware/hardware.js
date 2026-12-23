@@ -14,6 +14,16 @@ const {
   getThemeState
 } = require("../../services/theme");
 
+function isBluetoothUnsupported(err) {
+  if (err && Number(err.errCode) === 10009) {
+    return true;
+  }
+
+  const message = String((err && err.errMsg) || "").toLowerCase();
+
+  return /暂不支持|暫不支援|暂不支援|不支援|不支持|not support|unsupported|platform|平台|devtools|developer tools|simulator/.test(message);
+}
+
 Page({
   data: {
     ...getThemeState(),
@@ -218,7 +228,7 @@ Page({
 
     if (typeof wx.openBluetoothAdapter !== "function") {
       this.setData({
-        bleMessage: "目前環境不支援微信藍牙 API。"
+        bleMessage: this.data.t.bleUnsupported
       });
       return;
     }
@@ -284,7 +294,9 @@ Page({
           fail: err => {
             this.setData({
               bleScanning: false,
-              bleMessage: `無法開始藍牙掃描（${(err && err.errMsg) || "請確認已開啟藍牙權限"}）。`
+              bleMessage: isBluetoothUnsupported(err)
+                ? this.data.t.bleUnsupported
+                : this.data.t.bleUnavailable
             });
           }
         });
@@ -292,7 +304,9 @@ Page({
       fail: err => {
         this.setData({
           bleScanning: false,
-          bleMessage: `請於真機開啟系統藍牙後再掃描（${(err && err.errMsg) || "開發者工具不支援真實 BLE"}）。`
+          bleMessage: isBluetoothUnsupported(err)
+            ? this.data.t.bleUnsupported
+            : this.data.t.bleUnavailable
         });
       }
     });
