@@ -19,8 +19,14 @@
 #include <DHT.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
+#if __has_include(<BLEDevice.h>)
 #include <BLEDevice.h>
 #include <BLEAdvertising.h>
+#define MG_USE_LEGACY_BLE 1
+#elif __has_include(<BLE.h>)
+#include <BLE.h>
+#define MG_USE_NEW_BLE 1
+#endif
 
 #include "secrets.h"
 
@@ -52,6 +58,9 @@ unsigned long lastBlinkMs = 0;
 
 bool blinkPhase = false;
 bool ledShouldBlink = false;
+int buttonIdleState = HIGH;
+int lastButtonState = HIGH;
+unsigned long lastButtonPressMs = 0;
 String currentLedColor = "white";
 String currentLedMode = "auto";
 String currentMacauTime = "--:--";
@@ -287,12 +296,27 @@ void pollDeviceState() {
 }
 
 void startBleBeacon() {
+#if defined(MG_USE_LEGACY_BLE)
   BLEDevice::init(BLE_DEVICE_NAME);
   BLEAdvertising* advertising = BLEDevice::getAdvertising();
   advertising->setScanResponse(true);
   advertising->setMinPreferred(0x06);
   BLEDevice::startAdvertising();
   Serial.printf("[BLE] Advertising beacon as %s\n", BLE_DEVICE_NAME);
+#elif defined(MG_USE_NEW_BLE)
+  if (!BLE.begin(BLE_DEVICE_NAME)) {
+    Serial.println("[BLE] BLE.begin failed.");
+    return;
+  }
+  BLEAdvertising adv = BLE.getAdvertising();
+  if (adv.start()) {
+    Serial.printf("[BLE] Advertising beacon as %s\n", BLE_DEVICE_NAME);
+  } else {
+    Serial.println("[BLE] Failed to start BLE advertising.");
+  }
+#else
+  Serial.println("[BLE] No BLE library available in this core; skipping beacon.");
+#endif
 }
 
 void setup() {
@@ -302,6 +326,10 @@ void setup() {
   pinMode(PIN_TRIG, OUTPUT);
   pinMode(PIN_ECHO, INPUT);
   pinMode(PIN_BUTTON, INPUT_PULLUP);
+  delay(20);
+  buttonIdleState = digitalRead(PIN_BUTTON);
+  lastButtonState = buttonIdleState;
+  Serial.printf("[Button] Idle state detected: %s\n", buttonIdleState == HIGH ? "HIGH (active-LOW)" : "LOW (active-HIGH)");
   pinMode(PIN_LED_R, OUTPUT);
   pinMode(PIN_LED_G, OUTPUT);
   pinMode(PIN_LED_B, OUTPUT);
@@ -330,10 +358,12 @@ void loop() {
     applyLedColor(currentLedColor, blinkPhase);
   }
 
-  bool buttonTriggered = (digitalRead(PIN_BUTTON) == LOW);
-  if (buttonTriggered) {
+  int currentButtonState = digitalRead(PIN_BUTTON);
+  bool buttonEdgePressed = (currentButtonState != buttonIdleState && lastButtonState == buttonIdleState && now - lastButtonPressMs > 400);
+  lastButtonState = currentButtonState;
+  if (buttonEdgePressed) {
+    lastButtonPressMs = now;
     Serial.println("[Button] Physical refresh triggered!");
-    delay(250); // simple debounce
     ensureWifiConnected();
     postTelemetry(true);
     pollDeviceState();
