@@ -19,17 +19,18 @@
 #include <DHT.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
-#include <esp_arduino_version.h>
-#if defined(ESP_ARDUINO_VERSION_MAJOR) && ESP_ARDUINO_VERSION_MAJOR >= 4
-#include <BLE.h>
-#define MG_USE_NEW_BLE 1
-#else
-#include <BLEDevice.h>
-#include <BLEAdvertising.h>
-#define MG_USE_LEGACY_BLE 1
-#endif
+#include <esp32-hal-bt.h>
+#include <esp_bt.h>
+#include <esp_mac.h>
 
 #include "secrets.h"
+
+// Keep BLE controller memory (~28 KB) while letting initArduino() release unused
+// Classic Bluetooth memory (~36 KB), and drive BLE advertising directly over VHCI
+// without loading the heavy ~95 KB Bluedroid host stack so HTTPS TLS has ample heap.
+extern "C" bool bleInUse(void) {
+  return true;
+}
 
 // Pin definitions (safe non-strapping GPIOs on ESP32 DevKitC)
 #define PIN_DHT        4
@@ -229,6 +230,7 @@ void postTelemetry(bool buttonPressed) {
     return;
   }
 
+  http.setTimeout(8000);
   http.addHeader("Content-Type", "application/json");
   http.addHeader("X-Device-Key", DEVICE_API_KEY);
 
@@ -249,8 +251,9 @@ void postTelemetry(bool buttonPressed) {
   serializeJson(doc, payload);
 
   int httpCode = http.POST(payload);
-  Serial.printf("[Telemetry] POST %d | T=%.1fC H=%.1f%% Crowd=%s Heap=%u\n",
-                httpCode, lastTempC, lastHumidityPct, lastCrowdLevel.c_str(), ESP.getFreeHeap());
+  Serial.printf("[Telemetry] POST %d | T=%.1fC H=%.1f%% Crowd=%s Heap=%u MaxBlk=%u\n",
+                httpCode, lastTempC, lastHumidityPct, lastCrowdLevel.c_str(),
+                ESP.getFreeHeap(), ESP.getMaxAllocHeap());
   http.end();
 }
 
@@ -267,6 +270,7 @@ void pollDeviceState() {
   if (!http.begin(client, url)) {
     return;
   }
+  http.setTimeout(8000);
 
   int httpCode = http.GET();
   if (httpCode == 200) {
@@ -296,59 +300,155 @@ void pollDeviceState() {
   http.end();
 }
 
+// ---- Ultra-lightweight Direct-HCI BLE Beacon (0 KB Bluedroid/NimBLE host RAM) ----
+static volatile bool gHciCmdDone = false;
+static volatile uint16_t gHciExpectedOpcode = 0;
+static volatile uint8_t gHciLastStatus = 0xFF;
+
+static void onVhciSendAvailable(void) {}
+
+static int onVhciRecv(uint8_t* data, uint16_t len) {
+  // HCI Event (0x04), Command Complete (0x0E): [0x04, 0x0E, paramLen, numCmds, opLo, opHi, status]
+  if (len >= 7 && data[0] == 0x04 && data[1] == 0x0E) {
+    uint16_t opcode = (uint16_t)data[4] | ((uint16_t)data[5] << 8);
+    if (opcode == gHciExpectedOpcode) {
+      gHciLastStatus = data[6];
+      gHciCmdDone = true;
+    }
+  }
+  return 0;
+}
+
+static esp_vhci_host_callback_t gVhciCallbacks = {
+  onVhciSendAvailable,
+  onVhciRecv
+};
+
+static bool sendHciCommand(uint8_t* pkt, uint16_t len) {
+  if (len < 4) {
+    return false;
+  }
+  unsigned long waitStart = millis();
+  while (!esp_vhci_host_check_send_available()) {
+    if (millis() - waitStart > 500) {
+      Serial.println("[BLE] VHCI send busy timeout.");
+      return false;
+    }
+    delay(2);
+  }
+  gHciExpectedOpcode = (uint16_t)pkt[1] | ((uint16_t)pkt[2] << 8);
+  gHciLastStatus = 0xFF;
+  gHciCmdDone = false;
+  esp_vhci_host_send_packet(pkt, len);
+
+  unsigned long ackStart = millis();
+  while (!gHciCmdDone) {
+    if (millis() - ackStart > 500) {
+      Serial.printf("[BLE] HCI cmd 0x%04X timeout.\n", gHciExpectedOpcode);
+      return false;
+    }
+    delay(2);
+  }
+  if (gHciLastStatus != 0x00) {
+    Serial.printf("[BLE] HCI cmd 0x%04X failed status=0x%02X\n", gHciExpectedOpcode, gHciLastStatus);
+    return false;
+  }
+  return true;
+}
+
 void startBleBeacon() {
-#if defined(MG_USE_LEGACY_BLE)
-  BLEDevice::init(BLE_DEVICE_NAME);
-  BLEAdvertising* advertising = BLEDevice::getAdvertising();
-  advertising->setScanResponse(true);
-  advertising->setMinPreferred(0x06);
-  BLEDevice::startAdvertising();
-  Serial.printf("[BLE] Advertising beacon as %s (legacy)\n", BLE_DEVICE_NAME);
-#elif defined(MG_USE_NEW_BLE)
-  BTStatus initStatus = BLE.begin(BLE_DEVICE_NAME);
-  if (!initStatus) {
-    Serial.printf("[BLE] BLE.begin failed: %s\n", initStatus.toString());
+  if (!btStartMode(BT_MODE_BLE)) {
+    Serial.println("[BLE] btStartMode(BT_MODE_BLE) failed.");
+    return;
+  }
+  esp_ble_tx_power_set(ESP_BLE_PWR_TYPE_ADV, ESP_PWR_LVL_P6);
+  if (esp_vhci_host_register_callback(&gVhciCallbacks) != ESP_OK) {
+    Serial.println("[BLE] esp_vhci_host_register_callback failed.");
     return;
   }
 
-  BLEAdvertising adv = BLE.getAdvertising();
-  // Put Complete Local Name in BOTH primary ADV and Scan Response so iOS/Android
-  // scanners receive MG-NODE-<placeId> on the very first advertisement packet.
-  BLEAdvertisementData advData;
-  advData.setFlags(BLEAdvFlag::GeneralDisc | BLEAdvFlag::BrEdrNotSupported);
-  advData.setName(BLE_DEVICE_NAME, true);
-
-  BLEAdvertisementData scanRespData;
-  scanRespData.setName(BLE_DEVICE_NAME, true);
-
-  adv.setName(BLE_DEVICE_NAME);
-  adv.setScanResponse(true);
-  adv.setInterval(100, 200);
-  adv.setAdvertisementData(advData);
-  adv.setScanResponseData(scanRespData);
-
-  BTStatus advStatus = adv.start();
-  if (advStatus) {
-    Serial.printf("[BLE] Advertising beacon as %s (stack=%s, addr=%s, heap=%u)\n",
-                  BLE_DEVICE_NAME, BLE.getStackName(), BLE.getAddress().toString().c_str(), ESP.getFreeHeap());
-  } else {
-    Serial.printf("[BLE] Failed to start BLE advertising: %s\n", advStatus.toString());
+  // 1. HCI_Reset (0x0C03)
+  uint8_t cmdReset[] = { 0x01, 0x03, 0x0C, 0x00 };
+  if (!sendHciCommand(cmdReset, sizeof(cmdReset))) {
+    return;
   }
-#else
-  Serial.println("[BLE] No BLE library available in this core; skipping beacon.");
-#endif
+
+  // 2. HCI_LE_Set_Advertising_Parameters (0x2006)
+  //    Interval 100ms-200ms (0x00A0-0x0140), ADV_SCAN_IND (0x02: scannable undirected,
+  //    sends both primary ADV + SCAN_RSP and cannot be stopped by accidental connections),
+  //    Public MAC, all 3 advertising channels (37/38/39).
+  uint8_t cmdAdvParams[] = {
+    0x01, 0x06, 0x20, 0x0F,
+    0xA0, 0x00,                   // Advertising_Interval_Min = 100ms
+    0x40, 0x01,                   // Advertising_Interval_Max = 200ms
+    0x02,                         // ADV_SCAN_IND (scannable undirected)
+    0x00,                         // Own_Address_Type = Public
+    0x00,                         // Peer_Address_Type
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x07,                         // Channels 37, 38, 39
+    0x00                          // Filter policy = allow all scan requests
+  };
+  if (!sendHciCommand(cmdAdvParams, sizeof(cmdAdvParams))) {
+    return;
+  }
+
+  const char* beaconName = BLE_DEVICE_NAME;
+  size_t fullNameLen = strlen(beaconName);
+
+  // 3. HCI_LE_Set_Advertising_Data (0x2008): Flags + Local Name in primary ADV
+  uint8_t cmdAdvData[4 + 1 + 31] = { 0 };
+  cmdAdvData[0] = 0x01;
+  cmdAdvData[1] = 0x08;
+  cmdAdvData[2] = 0x20;
+  cmdAdvData[3] = 0x20; // param_len = 32 (1 len byte + 31 data bytes)
+  uint8_t advIdx = 0;
+  // AD Flags: LE General Discoverable (0x02) | BR/EDR Not Supported (0x04) = 0x06
+  cmdAdvData[5 + advIdx++] = 0x02;
+  cmdAdvData[5 + advIdx++] = 0x01;
+  cmdAdvData[5 + advIdx++] = 0x06;
+  // AD Local Name: remaining budget = 31 - 3 - 2 = 26 bytes
+  size_t advNameMax = 31 - advIdx - 2;
+  size_t advNameLen = fullNameLen <= advNameMax ? fullNameLen : advNameMax;
+  cmdAdvData[5 + advIdx++] = (uint8_t)(advNameLen + 1);
+  cmdAdvData[5 + advIdx++] = (advNameLen == fullNameLen) ? 0x09 : 0x08;
+  memcpy(&cmdAdvData[5 + advIdx], beaconName, advNameLen);
+  advIdx += (uint8_t)advNameLen;
+  cmdAdvData[4] = advIdx;
+  if (!sendHciCommand(cmdAdvData, sizeof(cmdAdvData))) {
+    return;
+  }
+
+  // 4. HCI_LE_Set_Scan_Response_Data (0x2009): Complete Local Name (up to 29 bytes)
+  uint8_t cmdScanRsp[4 + 1 + 31] = { 0 };
+  cmdScanRsp[0] = 0x01;
+  cmdScanRsp[1] = 0x09;
+  cmdScanRsp[2] = 0x20;
+  cmdScanRsp[3] = 0x20;
+  size_t rspNameMax = 29;
+  size_t rspNameLen = fullNameLen <= rspNameMax ? fullNameLen : rspNameMax;
+  cmdScanRsp[5] = (uint8_t)(rspNameLen + 1);
+  cmdScanRsp[6] = (rspNameLen == fullNameLen) ? 0x09 : 0x08;
+  memcpy(&cmdScanRsp[7], beaconName, rspNameLen);
+  cmdScanRsp[4] = (uint8_t)(rspNameLen + 2);
+  if (!sendHciCommand(cmdScanRsp, sizeof(cmdScanRsp))) {
+    return;
+  }
+
+  // 5. HCI_LE_Set_Advertise_Enable (0x200A) = 1
+  uint8_t cmdAdvEnable[] = { 0x01, 0x0A, 0x20, 0x01, 0x01 };
+  if (!sendHciCommand(cmdAdvEnable, sizeof(cmdAdvEnable))) {
+    return;
+  }
+
+  uint8_t btMac[6] = { 0 };
+  esp_read_mac(btMac, ESP_MAC_BT);
+  Serial.printf("[BLE] HCI beacon active as %s (mac=%02X:%02X:%02X:%02X:%02X:%02X, heap=%u, maxBlk=%u)\n",
+                beaconName, btMac[0], btMac[1], btMac[2], btMac[3], btMac[4], btMac[5],
+                ESP.getFreeHeap(), ESP.getMaxAllocHeap());
 }
 
 void ensureBleAdvertising() {
-#if defined(MG_USE_NEW_BLE)
-  if (BLE.isInitialized()) {
-    BLEAdvertising adv = BLE.getAdvertising();
-    if (!adv.isAdvertising()) {
-      BTStatus st = adv.start();
-      Serial.printf("[BLE] Restarted advertising: %s\n", st.toString());
-    }
-  }
-#endif
+  // ADV_SCAN_IND is non-connectable and stays continuously active in the hardware controller.
 }
 
 void setup() {
