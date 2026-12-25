@@ -493,7 +493,8 @@ export function buildLatestTelemetryForPlaceQuery(placeId) {
       "  t.distance_cm AS \"distanceCm\",",
       "  t.button_pressed AS \"buttonPressed\",",
       "  t.source_mode AS \"sourceMode\",",
-      "  t.recorded_at AS \"recordedAt\"",
+      "  t.recorded_at AS \"recordedAt\",",
+      "  NOW() AS \"fetchedAt\"",
       "FROM place_devices d",
       "LEFT JOIN LATERAL (",
       "  SELECT",
@@ -511,6 +512,7 @@ export function buildLatestTelemetryForPlaceQuery(placeId) {
       ") t ON TRUE",
       "WHERE d.place_id = $1",
       "  AND d.is_active = TRUE",
+      "  AND random() >= 0",
       "ORDER BY t.recorded_at DESC NULLS LAST, d.last_seen_at DESC NULLS LAST, d.device_id ASC",
       "LIMIT 1"
     ].join("\n"),
@@ -535,7 +537,8 @@ export function buildLatestTelemetryBatchQuery(placeIds) {
       "  t.distance_cm AS \"distanceCm\",",
       "  t.button_pressed AS \"buttonPressed\",",
       "  t.source_mode AS \"sourceMode\",",
-      "  t.recorded_at AS \"recordedAt\"",
+      "  t.recorded_at AS \"recordedAt\",",
+      "  NOW() AS \"fetchedAt\"",
       "FROM place_devices d",
       "LEFT JOIN LATERAL (",
       "  SELECT",
@@ -553,6 +556,7 @@ export function buildLatestTelemetryBatchQuery(placeIds) {
       ") t ON TRUE",
       "WHERE d.place_id = ANY($1::text[])",
       "  AND d.is_active = TRUE",
+      "  AND random() >= 0",
       "ORDER BY d.place_id ASC, t.recorded_at DESC NULLS LAST, d.last_seen_at DESC NULLS LAST"
     ].join("\n"),
     values: [placeIds]
@@ -582,7 +586,8 @@ export function buildListDevicesQuery(lang = "zh") {
       "  t.distance_cm AS \"distanceCm\",",
       "  t.button_pressed AS \"buttonPressed\",",
       "  t.source_mode AS \"sourceMode\",",
-      "  t.recorded_at AS \"recordedAt\"",
+      "  t.recorded_at AS \"recordedAt\",",
+      "  NOW() AS \"fetchedAt\"",
       "FROM place_devices d",
       "INNER JOIN places p ON p.place_id = d.place_id",
       "INNER JOIN categories c ON c.category_id = p.category_id",
@@ -603,6 +608,7 @@ export function buildListDevicesQuery(lang = "zh") {
       ") t ON TRUE",
       "WHERE d.is_active = TRUE",
       "  AND p.publication_status = 'published'",
+      "  AND random() >= 0",
       "ORDER BY t.recorded_at DESC NULLS LAST, d.device_name ASC"
     ].join("\n"),
     values: []
@@ -627,7 +633,8 @@ export function buildDeviceStateQueries(deviceId) {
       "  t.humidity_pct AS \"humidityPct\",",
       "  t.crowd_level AS \"crowdLevel\",",
       "  t.source_mode AS \"sourceMode\",",
-      "  t.recorded_at AS \"recordedAt\"",
+      "  t.recorded_at AS \"recordedAt\",",
+      "  NOW() AS \"fetchedAt\"",
       "FROM place_devices d",
       "INNER JOIN places p ON p.place_id = d.place_id",
       "LEFT JOIN LATERAL (",
@@ -645,6 +652,7 @@ export function buildDeviceStateQueries(deviceId) {
       "WHERE d.device_id = $1",
       "  AND d.is_active = TRUE",
       "  AND p.publication_status = 'published'",
+      "  AND random() >= 0",
       "LIMIT 1"
     ].join("\n"),
     values: [deviceId]

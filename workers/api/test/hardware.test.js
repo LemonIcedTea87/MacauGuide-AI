@@ -9,6 +9,12 @@ import {
   verifyDeviceKey
 } from "../src/hardware.js";
 import { generateGroundedAnswer } from "../src/ai.js";
+import {
+  buildDeviceStateQueries,
+  buildLatestTelemetryBatchQuery,
+  buildLatestTelemetryForPlaceQuery,
+  buildListDevicesQuery
+} from "../src/queries.js";
 
 test("verifies device key via SHA-256 constant-time digest", async () => {
   const hash = await sha256Hex("mg-secret-demo-key-2026");
@@ -222,4 +228,18 @@ test("grounds AI search with live hardware telemetry context", async () => {
   assert.equal(result.matchedPlaces[0].hardwareOnline, true);
   assert.match(capturedPrompt, /溫度 25\.2°C/);
   assert.match(capturedPrompt, /開發模擬節點測試數據/);
+});
+
+test("live hardware telemetry and device-state SQL queries bypass Hyperdrive read cache", () => {
+  const queries = [
+    buildLatestTelemetryForPlaceQuery("ruins_of_st_paul").text,
+    buildLatestTelemetryBatchQuery(["ruins_of_st_paul"]).text,
+    buildListDevicesQuery("zh").text,
+    buildDeviceStateQueries("esp32_ruins_01").device.text
+  ];
+
+  for (const sql of queries) {
+    assert.match(sql, /NOW\(\)/);
+    assert.match(sql, /random\(\)/);
+  }
 });
