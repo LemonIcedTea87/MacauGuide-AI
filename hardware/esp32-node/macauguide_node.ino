@@ -19,13 +19,14 @@
 #include <DHT.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
-#if __has_include(<BLEDevice.h>)
+#include <esp_arduino_version.h>
+#if defined(ESP_ARDUINO_VERSION_MAJOR) && ESP_ARDUINO_VERSION_MAJOR >= 4
+#include <BLE.h>
+#define MG_USE_NEW_BLE 1
+#else
 #include <BLEDevice.h>
 #include <BLEAdvertising.h>
 #define MG_USE_LEGACY_BLE 1
-#elif __has_include(<BLE.h>)
-#include <BLE.h>
-#define MG_USE_NEW_BLE 1
 #endif
 
 #include "secrets.h"
@@ -248,8 +249,8 @@ void postTelemetry(bool buttonPressed) {
   serializeJson(doc, payload);
 
   int httpCode = http.POST(payload);
-  Serial.printf("[Telemetry] POST %d | T=%.1fC H=%.1f%% Crowd=%s\n",
-                httpCode, lastTempC, lastHumidityPct, lastCrowdLevel.c_str());
+  Serial.printf("[Telemetry] POST %d | T=%.1fC H=%.1f%% Crowd=%s Heap=%u\n",
+                httpCode, lastTempC, lastHumidityPct, lastCrowdLevel.c_str(), ESP.getFreeHeap());
   http.end();
 }
 
@@ -302,20 +303,51 @@ void startBleBeacon() {
   advertising->setScanResponse(true);
   advertising->setMinPreferred(0x06);
   BLEDevice::startAdvertising();
-  Serial.printf("[BLE] Advertising beacon as %s\n", BLE_DEVICE_NAME);
+  Serial.printf("[BLE] Advertising beacon as %s (legacy)\n", BLE_DEVICE_NAME);
 #elif defined(MG_USE_NEW_BLE)
-  if (!BLE.begin(BLE_DEVICE_NAME)) {
-    Serial.println("[BLE] BLE.begin failed.");
+  BTStatus initStatus = BLE.begin(BLE_DEVICE_NAME);
+  if (!initStatus) {
+    Serial.printf("[BLE] BLE.begin failed: %s\n", initStatus.toString());
     return;
   }
+
   BLEAdvertising adv = BLE.getAdvertising();
-  if (adv.start()) {
-    Serial.printf("[BLE] Advertising beacon as %s\n", BLE_DEVICE_NAME);
+  // Put Complete Local Name in BOTH primary ADV and Scan Response so iOS/Android
+  // scanners receive MG-NODE-<placeId> on the very first advertisement packet.
+  BLEAdvertisementData advData;
+  advData.setFlags(BLEAdvFlag::GeneralDisc | BLEAdvFlag::BrEdrNotSupported);
+  advData.setName(BLE_DEVICE_NAME, true);
+
+  BLEAdvertisementData scanRespData;
+  scanRespData.setName(BLE_DEVICE_NAME, true);
+
+  adv.setName(BLE_DEVICE_NAME);
+  adv.setScanResponse(true);
+  adv.setInterval(100, 200);
+  adv.setAdvertisementData(advData);
+  adv.setScanResponseData(scanRespData);
+
+  BTStatus advStatus = adv.start();
+  if (advStatus) {
+    Serial.printf("[BLE] Advertising beacon as %s (stack=%s, addr=%s, heap=%u)\n",
+                  BLE_DEVICE_NAME, BLE.getStackName(), BLE.getAddress().toString().c_str(), ESP.getFreeHeap());
   } else {
-    Serial.println("[BLE] Failed to start BLE advertising.");
+    Serial.printf("[BLE] Failed to start BLE advertising: %s\n", advStatus.toString());
   }
 #else
   Serial.println("[BLE] No BLE library available in this core; skipping beacon.");
+#endif
+}
+
+void ensureBleAdvertising() {
+#if defined(MG_USE_NEW_BLE)
+  if (BLE.isInitialized()) {
+    BLEAdvertising adv = BLE.getAdvertising();
+    if (!adv.isAdvertising()) {
+      BTStatus st = adv.start();
+      Serial.printf("[BLE] Restarted advertising: %s\n", st.toString());
+    }
+  }
 #endif
 }
 
@@ -374,6 +406,7 @@ void loop() {
 
   if (now - lastTelemetryMs >= TELEMETRY_INTERVAL_MS) {
     lastTelemetryMs = now;
+    ensureBleAdvertising();
     ensureWifiConnected();
     postTelemetry(false);
   }

@@ -34,6 +34,9 @@ Page({
   onLoad() {
     this._nfcAdapter = null;
     this._bleFoundHandler = null;
+    this._bleAdapterOpen = false;
+    this._bleSeenIds = {};
+    this._bleSeenCount = 0;
     this._syncTheme();
     this.loadNodes();
   },
@@ -210,6 +213,110 @@ Page({
     });
   },
 
+  _bleText(key, arg) {
+    const lang = this.data.lang || "zh";
+    const dict = {
+      zh: {
+        unsupported: "目前環境不支援微信藍牙 API。",
+        initializing: "正在初始化藍牙並搜尋附近的 MG-NODE-* ESP32 感知節點...",
+        scanning: "藍牙掃描中：靠近已開機的 ESP32 感知盒（廣播名稱 MG-NODE-*）將自動顯示。",
+        scanningWithSeen: count => `藍牙掃描中（已偵測到 ${count} 個附近藍牙裝置，等待 MG-NODE-*）...`,
+        found: count => `已偵測到 ${count} 個附近 ESP32 感知節點，點擊即可開啟對應地點。`,
+        startFail: msg => `無法開始藍牙掃描（${msg}）。請確認手機系統藍牙與微信藍牙權限皆已開啟。`,
+        openFail: msg => `無法啟動藍牙（${msg}）。請在真機開啟系統藍牙，並於「設定 → 微信」允許使用藍牙。`
+      },
+      en: {
+        unsupported: "WeChat Bluetooth API is not available in this environment.",
+        initializing: "Initializing Bluetooth and scanning for nearby MG-NODE-* ESP32 beacons...",
+        scanning: "Scanning: move closer to a powered ESP32 node (MG-NODE-*) to detect it automatically.",
+        scanningWithSeen: count => `Scanning (${count} nearby BLE devices seen, waiting for MG-NODE-*)...`,
+        found: count => `Detected ${count} nearby ESP32 sensor node(s). Tap to open place details.`,
+        startFail: msg => `Could not start BLE scan (${msg}). Check system Bluetooth and WeChat Bluetooth permission.`,
+        openFail: msg => `Bluetooth unavailable (${msg}). Enable Bluetooth on your phone and allow WeChat Bluetooth access.`
+      },
+      pt: {
+        unsupported: "A API Bluetooth do WeChat não está disponível neste ambiente.",
+        initializing: "A inicializar Bluetooth e a procurar nós ESP32 MG-NODE-* próximos...",
+        scanning: "A procurar: aproxime-se de um nó ESP32 ligado (MG-NODE-*) para deteção automática.",
+        scanningWithSeen: count => `A procurar (${count} dispositivos BLE próximos detetados, a aguardar MG-NODE-*)...`,
+        found: count => `Detetados ${count} nó(s) ESP32 próximos. Toque para abrir o local.`,
+        startFail: msg => `Não foi possível iniciar a pesquisa BLE (${msg}). Verifique o Bluetooth e a permissão do WeChat.`,
+        openFail: msg => `Bluetooth indisponível (${msg}). Ative o Bluetooth no telemóvel e autorize o WeChat.`
+      }
+    };
+    const pack = dict[lang] || dict.zh;
+    const entry = pack[key];
+    return typeof entry === "function" ? entry(arg) : entry;
+  },
+
+  _processBleDevices(found) {
+    if (!Array.isArray(found) || found.length === 0) {
+      return;
+    }
+
+    const current = this.data.bleDevices.slice();
+    let matchedChanged = false;
+    let seenChanged = false;
+
+    found.forEach(dev => {
+      if (!dev) {
+        return;
+      }
+      const devId = String(dev.deviceId || "");
+      if (devId && !this._bleSeenIds[devId]) {
+        this._bleSeenIds[devId] = true;
+        this._bleSeenCount += 1;
+        seenChanged = true;
+      }
+
+      const candidates = [dev.localName, dev.name];
+      let matchedName = "";
+      let placeId = "";
+      for (let i = 0; i < candidates.length; i += 1) {
+        const candidate = String(candidates[i] || "").trim();
+        const parsed = parseBleDeviceName(candidate);
+        if (parsed) {
+          matchedName = candidate;
+          placeId = parsed;
+          break;
+        }
+      }
+      if (!placeId) {
+        return;
+      }
+
+      const rssi = typeof dev.RSSI === "number" ? dev.RSSI : -70;
+      const idx = current.findIndex(item => item.deviceId === devId);
+      const entry = {
+        deviceId: devId,
+        localName: matchedName,
+        placeId,
+        rssi
+      };
+      if (idx >= 0) {
+        if (current[idx].localName !== entry.localName || Math.abs(current[idx].rssi - entry.rssi) >= 2) {
+          current[idx] = entry;
+          matchedChanged = true;
+        }
+      } else {
+        current.push(entry);
+        matchedChanged = true;
+      }
+    });
+
+    if (matchedChanged) {
+      current.sort((a, b) => b.rssi - a.rssi);
+      this.setData({
+        bleDevices: current,
+        bleMessage: this._bleText("found", current.length)
+      });
+    } else if (seenChanged && current.length === 0 && this.data.bleScanning) {
+      this.setData({
+        bleMessage: this._bleText("scanningWithSeen", this._bleSeenCount)
+      });
+    }
+  },
+
   onToggleBleScan() {
     if (this.data.bleScanning) {
       this.stopBleScan();
@@ -218,55 +325,23 @@ Page({
 
     if (typeof wx.openBluetoothAdapter !== "function") {
       this.setData({
-        bleMessage: "目前環境不支援微信藍牙 API。"
+        bleMessage: this._bleText("unsupported")
       });
       return;
     }
 
+    this._bleSeenIds = {};
+    this._bleSeenCount = 0;
     this.setData({
-      bleMessage: "正在初始化藍牙並搜尋附近的 MG-NODE-* ESP32 感知節點...",
+      bleMessage: this._bleText("initializing"),
       bleDevices: []
     });
 
     wx.openBluetoothAdapter({
       success: () => {
+        this._bleAdapterOpen = true;
         this._bleFoundHandler = res => {
-          const found = Array.isArray(res && res.devices) ? res.devices : [];
-          if (found.length === 0) {
-            return;
-          }
-
-          const current = this.data.bleDevices.slice();
-          let changed = false;
-
-          found.forEach(dev => {
-            const name = dev.localName || dev.name || "";
-            const placeId = parseBleDeviceName(name);
-            if (!placeId) {
-              return;
-            }
-            const idx = current.findIndex(item => item.deviceId === dev.deviceId);
-            const entry = {
-              deviceId: dev.deviceId,
-              localName: name,
-              placeId,
-              rssi: typeof dev.RSSI === "number" ? dev.RSSI : -70
-            };
-            if (idx >= 0) {
-              current[idx] = entry;
-            } else {
-              current.push(entry);
-            }
-            changed = true;
-          });
-
-          if (changed) {
-            current.sort((a, b) => b.rssi - a.rssi);
-            this.setData({
-              bleDevices: current,
-              bleMessage: `已偵測到 ${current.length} 個附近 ESP32 感知節點，點擊即可開啟對應地點。`
-            });
-          }
+          this._processBleDevices(res && res.devices);
         };
 
         if (typeof wx.onBluetoothDeviceFound === "function") {
@@ -274,25 +349,35 @@ Page({
         }
 
         wx.startBluetoothDevicesDiscovery({
-          allowDuplicatesKey: false,
+          allowDuplicatesKey: true,
+          interval: 500,
           success: () => {
             this.setData({
               bleScanning: true,
-              bleMessage: "藍牙掃描中：靠近已開機的 ESP32 感知盒（廣播名稱 MG-NODE-*）將自動顯示。"
+              bleMessage: this._bleText("scanning")
             });
+            if (typeof wx.getBluetoothDevices === "function") {
+              wx.getBluetoothDevices({
+                success: res => {
+                  this._processBleDevices(res && res.devices);
+                }
+              });
+            }
           },
           fail: err => {
+            this.stopBleScan();
             this.setData({
               bleScanning: false,
-              bleMessage: `無法開始藍牙掃描（${(err && err.errMsg) || "請確認已開啟藍牙權限"}）。`
+              bleMessage: this._bleText("startFail", (err && err.errMsg) || "permission required")
             });
           }
         });
       },
       fail: err => {
+        this._bleAdapterOpen = false;
         this.setData({
           bleScanning: false,
-          bleMessage: `請於真機開啟系統藍牙後再掃描（${(err && err.errMsg) || "開發者工具不支援真實 BLE"}）。`
+          bleMessage: this._bleText("openFail", (err && err.errMsg) || "BLE unavailable")
         });
       }
     });
@@ -308,13 +393,14 @@ Page({
     }
     this._bleFoundHandler = null;
 
+    if (this.data.bleScanning && typeof wx.stopBluetoothDevicesDiscovery === "function") {
+      wx.stopBluetoothDevicesDiscovery({});
+    }
+    if ((this.data.bleScanning || this._bleAdapterOpen) && typeof wx.closeBluetoothAdapter === "function") {
+      wx.closeBluetoothAdapter({});
+    }
+    this._bleAdapterOpen = false;
     if (this.data.bleScanning) {
-      if (typeof wx.stopBluetoothDevicesDiscovery === "function") {
-        wx.stopBluetoothDevicesDiscovery({});
-      }
-      if (typeof wx.closeBluetoothAdapter === "function") {
-        wx.closeBluetoothAdapter({});
-      }
       this.setData({
         bleScanning: false
       });
